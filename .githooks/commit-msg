@@ -1,0 +1,23 @@
+#!/bin/sh
+# Block AI-attribution text in commit messages (see CLAUDE.md, section 2).
+# Case-insensitive. Comment lines and anything below a verbose scissors line
+# are ignored, since Git strips them from the final message.
+
+msg_file="$1"
+msg=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "$msg_file")
+
+# Robot emoji (U+1F916) written as UTF-8 bytes so the glyph itself is not in the file.
+robot=$(printf '\360\237\244\226')
+
+fail() {
+  echo "commit-msg hook: blocked — message contains forbidden attribution: $1" >&2
+  echo "Remove it and commit again. See CLAUDE.md." >&2
+  exit 1
+}
+
+printf '%s\n' "$msg" | grep -qiE 'Co-Authored-By:.*(Claude|Anthropic)' && fail "Co-Authored-By (Claude|Anthropic)"
+printf '%s\n' "$msg" | grep -qi  'Generated with Claude'                && fail "Generated with Claude"
+printf '%s\n' "$msg" | grep -qi  'Created with Claude'                  && fail "Created with Claude"
+printf '%s\n' "$msg" | grep -qF  "$robot"                               && fail "robot emoji"
+
+exit 0
