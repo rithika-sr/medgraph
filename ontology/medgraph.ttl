@@ -1,0 +1,264 @@
+@prefix med:     <https://medgraph.dev/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# ---------------------------------------------------------------------------
+# Ontology header
+# ---------------------------------------------------------------------------
+
+<https://medgraph.dev/ontology>
+    a owl:Ontology ;
+    rdfs:label "MedGraph Medical-Device Field-Service Ontology" ;
+    owl:versionInfo "0.1.0" ;
+    dcterms:description "An ontology for an invented medical-device field-service domain. All data described by or validated against this ontology is synthetic." .
+
+# ---------------------------------------------------------------------------
+# Annotation properties
+# ---------------------------------------------------------------------------
+
+med:sourceTable
+    a owl:AnnotationProperty ;
+    rdfs:label "source table" ;
+    rdfs:comment "The (future) Snowflake table whose rows become instances of the annotated class." .
+
+# ---------------------------------------------------------------------------
+# Classes — abstract (no med:sourceTable)
+# ---------------------------------------------------------------------------
+
+med:BusinessEntity
+    a owl:Class ;
+    rdfs:label "Business Entity" ;
+    rdfs:comment "Abstract root of all MedGraph domain classes." .
+
+med:OrganizationUnit
+    a owl:Class ;
+    rdfs:subClassOf med:BusinessEntity ;
+    rdfs:label "Organization Unit" .
+
+med:Person
+    a owl:Class ;
+    rdfs:subClassOf med:BusinessEntity ;
+    rdfs:label "Person" .
+
+med:Equipment
+    a owl:Class ;
+    rdfs:subClassOf med:BusinessEntity ;
+    rdfs:label "Equipment" .
+
+med:KnowledgeResource
+    a owl:Class ;
+    rdfs:subClassOf med:BusinessEntity ;
+    rdfs:label "Knowledge Resource" .
+
+med:Event
+    a owl:Class ;
+    rdfs:subClassOf med:BusinessEntity ;
+    rdfs:label "Event" .
+
+# ---------------------------------------------------------------------------
+# Classes — concrete (annotated with med:sourceTable)
+# ---------------------------------------------------------------------------
+
+med:Department
+    a owl:Class ;
+    rdfs:subClassOf med:OrganizationUnit ;
+    rdfs:label "Department" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.DEPARTMENTS" .
+
+med:HospitalSite
+    a owl:Class ;
+    rdfs:subClassOf med:OrganizationUnit ;
+    rdfs:label "Hospital Site" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.HOSPITAL_SITES" .
+
+med:FieldServiceEngineer
+    a owl:Class ;
+    rdfs:subClassOf med:Person ;
+    rdfs:label "Field Service Engineer" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.FIELD_SERVICE_ENGINEERS" .
+
+med:ProductSystem
+    a owl:Class ;
+    rdfs:subClassOf med:Equipment ;
+    rdfs:label "Product System" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.PRODUCT_SYSTEMS" .
+
+med:Part
+    a owl:Class ;
+    rdfs:subClassOf med:Equipment ;
+    rdfs:label "Part" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.PARTS" .
+
+med:ServiceProcedure
+    a owl:Class ;
+    rdfs:subClassOf med:KnowledgeResource ;
+    rdfs:label "Service Procedure" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.SERVICE_PROCEDURES" .
+
+med:KnowledgeArticle
+    a owl:Class ;
+    rdfs:subClassOf med:KnowledgeResource ;
+    rdfs:label "Knowledge Article" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.KNOWLEDGE_ARTICLES" .
+
+med:WorkOrder
+    a owl:Class ;
+    rdfs:subClassOf med:Event ;
+    rdfs:label "Work Order" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.WORK_ORDERS" .
+
+med:Incident
+    a owl:Class ;
+    rdfs:subClassOf med:Event ;
+    rdfs:label "Incident" ;
+    med:sourceTable "MEDGRAPH_DB.CORE.INCIDENTS" .
+
+# ---------------------------------------------------------------------------
+# Object properties
+# ---------------------------------------------------------------------------
+
+med:partOf
+    a owl:ObjectProperty ;
+    rdfs:label "part of" ;
+    rdfs:domain med:Part ;
+    rdfs:range med:ProductSystem ;
+    owl:inverseOf med:hasPart .
+
+med:hasPart
+    a owl:ObjectProperty ;
+    rdfs:label "has part" ;
+    rdfs:domain med:ProductSystem ;
+    rdfs:range med:Part ;
+    owl:inverseOf med:partOf .
+
+med:dependsOn
+    a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "depends on" ;
+    rdfs:domain med:Part ;
+    rdfs:range med:Part .
+
+med:employs
+    a owl:ObjectProperty ;
+    rdfs:label "employs" ;
+    rdfs:domain med:Department ;
+    rdfs:range med:FieldServiceEngineer ;
+    owl:inverseOf med:employedBy .
+
+med:employedBy
+    a owl:ObjectProperty ;
+    rdfs:label "employed by" ;
+    rdfs:domain med:FieldServiceEngineer ;
+    rdfs:range med:Department ;
+    owl:inverseOf med:employs .
+
+med:assignedTo
+    a owl:ObjectProperty ;
+    rdfs:label "assigned to" ;
+    rdfs:domain med:WorkOrder ;
+    rdfs:range med:FieldServiceEngineer ;
+    owl:inverseOf med:hasAssignee .
+
+med:hasAssignee
+    a owl:ObjectProperty ;
+    rdfs:label "has assignee" ;
+    rdfs:comment "Inverse of med:assignedTo: links an engineer to the work orders assigned to them." ;
+    rdfs:domain med:FieldServiceEngineer ;
+    rdfs:range med:WorkOrder ;
+    owl:inverseOf med:assignedTo .
+
+med:installedAt
+    a owl:ObjectProperty ;
+    rdfs:label "installed at" ;
+    rdfs:domain med:ProductSystem ;
+    rdfs:range med:HospitalSite ;
+    owl:inverseOf med:hostsSystem .
+
+med:hostsSystem
+    a owl:ObjectProperty ;
+    rdfs:label "hosts system" ;
+    rdfs:domain med:HospitalSite ;
+    rdfs:range med:ProductSystem ;
+    owl:inverseOf med:installedAt .
+
+med:addresses
+    a owl:ObjectProperty ;
+    rdfs:label "addresses" ;
+    rdfs:domain med:WorkOrder ;
+    rdfs:range med:Incident ;
+    owl:inverseOf med:addressedBy .
+
+med:addressedBy
+    a owl:ObjectProperty ;
+    rdfs:label "addressed by" ;
+    rdfs:domain med:Incident ;
+    rdfs:range med:WorkOrder ;
+    owl:inverseOf med:addresses .
+
+med:affects
+    a owl:ObjectProperty ;
+    rdfs:label "affects" ;
+    rdfs:domain med:Incident ;
+    rdfs:range med:Equipment ;
+    owl:inverseOf med:affectedBy .
+
+med:affectedBy
+    a owl:ObjectProperty ;
+    rdfs:label "affected by" ;
+    rdfs:domain med:Equipment ;
+    rdfs:range med:Incident ;
+    owl:inverseOf med:affects .
+
+med:documents
+    a owl:ObjectProperty ;
+    rdfs:label "documents" ;
+    rdfs:domain med:KnowledgeArticle ;
+    rdfs:range med:Equipment .
+
+med:supersedes
+    a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "supersedes" ;
+    rdfs:domain med:KnowledgeArticle ;
+    rdfs:range med:KnowledgeArticle .
+
+# ---------------------------------------------------------------------------
+# Datatype properties
+# ---------------------------------------------------------------------------
+
+med:title
+    a owl:DatatypeProperty ;
+    rdfs:label "title" ;
+    rdfs:domain med:KnowledgeResource ;
+    rdfs:range xsd:string .
+
+med:serialNumber
+    a owl:DatatypeProperty ;
+    rdfs:label "serial number" ;
+    rdfs:domain med:ProductSystem ;
+    rdfs:range xsd:string .
+
+med:criticality
+    a owl:DatatypeProperty ;
+    rdfs:label "criticality" ;
+    rdfs:domain med:Part ;
+    rdfs:range xsd:string .
+
+med:status
+    a owl:DatatypeProperty ;
+    rdfs:label "status" ;
+    rdfs:domain med:WorkOrder ;
+    rdfs:range xsd:string .
+
+med:severity
+    a owl:DatatypeProperty ;
+    rdfs:label "severity" ;
+    rdfs:domain med:Incident ;
+    rdfs:range xsd:string .
+
+med:publishedOn
+    a owl:DatatypeProperty ;
+    rdfs:label "published on" ;
+    rdfs:domain med:KnowledgeArticle ;
+    rdfs:range xsd:date .

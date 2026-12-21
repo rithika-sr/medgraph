@@ -1,0 +1,13 @@
+[project]
+name = "medgraph-backend"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pyshacl>=0.40.2",
+    "rdflib>=7.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

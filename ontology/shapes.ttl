@@ -1,0 +1,66 @@
+@prefix med:  <https://medgraph.dev/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# SHACL shapes for MedGraph instance data (synthetic data only).
+
+med:WorkOrderShape
+    a sh:NodeShape ;
+    sh:targetClass med:WorkOrder ;
+    rdfs:label "Work order shape" ;
+    sh:property [
+        sh:path med:status ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "open" "in_progress" "closed" ) ;
+    ] ;
+    sh:property [
+        sh:path med:assignedTo ;
+        sh:class med:FieldServiceEngineer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+med:PartShape
+    a sh:NodeShape ;
+    sh:targetClass med:Part ;
+    rdfs:label "Part shape" ;
+    sh:property [
+        sh:path med:partOf ;
+        sh:class med:ProductSystem ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path med:criticality ;
+        sh:in ( "low" "medium" "high" "critical" ) ;
+        sh:maxCount 1 ;
+    ] .
+
+med:ProductSystemShape
+    a sh:NodeShape ;
+    sh:targetClass med:ProductSystem ;
+    rdfs:label "Product system shape" ;
+    sh:property [
+        sh:path med:serialNumber ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^SN-[0-9]{6}$" ;
+    ] ;
+    sh:property [
+        sh:path med:installedAt ;
+        sh:class med:HospitalSite ;
+        sh:minCount 1 ;
+    ] .
+
+med:IncidentShape
+    a sh:NodeShape ;
+    sh:targetClass med:Incident ;
+    rdfs:label "Incident shape" ;
+    sh:property [
+        sh:path med:severity ;
+        sh:in ( "minor" "major" "critical" ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
