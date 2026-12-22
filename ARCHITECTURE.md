@@ -1,6 +1,7 @@
 # MedGraph Architecture
 
-> **DRAFT — nothing described here is built yet.**
+> **Original design note, kept for history.** The system is now built; see
+> [README.md](README.md) for the current architecture.
 
 ## Purpose (DRAFT)
 
