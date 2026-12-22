@@ -1,0 +1,122 @@
+// Typed client for the read-only MedGraph FastAPI backend (built-in fetch only).
+// Every function mirrors one backend route; a non-2xx response or a network
+// failure throws ApiError.
+
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000"
+).replace(/\/+$/, "");
+
+/** The 9 ontology classes the backend maps to tables. */
+export const CLASS_NAMES = [
+  "Department",
+  "HospitalSite",
+  "FieldServiceEngineer",
+  "ProductSystem",
+  "Part",
+  "ServiceProcedure",
+  "KnowledgeArticle",
+  "Incident",
+  "WorkOrder",
+] as const;
+export type ClassName = (typeof CLASS_NAMES)[number];
+
+// --- Response types (match backend/src/medgraph/api) -----------------------------
+
+export type Health = { status: string };
+
+/** Row from GET /entities/{class} and GET /search. */
+export type EntitySummary = { id: string; class: ClassName; label: string };
+
+export type Relationship = {
+  direction: "outgoing" | "incoming";
+  predicate: string; // e.g. "med:partOf"
+  class: ClassName;
+  id: string;
+};
+
+/** GET /entities/{class}/{id}: stored fields plus directly related entities. */
+export type EntityDetail = {
+  entity: { id: string; class: ClassName } & Record<string, unknown>;
+  relationships: Relationship[];
+};
+
+/** A triple as compact CURIE strings, e.g. { s: "id:Part/PART-0004", p: "med:dependsOn", o: "id:Part/PART-0005" }. */
+export type Triple = { s: string; p: string; o: string };
+
+export type InferredFact = {
+  triple: Triple;
+  rule: string; // "R1" transitive, "R2" inverse, "R3" subclass
+  from: Triple[];
+  axioms: Triple[];
+};
+
+/** GET /reason/{class}/{id}: asserted facts and inferred facts with proofs. */
+export type Reasoning = { entity: string; asserted: Triple[]; inferred: InferredFact[] };
+
+// --- Errors ------------------------------------------------------------------------
+
+export class ApiError extends Error {
+  constructor(
+    /** HTTP status, or 0 when the backend could not be reached at all. */
+    readonly status: number,
+    /** FastAPI's `detail` (or the network error message). */
+    readonly detail: string,
+    readonly url: string,
+  ) {
+    super(status ? `HTTP ${status}: ${detail}` : `Network error: ${detail}`);
+    this.name = "ApiError";
+  }
+}
+
+function describeDetail(body: unknown, fallback: string): string {
+  if (body && typeof body === "object" && "detail" in body) {
+    const detail = (body as { detail: unknown }).detail;
+    return typeof detail === "string" ? detail : JSON.stringify(detail); // 422 gives a list
+  }
+  return fallback;
+}
+
+async function request<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+  const url = new URL(API_BASE_URL + path);
+  for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, String(value));
+
+  let response: Response;
+  try {
+    response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+  } catch (error) {
+    throw new ApiError(0, error instanceof Error ? error.message : String(error), url.toString());
+  }
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(response.status, describeDetail(body, response.statusText), url.toString());
+  }
+  return body as T;
+}
+
+const segment = encodeURIComponent;
+
+// --- Endpoints -----------------------------------------------------------------------
+
+export function health(): Promise<Health> {
+  return request<Health>("/health");
+}
+
+export function listEntities(className: ClassName, limit = 50): Promise<EntitySummary[]> {
+  return request<EntitySummary[]>(`/entities/${segment(className)}`, { limit });
+}
+
+export function getEntity(className: ClassName, id: string): Promise<EntityDetail> {
+  return request<EntityDetail>(`/entities/${segment(className)}/${segment(id)}`);
+}
+
+export function search(q: string, limit = 25): Promise<EntitySummary[]> {
+  return request<EntitySummary[]>("/search", { q, limit });
+}
+
+export function reason(className: ClassName, id: string): Promise<Reasoning> {
+  return request<Reasoning>(`/reason/${segment(className)}/${segment(id)}`);
+}
+
+// TODO(agent): the grounded agent (medgraph.agent) is not exposed over HTTP yet;
+// there is no backend endpoint to call. Add ask(question) here once one exists
+// (it will be a POST, so backend CORS allow_methods will need "POST" too).
