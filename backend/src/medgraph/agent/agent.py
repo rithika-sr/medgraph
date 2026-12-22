@@ -63,12 +63,18 @@ DONT_KNOW = "I don't know."
 
 @dataclass(frozen=True)
 class LLMConfig:
+    """Where and how to reach the OpenAI-compatible chat endpoint."""
+
     base_url: str
     model: str
     api_key: str
 
     @classmethod
     def from_env(cls) -> "LLMConfig":
+        """Read LLM_BASE_URL, LLM_MODEL and LLM_API_KEY (defaults: local Ollama).
+
+        An empty key becomes a placeholder, since the SDK requires a non-empty one.
+        """
         load_dotenv(ENV_FILE, override=False)
         return cls(
             base_url=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1"),
@@ -78,6 +84,7 @@ class LLMConfig:
 
 
 def make_client(config: LLMConfig) -> OpenAI:
+    """Build an OpenAI SDK client for the configured endpoint (120 s request timeout)."""
     return OpenAI(base_url=config.base_url, api_key=config.api_key, timeout=120)
 
 
@@ -199,6 +206,7 @@ def _show(value: Any, limit: int = 500) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """CLI: answer one question and print the answer and the tool trace."""
     question = " ".join(argv if argv is not None else sys.argv[1:]).strip()
     if not question:
         raise SystemExit('usage: python -m medgraph.agent.agent "<question>"')

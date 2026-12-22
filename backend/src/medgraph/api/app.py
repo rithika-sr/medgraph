@@ -18,12 +18,13 @@ import openai
 from fastapi import FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
-from rdflib import Literal, URIRef
+from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
+from rdflib.term import Node
 
 from medgraph.api import repository
 from medgraph.graph.build_graph import ID_BASE, MED, build_asserted_graph, instance_iri
-from medgraph.graph.reasoner import load_ontology, reason
+from medgraph.graph.reasoner import Proof, load_ontology, reason
 from medgraph.synthetic_data import generate_dataset
 
 ENTITY_ID_PATTERN = r"^[A-Z]+-[0-9]+$"
@@ -47,10 +48,14 @@ EntityId = Annotated[str, Path(pattern=ENTITY_ID_PATTERN, max_length=32)]
 
 
 class Health(BaseModel):
+    """Liveness response."""
+
     status: str
 
 
 class AgentQuestion(BaseModel):
+    """One natural-language question for the agent (1 to 500 characters)."""
+
     model_config = ConfigDict(extra="forbid")
     question: Annotated[str, Field(min_length=1, max_length=500)]
 
@@ -76,7 +81,11 @@ PREFIXES = (
 )
 
 
-def curie(term) -> str:
+def curie(term: Node) -> str:
+    """Compact form of an RDF term, e.g. med:Part or id:Part/PART-0001.
+
+    Literals keep their datatype as a CURIE; unknown IRIs are shown as <iri>.
+    """
     if isinstance(term, Literal):
         if term.datatype is None:
             return f'"{term}"'
@@ -88,12 +97,14 @@ def curie(term) -> str:
     return f"<{text}>"
 
 
-def triple_json(triple) -> dict[str, str]:
+def triple_json(triple: tuple[Node, Node, Node]) -> dict[str, str]:
+    """A triple as {"s", "p", "o"} CURIE strings."""
     s, p, o = triple
     return {"s": curie(s), "p": curie(p), "o": curie(o)}
 
 
 def require_class(class_name: str) -> repository.ClassInfo:
+    """Mapping for an ontology class name; HTTP 400 for an unknown one."""
     try:
         return repository.class_info(class_name)
     except repository.UnknownClassError as exc:
@@ -101,7 +112,7 @@ def require_class(class_name: str) -> repository.ClassInfo:
 
 
 @lru_cache(maxsize=1)
-def knowledge_graph():
+def knowledge_graph() -> tuple[Graph, Graph, list[Proof]]:
     """Asserted graph, inferred graph and proofs; built once (deterministic)."""
     asserted = build_asserted_graph(generate_dataset(seed=42))
     inferred, proofs = reason(asserted, load_ontology())
@@ -113,6 +124,7 @@ def knowledge_graph():
 
 @app.get("/health", response_model=Health)
 def health() -> dict:
+    """Liveness check. Touches neither Snowflake nor the LLM."""
     return {"status": "ok"}
 
 
@@ -149,12 +161,14 @@ def list_entities(
     class_name: str,
     limit: Annotated[int, Query(ge=1, le=repository.MAX_LIMIT)] = 50,
 ) -> list[dict]:
+    """Entities of one class (id and label), up to ``limit``."""
     require_class(class_name)
     return repository.list_entities(class_name, limit)
 
 
 @app.get("/entities/{class_name}/{entity_id}")
 def get_entity(class_name: str, entity_id: EntityId) -> dict:
+    """One entity with its attributes and its relationships in both directions; 404 if absent."""
     require_class(class_name)
     result = repository.get_entity(class_name, entity_id)
     if result is None:
@@ -167,6 +181,7 @@ def search(
     q: Annotated[str, Query(min_length=1, max_length=100)],
     limit: Annotated[int, Query(ge=1, le=repository.MAX_LIMIT)] = 25,
 ) -> list[dict]:
+    """Case-insensitive substring search over entity names and titles."""
     return repository.search(q, limit)
 
 

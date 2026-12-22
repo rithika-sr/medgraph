@@ -100,6 +100,7 @@ def run_query(
 
 
 def main() -> None:
+    """CLI: connectivity check; prints version, role, warehouse and database."""
     rows = run_query(
         "SELECT CURRENT_VERSION() AS VERSION, CURRENT_ROLE() AS ROLE, "
         "CURRENT_WAREHOUSE() AS WAREHOUSE, CURRENT_DATABASE() AS DATABASE"

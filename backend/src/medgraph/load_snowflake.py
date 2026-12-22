@@ -42,6 +42,7 @@ def split_sql_statements(text: str) -> list[str]:
 
 
 def run_ddl(conn: SnowflakeConnection, ddl_file: Path = DDL_FILE) -> int:
+    """Run every statement of the (idempotent) DDL file; return how many ran."""
     statements = split_sql_statements(ddl_file.read_text())
     for stmt in statements:
         run_query(stmt, conn=conn)
@@ -79,6 +80,7 @@ def load_all(seed: int = 42) -> dict[str, int]:
 
 
 def main() -> None:
+    """CLI: load all tables and print row counts."""
     counts = load_all()
     width = max(len(fq) for fq in TABLES.values())
     print(f"{'table':<{width}}  rows loaded")

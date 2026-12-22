@@ -61,6 +61,7 @@ RELATIONSHIP_PROPERTIES = {
 
 
 def instance_iri(cls: str, identifier: str) -> URIRef:
+    """IRI of an instance, e.g. instance_iri("Part", "PART-0001")."""
     return URIRef(f"{ID_BASE}{cls}/{identifier}")
 
 

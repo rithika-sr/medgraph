@@ -37,6 +37,11 @@ class _Args(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# The argument models below deliberately have no docstrings: pydantic puts a
+# class docstring into the JSON schema sent to the LLM, which would change the
+# agent's prompt. Field descriptions are the model-facing text.
+
+
 class SearchArgs(_Args):
     query: Annotated[str, Field(min_length=1, max_length=100,
                                 description="Text to find in entity names or titles")]
@@ -178,6 +183,8 @@ def _list_entities(args: ListArgs) -> dict:
 
 @dataclass(frozen=True)
 class Tool:
+    """A named, typed, read-only tool: validates its arguments, then runs."""
+
     name: str
     description: str
     args_model: type[_Args]
@@ -203,6 +210,7 @@ class Tool:
             raise ToolArgumentError(f"{self.name}: {problems}") from None
 
     def run(self, args: _Args) -> dict:
+        """Run with arguments that were already validated by parse()."""
         return self.func(args)
 
     def __call__(self, **kwargs) -> dict:
@@ -210,6 +218,7 @@ class Tool:
         return self.run(self.parse(kwargs))
 
     def openai_schema(self) -> dict:
+        """This tool as an OpenAI function-calling schema."""
         return {
             "type": "function",
             "function": {
@@ -271,6 +280,7 @@ TOOLS: dict[str, Tool] = {
 
 
 def get_tool(name: str) -> Tool:
+    """Look up a registered tool. Raises ToolArgumentError for an unknown name."""
     try:
         return TOOLS[name]
     except KeyError:

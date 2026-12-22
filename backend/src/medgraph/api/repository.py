@@ -52,6 +52,8 @@ def open_api_connection() -> SnowflakeConnection:
 
 @dataclass(frozen=True)
 class ClassInfo:
+    """How one ontology class maps onto its Snowflake table."""
+
     table: str
     id_column: str
     label_column: str | None  # None: no human label, the id is used
@@ -101,6 +103,7 @@ class UnknownClassError(ValueError):
 
 
 def class_info(class_name: str) -> ClassInfo:
+    """Table mapping for an ontology class. Raises UnknownClassError."""
     try:
         return CLASSES[class_name]
     except KeyError:

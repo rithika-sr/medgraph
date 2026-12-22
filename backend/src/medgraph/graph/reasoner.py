@@ -39,6 +39,7 @@ Proof = dict[str, Any]
 
 
 def load_ontology(path: Path = ONTOLOGY_FILE) -> Graph:
+    """Parse the OWL ontology (Turtle) into a new graph."""
     return Graph().parse(path, format="turtle")
 
 
