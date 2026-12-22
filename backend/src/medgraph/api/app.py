@@ -129,10 +129,23 @@ def search(
 def reason_about(class_name: str, entity_id: EntityId) -> dict:
     """Asserted and inferred facts where the entity is subject or object."""
     require_class(class_name)
+    result = entity_reasoning(class_name, entity_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"{class_name} {entity_id} not found")
+    return result
+
+
+def entity_reasoning(class_name: str, entity_id: str) -> dict | None:
+    """Facts about one entity from the local graph, or None if it is not asserted.
+
+    Shared by the /reason endpoint and the agent's reason_about tool. Raises
+    repository.UnknownClassError for a class outside the ontology mapping.
+    """
+    repository.class_info(class_name)
     asserted, _, proofs = knowledge_graph()
     node = instance_iri(class_name, entity_id)
     if (node, RDF.type, MED[class_name]) not in asserted:
-        raise HTTPException(status_code=404, detail=f"{class_name} {entity_id} not found")
+        return None
 
     facts = sorted(
         set(asserted.triples((node, None, None))) | set(asserted.triples((None, None, node))),
