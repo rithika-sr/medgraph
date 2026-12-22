@@ -36,6 +36,7 @@ ARTICLE_START = date(2024, 12, 1)  # articles span ~2 years from here
 ARTICLE_SPAN_DAYS = 730
 INCIDENT_START = datetime(2025, 12, 1)  # incidents span ~1 year from here
 INCIDENT_SPAN_DAYS = 365
+STALE_AFTER_DAYS = 180  # work orders on older incidents are always closed
 
 # --- Invented vocabulary ----------------------------------------------------
 
@@ -268,15 +269,22 @@ def generate_dataset(seed: int = 42) -> dict[str, list[Row]]:
 
     # Work orders: one per incident, then extras on random incidents.
     # Created 30 min to 72 h after the incident. IDs assigned in time order.
+    # Work orders for incidents older than STALE_AFTER_DAYS (relative to the
+    # newest incident) are always closed. The random status draw still happens
+    # first so the seeded sequence, and every other value, stays unchanged.
     targets = incidents + rng.choices(incidents, k=ROW_COUNTS["WORK_ORDERS"] - len(incidents))
     period_end = INCIDENT_START + timedelta(days=INCIDENT_SPAN_DAYS)
+    stale_cutoff = max(i["created_at"] for i in incidents) - timedelta(days=STALE_AFTER_DAYS)
     drafts = []
     for inc in targets:
         created = inc["created_at"] + timedelta(minutes=rng.randint(30, 72 * 60))
         age_days = (period_end - created).days
         weights = (1, 1, 8) if age_days > 60 else (4, 3, 2)
+        status = rng.choices(STATUSES, weights=weights)[0]
+        if inc["created_at"] < stale_cutoff:
+            status = "closed"
         drafts.append({
-            "status": rng.choices(STATUSES, weights=weights)[0],
+            "status": status,
             "assigned_to_engineer_id": rng.choice(engineers)["engineer_id"],
             "addresses_incident_id": inc["incident_id"],
             "created_at": created,

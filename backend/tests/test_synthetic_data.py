@@ -1,6 +1,7 @@
 """Offline tests for the synthetic data generator (no Snowflake)."""
 
 import re
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from medgraph.synthetic_data import (
     EDGE_COUNTS,
     ROW_COUNTS,
     SEVERITIES,
+    STALE_AFTER_DAYS,
     STATUSES,
     generate_dataset,
 )
@@ -184,6 +186,19 @@ def test_work_orders_created_after_their_incident(data):
     incident_time = {r["incident_id"]: r["created_at"] for r in data["INCIDENTS"]}
     for wo in data["WORK_ORDERS"]:
         assert wo["created_at"] > incident_time[wo["addresses_incident_id"]], wo
+
+
+def test_work_orders_on_stale_incidents_are_closed(data):
+    incidents = {r["incident_id"]: r for r in data["INCIDENTS"]}
+    cutoff = max(r["created_at"] for r in data["INCIDENTS"]) - timedelta(days=STALE_AFTER_DAYS)
+    stale = [
+        wo for wo in data["WORK_ORDERS"]
+        if incidents[wo["addresses_incident_id"]]["created_at"] < cutoff
+    ]
+    assert stale, "expected some work orders on stale incidents"
+    assert {wo["status"] for wo in stale} == {"closed"}
+    # recent work orders still have a mix of statuses
+    assert {wo["status"] for wo in data["WORK_ORDERS"]} == set(STATUSES)
 
 
 def test_date_spreads(data):
