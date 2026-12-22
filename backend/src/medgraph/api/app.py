@@ -4,17 +4,20 @@
 
 Entity and search endpoints read Snowflake (SELECT only, bound parameters).
 The reasoning endpoint builds the RDF graph from the deterministic synthetic
-dataset and runs the bounded reasoner locally.
+dataset and runs the bounded reasoner locally. POST /agent wraps the existing
+grounded agent (medgraph.agent.agent.answer), which needs a local LLM (Ollama).
 """
 
 from __future__ import annotations
 
+import asyncio
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Any
 
+import openai
 from fastapi import FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from rdflib import Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
 
@@ -33,7 +36,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -45,6 +48,20 @@ EntityId = Annotated[str, Path(pattern=ENTITY_ID_PATTERN, max_length=32)]
 
 class Health(BaseModel):
     status: str
+
+
+class AgentQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class AgentAnswer(BaseModel):
+    """Same shape the agent CLI prints. The agent's internal withheld_draft (an
+    ungrounded draft kept for debugging) is deliberately not exposed."""
+    answer: str
+    trace: list[dict[str, Any]]
+    grounded: bool
+    steps: int
 
 
 # --- Helpers --------------------------------------------------------------------
@@ -97,6 +114,34 @@ def knowledge_graph():
 @app.get("/health", response_model=Health)
 def health() -> dict:
     return {"status": "ok"}
+
+
+AGENT_TIMEOUT_S = 60.0
+
+
+@app.post("/agent", response_model=AgentAnswer)
+async def ask_agent(body: AgentQuestion) -> dict:
+    """Ask the grounded agent. 503 if the LLM is unreachable, 504 on timeout."""
+    # Imported here: the agent's tools import this module (entity_reasoning).
+    from medgraph.agent.agent import LLMConfig, answer
+
+    try:
+        # answer() is synchronous (blocking LLM + tool calls): run it in a worker
+        # thread so the server stays responsive, and bound the total wait.
+        return await asyncio.wait_for(asyncio.to_thread(answer, body.question), timeout=AGENT_TIMEOUT_S)
+    except TimeoutError:
+        raise HTTPException(
+            status_code=504,
+            detail=f"agent timed out after {AGENT_TIMEOUT_S:.0f}s (the local model may be overloaded)",
+        ) from None
+    except openai.APIConnectionError as exc:
+        base_url = LLMConfig.from_env().base_url
+        raise HTTPException(
+            status_code=503,
+            detail=f"agent unavailable: cannot reach the LLM at {base_url} ({exc}). Is Ollama running?",
+        ) from None
+    except openai.OpenAIError as exc:  # model missing, bad response, LLM-side timeout, ...
+        raise HTTPException(status_code=503, detail=f"agent unavailable: {exc}") from None
 
 
 @app.get("/entities/{class_name}")

@@ -60,6 +60,23 @@ export type InferredFact = {
 /** GET /reason/{class}/{id}: asserted facts and inferred facts with proofs. */
 export type Reasoning = { entity: string; asserted: Triple[]; inferred: InferredFact[] };
 
+/** One agent tool call: the validated args and either its result or an error. */
+export type AgentTraceEntry = {
+  tool: string;
+  args: Record<string, unknown> | string;
+  result?: Record<string, unknown>;
+  error?: string;
+};
+
+/** POST /agent: the grounded agent's answer plus the tool calls behind it. */
+export type AgentAnswer = {
+  answer: string;
+  trace: AgentTraceEntry[];
+  /** false when the answer was replaced because it named IDs no tool returned. */
+  grounded: boolean;
+  steps: number;
+};
+
 // --- Errors ------------------------------------------------------------------------
 
 export class ApiError extends Error {
@@ -83,13 +100,25 @@ function describeDetail(body: unknown, fallback: string): string {
   return fallback;
 }
 
-async function request<T>(path: string, query?: Record<string, string | number>): Promise<T> {
+async function request<T>(
+  path: string,
+  query?: Record<string, string | number>,
+  options: { method?: "GET" | "POST"; json?: unknown } = {},
+): Promise<T> {
   const url = new URL(API_BASE_URL + path);
   for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, String(value));
 
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.json !== undefined) headers["Content-Type"] = "application/json";
+
   let response: Response;
   try {
-    response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    response = await fetch(url, {
+      method: options.method ?? "GET",
+      headers,
+      body: options.json === undefined ? undefined : JSON.stringify(options.json),
+      cache: "no-store",
+    });
   } catch (error) {
     throw new ApiError(0, error instanceof Error ? error.message : String(error), url.toString());
   }
@@ -124,6 +153,11 @@ export function reason(className: ClassName, id: string): Promise<Reasoning> {
   return request<Reasoning>(`/reason/${segment(className)}/${segment(id)}`);
 }
 
-// TODO(agent): the grounded agent (medgraph.agent) is not exposed over HTTP yet;
-// there is no backend endpoint to call. Add ask(question) here once one exists
-// (it will be a POST, so backend CORS allow_methods will need "POST" too).
+/**
+ * Ask the grounded agent (POST /agent). Needs the backend's local LLM (Ollama):
+ * throws ApiError 503 if it is unreachable, 504 if it times out, 422 for an
+ * invalid question (empty or over 500 characters).
+ */
+export function ask(question: string): Promise<AgentAnswer> {
+  return request<AgentAnswer>("/agent", undefined, { method: "POST", json: { question } });
+}
