@@ -20,6 +20,13 @@ export const CLASS_NAMES = [
 ] as const;
 export type ClassName = (typeof CLASS_NAMES)[number];
 
+export function isClassName(value: string): value is ClassName {
+  return (CLASS_NAMES as readonly string[]).includes(value);
+}
+
+/** Same rule the backend enforces on entity IDs (e.g. SYS-005, PART-0023). */
+export const ENTITY_ID_PATTERN = /^[A-Z]+-[0-9]+$/;
+
 // --- Response types (match backend/src/medgraph/api) -----------------------------
 
 export type Health = { status: string };

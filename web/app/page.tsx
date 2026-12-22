@@ -1,47 +1,39 @@
-"use client";
+import Link from "next/link";
 
-// Health check: runs in the browser so it proves the frontend can reach the
-// backend across origins (CORS), not just that a server can.
-import { useEffect, useState } from "react";
-
-import { API_BASE_URL, health } from "@/lib/api";
-
-type Status =
-  | { state: "checking" }
-  | { state: "connected" }
-  | { state: "error"; message: string };
+import { SearchForm } from "@/components/search-form";
+import { CLASS_NAMES } from "@/lib/api";
+import { CLASS_INFO } from "@/lib/classes";
 
 export default function Home() {
-  const [status, setStatus] = useState<Status>({ state: "checking" });
-
-  useEffect(() => {
-    let active = true;
-    health()
-      .then((result) => {
-        if (!active) return;
-        setStatus(
-          result.status === "ok"
-            ? { state: "connected" }
-            : { state: "error", message: `Unexpected status: ${result.status}` },
-        );
-      })
-      .catch((error: unknown) => {
-        if (active) setStatus({ state: "error", message: error instanceof Error ? error.message : String(error) });
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-16">
-      <h1 className="text-2xl font-semibold">MedGraph</h1>
-      <p className="mt-1 text-sm text-neutral-500">API: {API_BASE_URL}</p>
-      <p data-testid="backend-status" data-state={status.state} className="mt-6 font-medium">
-        {status.state === "checking" && <span className="text-neutral-500">Backend: checking…</span>}
-        {status.state === "connected" && <span className="text-green-600">Backend: connected</span>}
-        {status.state === "error" && <span className="text-red-600">Backend error: {status.message}</span>}
-      </p>
+    <main className="space-y-8">
+      <section className="space-y-2">
+        <h1 className="text-2xl font-semibold">MedGraph explorer</h1>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          Browse a synthetic medical-device field-service knowledge graph and see which facts were
+          stated and which the reasoner inferred, with proofs.
+        </p>
+      </section>
+
+      <SearchForm />
+
+      <section>
+        <h2 className="mb-3 text-sm font-medium uppercase tracking-wide text-neutral-500">Entity types</h2>
+        <ul data-testid="class-list" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CLASS_NAMES.map((name) => (
+            <li key={name}>
+              <Link
+                href={`/entities/${name}`}
+                className="block h-full rounded-md border border-neutral-200 px-4 py-3 hover:border-neutral-400 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:border-neutral-600 dark:hover:bg-neutral-900"
+              >
+                <span className="block font-medium">{CLASS_INFO[name].title}</span>
+                <span className="block font-mono text-xs text-neutral-500">{name}</span>
+                <span className="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">{CLASS_INFO[name].blurb}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }
