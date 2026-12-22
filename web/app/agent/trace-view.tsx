@@ -14,7 +14,7 @@ export function TraceView({ trace }: { trace: AgentTraceEntry[] }) {
   return (
     <section
       data-testid="agent-trace"
-      className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"
+      className="rounded-lg border border-accent-200 bg-accent-50/60 p-4 dark:border-accent-900 dark:bg-accent-950/30"
     >
       <h2 className="font-semibold">How the agent answered</h2>
       <p className="text-xs text-neutral-500">
@@ -37,7 +37,7 @@ export function TraceView({ trace }: { trace: AgentTraceEntry[] }) {
 
 function TraceStep({ index, entry }: { index: number; entry: AgentTraceEntry }) {
   return (
-    <div className="rounded-md border border-indigo-100 bg-white px-3 py-2 dark:border-indigo-900/60 dark:bg-neutral-950">
+    <div className="rounded-md border border-accent-100 bg-white px-3 py-2 dark:border-accent-900/60 dark:bg-neutral-950">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-xs text-neutral-500">{index}.</span>
         <span data-testid="trace-tool" className="font-mono text-sm font-semibold">{entry.tool}</span>
@@ -56,7 +56,7 @@ function TraceStep({ index, entry }: { index: number; entry: AgentTraceEntry }) 
       </div>
       {entry.result && (
         <details className="mt-2">
-          <summary className="cursor-pointer select-none text-xs text-indigo-700 hover:underline dark:text-indigo-400">
+          <summary className="cursor-pointer select-none text-xs text-accent-700 hover:underline dark:text-accent-400">
             Raw result
           </summary>
           <pre className="mt-1 max-h-64 overflow-auto rounded bg-neutral-100 p-2 font-mono text-xs dark:bg-neutral-900">
@@ -158,7 +158,7 @@ function RelationshipLine({ text }: { text: string }) {
     <span className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs">
       <span className="text-neutral-500">{direction === "outgoing" ? "this →" : "← this"}</span>
       <span className="text-neutral-600 dark:text-neutral-400">{predicate}</span>
-      <Link href={`/entity/${className}/${id}`} className="text-blue-700 hover:underline dark:text-blue-400">
+      <Link href={`/entity/${className}/${id}`} className="text-accent-700 hover:underline dark:text-accent-300">
         {className}/{id}
       </Link>
     </span>
@@ -237,7 +237,7 @@ function EntityList({ items, truncated }: { items: unknown[]; truncated?: unknow
       {rows.map((row) => (
         <li key={`${row.class}/${row.id}`} className="flex flex-wrap gap-x-3 text-xs">
           {isClassName(row.class) ? (
-            <Link href={`/entity/${row.class}/${row.id}`} className="font-mono text-blue-700 hover:underline dark:text-blue-400">
+            <Link href={`/entity/${row.class}/${row.id}`} className="font-mono text-accent-700 hover:underline dark:text-accent-300">
               {row.id}
             </Link>
           ) : (
@@ -254,7 +254,7 @@ function EntityList({ items, truncated }: { items: unknown[]; truncated?: unknow
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="space-y-1 border-l-2 border-indigo-200 pl-3 dark:border-indigo-800">
+    <div className="space-y-1 border-l-2 border-accent-200 pl-3 dark:border-accent-800">
       <p className="font-mono text-xs text-neutral-600 dark:text-neutral-400">{title}</p>
       {children}
     </div>

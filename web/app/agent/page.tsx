@@ -3,6 +3,7 @@
 // Single-turn agent screen: one question in, one grounded answer + tool trace out.
 import { useRef, useState, type FormEvent } from "react";
 
+import { PageHeader } from "@/components/page-header";
 import { ApiError, ask, type AgentAnswer } from "@/lib/api";
 import { TraceView } from "./trace-view";
 
@@ -41,14 +42,13 @@ export default function AgentPage() {
 
   return (
     <main className="space-y-6">
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold">Agent</h1>
-        <p className="text-neutral-600 dark:text-neutral-400">
-          Ask a question; the agent answers only from its tools and shows its work.
-        </p>
-      </section>
+      <PageHeader
+        eyebrow="Grounded agent"
+        title="Ask the agent"
+        description="Ask about sites, systems, parts, incidents or engineers. The agent answers only from read-only tools and shows every call it made. If a draft cites an entity no tool returned, it is withheld."
+      />
 
-      <section className="space-y-3">
+      <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
         <form onSubmit={onSubmit} className="flex w-full max-w-2xl gap-2">
           <input
             name="question"
@@ -57,12 +57,12 @@ export default function AgentPage() {
             maxLength={MAX_LENGTH}
             placeholder="e.g. What does PART-0004 depend on?"
             aria-label="Question for the agent"
-            className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900"
+            className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-accent-500 dark:border-neutral-700 dark:bg-neutral-900"
           />
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
+            className="rounded-md bg-accent-700 px-4 py-2 text-sm font-medium text-white hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
           >
             {busy ? "Asking…" : "Ask"}
           </button>
@@ -89,12 +89,14 @@ export default function AgentPage() {
 
       <section data-testid="agent-result" data-state={state.status} aria-live="polite" className="space-y-4">
         {state.status === "idle" && (
-          <p className="text-sm text-neutral-500">Ask a question or pick an example above.</p>
+          <p className="text-sm text-neutral-500">
+            Ask a question or pick an example above. Answers come from a local model and can take a few seconds.
+          </p>
         )}
         {state.status !== "idle" && <AskedQuestion question={state.question} />}
         {state.status === "loading" && (
           <p data-testid="thinking" className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
+            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-accent-500" />
             Thinking… (the local model can take a few seconds)
           </p>
         )}

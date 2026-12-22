@@ -10,7 +10,7 @@ export function TermView({ text }: { text: string }) {
       <Link
         href={`/entity/${term.className}/${term.id}`}
         title={term.text}
-        className="font-mono text-blue-700 underline-offset-2 hover:underline dark:text-blue-400"
+        className="font-mono text-accent-700 underline-offset-2 hover:underline dark:text-accent-300"
       >
         {term.className}/{term.id}
       </Link>

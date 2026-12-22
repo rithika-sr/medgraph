@@ -63,7 +63,7 @@ function InferredPanel({ facts }: { facts: InferredFact[] }) {
   return (
     <section
       data-testid="inferred-panel"
-      className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"
+      className="rounded-lg border border-accent-200 bg-accent-50/60 p-4 dark:border-accent-900 dark:bg-accent-950/30"
     >
       <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -79,7 +79,7 @@ function InferredPanel({ facts }: { facts: InferredFact[] }) {
             data-testid="toggle-all-proofs"
             aria-pressed={allOpen}
             onClick={() => setOpen(allOpen ? new Set() : new Set(ordered.map((_, i) => i)))}
-            className="rounded-md border border-indigo-300 bg-white px-3 py-1 text-xs font-medium hover:bg-indigo-100 dark:border-indigo-800 dark:bg-neutral-900 dark:hover:bg-indigo-950"
+            className="rounded-md border border-accent-300 bg-white px-3 py-1 text-xs font-medium hover:bg-accent-100 dark:border-accent-800 dark:bg-neutral-900 dark:hover:bg-accent-950"
           >
             {allOpen ? "Collapse all" : "Expand all proofs"}
           </button>
@@ -110,14 +110,14 @@ function InferredFactView({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <div data-testid="inferred-fact" className="rounded-md border border-indigo-100 bg-white px-3 py-2 dark:border-indigo-900/60 dark:bg-neutral-950">
+    <div data-testid="inferred-fact" className="rounded-md border border-accent-100 bg-white px-3 py-2 dark:border-accent-900/60 dark:bg-neutral-950">
       {/* Conclusion and rule label are always visible. */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <TripleView {...fact.triple} />
         <span
           data-testid="rule-label"
           title={RULES[fact.rule]?.explains}
-          className="shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 font-mono text-xs text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300"
+          className="shrink-0 rounded bg-accent-100 px-1.5 py-0.5 font-mono text-xs text-accent-800 dark:bg-accent-900/60 dark:text-accent-300"
         >
           {ruleLabel(fact.rule)}
         </span>
@@ -129,11 +129,11 @@ function InferredFactView({
         onToggle={(e) => onOpenChange(e.currentTarget.open)}
         className="mt-1 group"
       >
-        <summary className="cursor-pointer select-none text-xs text-indigo-700 hover:underline dark:text-indigo-400">
+        <summary className="cursor-pointer select-none text-xs text-accent-700 hover:underline dark:text-accent-400">
           <span className="group-open:hidden">Show proof</span>
           <span className="hidden group-open:inline">Hide proof</span>
         </summary>
-        <div className="mt-2 space-y-2 border-l-2 border-indigo-200 pl-3 text-sm dark:border-indigo-800">
+        <div className="mt-2 space-y-2 border-l-2 border-accent-200 pl-3 text-sm dark:border-accent-800">
           {RULES[fact.rule] && <p className="text-xs text-neutral-500">{RULES[fact.rule].explains}</p>}
           <ProofList title="From asserted facts" triples={fact.from} />
           <ProofList title="Using ontology axioms" triples={fact.axioms} empty="No axiom needed by this rule." />
