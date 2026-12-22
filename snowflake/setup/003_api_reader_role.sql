@@ -1,0 +1,28 @@
+-- MEDGRAPH_READER: the SELECT-only role the read-only API connects with.
+-- Idempotent: safe to re-run. Comments contain no semicolons, so a
+-- split-on-semicolon runner is safe. Run as ACCOUNTADMIN, since creating a
+-- role and FUTURE grants need it. The API itself never uses ACCOUNTADMIN.
+
+USE ROLE ACCOUNTADMIN;
+
+CREATE ROLE IF NOT EXISTS MEDGRAPH_READER
+  COMMENT = 'Read-only access to MedGraph synthetic data, used by the API';
+
+-- Run queries on the warehouse (auto-resume included) but never alter it.
+GRANT USAGE ON WAREHOUSE MEDGRAPH_WH TO ROLE MEDGRAPH_READER;
+
+GRANT USAGE ON DATABASE MEDGRAPH_DB TO ROLE MEDGRAPH_READER;
+GRANT USAGE ON SCHEMA MEDGRAPH_DB.CORE TO ROLE MEDGRAPH_READER;
+GRANT USAGE ON SCHEMA MEDGRAPH_DB.ONTOLOGY TO ROLE MEDGRAPH_READER;
+
+GRANT SELECT ON ALL TABLES IN SCHEMA MEDGRAPH_DB.CORE TO ROLE MEDGRAPH_READER;
+GRANT SELECT ON ALL TABLES IN SCHEMA MEDGRAPH_DB.ONTOLOGY TO ROLE MEDGRAPH_READER;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA MEDGRAPH_DB.CORE TO ROLE MEDGRAPH_READER;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA MEDGRAPH_DB.ONTOLOGY TO ROLE MEDGRAPH_READER;
+
+-- Standard hierarchy: admins inherit the role.
+GRANT ROLE MEDGRAPH_READER TO ROLE SYSADMIN;
+
+-- Grant to whoever runs this script, without putting a username in the repo.
+SET medgraph_user = CURRENT_USER();
+GRANT ROLE MEDGRAPH_READER TO USER IDENTIFIER($medgraph_user);

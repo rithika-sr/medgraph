@@ -1,6 +1,10 @@
 """Thin read-only repository over the MedGraph Snowflake tables.
 
 Rules:
+- Connects as the SELECT-only role SNOWFLAKE_API_ROLE (default
+  MEDGRAPH_READER, see snowflake/setup/003_api_reader_role.sql) with
+  secondary roles disabled, so writes are refused by Snowflake itself, not
+  only by this code.
 - SELECT only: every statement goes through ``_select``, which refuses
   anything else.
 - Values are always bound with qmark ``?`` placeholders. The only text
@@ -10,6 +14,7 @@ Rules:
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,6 +24,30 @@ from medgraph.snowflake_client import connect, run_query
 
 RELATIONSHIPS_TABLE = "MEDGRAPH_DB.ONTOLOGY.ENTITY_RELATIONSHIPS"
 MAX_LIMIT = 500
+DEFAULT_API_ROLE = "MEDGRAPH_READER"
+
+
+def api_role() -> str:
+    """Snowflake role for API connections: SNOWFLAKE_API_ROLE or MEDGRAPH_READER."""
+    return os.environ.get("SNOWFLAKE_API_ROLE", "").strip() or DEFAULT_API_ROLE
+
+
+def open_api_connection() -> SnowflakeConnection:
+    """Connect as the read-only role with secondary roles disabled.
+
+    Accounts default to DEFAULT_SECONDARY_ROLES = ('ALL'), which lets a session
+    use the privileges of every role the user holds (e.g. ACCOUNTADMIN) for
+    DML, regardless of the primary role. Disabling them makes the primary
+    read-only role the only source of privileges. If that fails, the
+    connection is closed and the error propagates: never fall back.
+    """
+    conn = connect(role=api_role())
+    try:
+        run_query("USE SECONDARY ROLES NONE", conn=conn)
+    except Exception:
+        conn.close()
+        raise
+    return conn
 
 
 @dataclass(frozen=True)
@@ -97,12 +126,12 @@ def _clamp(limit: int) -> int:
 
 
 def _with_conn(func):
-    """Open a connection for the call unless one is passed in as ``conn``."""
+    """Open a read-only-role connection for the call unless ``conn`` is passed."""
 
     def wrapper(*args, conn: SnowflakeConnection | None = None, **kwargs):
         if conn is not None:
             return func(*args, conn=conn, **kwargs)
-        own = connect()
+        own = open_api_connection()
         try:
             return func(*args, conn=own, **kwargs)
         finally:

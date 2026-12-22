@@ -48,17 +48,18 @@ def _load_config() -> dict[str, str]:
     return config
 
 
-def connect() -> SnowflakeConnection:
+def connect(role: str | None = None) -> SnowflakeConnection:
     """Open a Snowflake connection from environment / backend/.env settings.
 
-    Uses qmark paramstyle, so bind values with ``?`` placeholders.
+    ``role`` overrides SNOWFLAKE_ROLE for this connection (the API passes its
+    read-only role). Uses qmark paramstyle, so bind values with ``?``.
     """
     cfg = _load_config()
     return snowflake.connector.connect(
         account=cfg["SNOWFLAKE_ACCOUNT"],
         user=cfg["SNOWFLAKE_USER"],
         password=cfg["SNOWFLAKE_PASSWORD"],
-        role=cfg["SNOWFLAKE_ROLE"],
+        role=role or cfg["SNOWFLAKE_ROLE"],
         warehouse=cfg["SNOWFLAKE_WAREHOUSE"],
         database=cfg["SNOWFLAKE_DATABASE"],
         schema=cfg["SNOWFLAKE_SCHEMA"],

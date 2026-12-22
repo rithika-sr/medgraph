@@ -85,6 +85,43 @@ def test_like_escaping():
     assert repository._escape_like("50%_off!") == "50!%!_off!!"
 
 
+class FakeConn:
+    def __init__(self):
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+
+
+def test_api_connection_uses_reader_role_without_secondary_roles(monkeypatch):
+    calls = []
+    conn = FakeConn()
+    monkeypatch.delenv("SNOWFLAKE_API_ROLE", raising=False)
+    monkeypatch.setattr(repository, "connect", lambda role=None: calls.append(("connect", role)) or conn)
+    monkeypatch.setattr(repository, "run_query",
+                        lambda sql, params=None, conn=None: calls.append(("sql", sql)) or [])
+    assert repository.open_api_connection() is conn
+    assert calls == [("connect", "MEDGRAPH_READER"), ("sql", "USE SECONDARY ROLES NONE")]
+
+
+def test_api_role_env_override(monkeypatch):
+    monkeypatch.setenv("SNOWFLAKE_API_ROLE", "SOME_OTHER_READER")
+    assert repository.api_role() == "SOME_OTHER_READER"
+
+
+def test_api_connection_closes_if_secondary_roles_cannot_be_disabled(monkeypatch):
+    conn = FakeConn()
+    monkeypatch.setattr(repository, "connect", lambda role=None: conn)
+
+    def fail(sql, params=None, conn=None):
+        raise RuntimeError("cannot disable secondary roles")
+
+    monkeypatch.setattr(repository, "run_query", fail)
+    with pytest.raises(RuntimeError):
+        repository.open_api_connection()
+    assert conn.closed
+
+
 # --- Unit: reasoning endpoint (local graph, no Snowflake) ----------------------
 
 
@@ -181,6 +218,25 @@ def test_live_snowflake_search_is_case_insensitive():
     rows = client.get("/search", params={"q": "qUiLLbRoOk"}).json()
     assert {"id": "SITE-001", "class": "HospitalSite",
             "label": "Quillbrook Regional Medical Center"} in rows
+
+
+@live
+def test_live_snowflake_api_connection_is_read_only():
+    from snowflake.connector.errors import ProgrammingError
+
+    from medgraph.snowflake_client import run_query
+
+    conn = repository.open_api_connection()
+    try:
+        row = run_query("SELECT CURRENT_ROLE() AS R, CURRENT_SECONDARY_ROLES() AS SR", conn=conn)[0]
+        assert row["R"] == "MEDGRAPH_READER"
+        assert '"roles":""' in row["SR"].replace(" ", "")
+        assert run_query("SELECT COUNT(*) AS N FROM MEDGRAPH_DB.CORE.PARTS", conn=conn)[0]["N"] == 45
+        # Zero-row write: harmless even if a grant were wrong, but must be refused.
+        with pytest.raises(ProgrammingError, match="access control"):
+            run_query("DELETE FROM MEDGRAPH_DB.CORE.DEPARTMENTS WHERE 1=0", conn=conn)
+    finally:
+        conn.close()
 
 
 @live
