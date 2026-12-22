@@ -20,6 +20,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/search" className="text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100">
                 Search
               </Link>
+              <Link href="/agent" className="text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100">
+                Agent
+              </Link>
             </nav>
             <HealthIndicator />
           </div>
