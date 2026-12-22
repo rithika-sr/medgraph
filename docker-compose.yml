@@ -1,0 +1,30 @@
+# Local, single-service compose for the MedGraph API. NOT a deployment.
+#
+#   docker compose up --build        # API on http://localhost:8000
+#
+# External services (not started here):
+#   - Snowflake: credentials come from backend/.env (git-ignored, never baked
+#     into the image). The API connects as the read-only MEDGRAPH_READER role.
+#   - Ollama: runs on the host. From inside the container the host is
+#     host.docker.internal, so LLM_BASE_URL is overridden below. Start it with
+#     OLLAMA_CONTEXT_LENGTH=8192 ollama serve
+#
+# The web UI is not containerized; run it from web/ with npm run dev (the API
+# only allows CORS from http://localhost:3000).
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: medgraph-api:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"

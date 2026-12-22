@@ -1,0 +1,23 @@
+# Keep secrets and local artifacts out of the build context.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+
+.git
+.githooks
+.github
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/node_modules
+**/.next
+.DS_Store
+
+# Not needed by the API image.
+web
+docs
+data
+backend/tests
