@@ -24,9 +24,15 @@ CREATE WAREHOUSE IF NOT EXISTS MEDGRAPH_WH
        INITIALLY_SUSPENDED = TRUE
        RESOURCE_MONITOR = MEDGRAPH_MONITOR;
 
--- Re-attach the monitor even if the warehouse already existed, so the
--- guardrail is never skipped by IF NOT EXISTS.
-ALTER WAREHOUSE MEDGRAPH_WH SET RESOURCE_MONITOR = MEDGRAPH_MONITOR;
+-- Re-pin type, size, suspend behaviour and the monitor even if the warehouse
+-- already existed, so IF NOT EXISTS can never leave stale settings or skip
+-- the cost guardrail.
+ALTER WAREHOUSE MEDGRAPH_WH SET
+  WAREHOUSE_TYPE = STANDARD
+  WAREHOUSE_SIZE = 'XSMALL'
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  RESOURCE_MONITOR = MEDGRAPH_MONITOR;
 
 CREATE DATABASE IF NOT EXISTS MEDGRAPH_DB;
 
