@@ -1,8 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbfbfa;
+  --foreground: #1c1f1e;
+}
+
+/*
+ * One restrained accent ("spruce", a muted green-teal), used for brand,
+ * links, focus, and everything the reasoner or agent derived. Neutral greys
+ * carry the rest.
+ */
+@theme {
+  --color-accent-50: #eff6f5;
+  --color-accent-100: #d9eae8;
+  --color-accent-200: #b4d5d1;
+  --color-accent-300: #86b8b3;
+  --color-accent-400: #5b9893;
+  --color-accent-500: #3f7c77;
+  --color-accent-600: #32645f;
+  --color-accent-700: #2a524e;
+  --color-accent-800: #234341;
+  --color-accent-900: #1d3735;
+  --color-accent-950: #0f201f;
 }
 
 @theme inline {
@@ -12,8 +31,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0c0e0e;
+    --foreground: #e8eae9;
   }
 }
 
@@ -21,4 +40,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
 }
