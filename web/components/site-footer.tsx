@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { HealthIndicator } from "@/components/health-indicator";
 import { SITE } from "@/lib/site";
 
@@ -9,6 +11,9 @@ export function SiteFooter() {
           Synthetic demo data. Built by {SITE.author}.
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link href="/about" className="hover:text-neutral-800 hover:underline dark:hover:text-neutral-200">
+            How this works
+          </Link>
           {SITE.repoUrl ? (
             <a href={SITE.repoUrl} className="hover:text-neutral-800 hover:underline dark:hover:text-neutral-200">
               Source &amp; README

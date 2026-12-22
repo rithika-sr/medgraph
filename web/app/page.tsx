@@ -103,7 +103,10 @@ export default function Home() {
           ))}
         </ol>
         <p className="text-sm text-neutral-500">
-          All data is synthetic: every site, engineer, system and record was generated for this demo.
+          All data is synthetic: every site, engineer, system and record was generated for this demo.{" "}
+          <Link href="/about" className="text-accent-700 underline-offset-2 hover:underline dark:text-accent-300">
+            Read the design choices →
+          </Link>
         </p>
       </section>
     </main>
