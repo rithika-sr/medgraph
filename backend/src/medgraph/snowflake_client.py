@@ -65,6 +65,10 @@ def connect(role: str | None = None) -> SnowflakeConnection:
         schema=cfg["SNOWFLAKE_SCHEMA"],
         paramstyle="qmark",
         application="MedGraph",
+        # Explicitly the connector's current default (True: check for running
+        # async queries before logout). Setting it changes nothing; it only
+        # silences the FutureWarning about the default changing later.
+        enable_server_session_keep_alive_auto_detection=True,
     )
 
 
