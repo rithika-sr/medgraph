@@ -38,7 +38,25 @@ Rules:
 5. Be brief.
 ID prefixes: DEPT=Department, SITE=HospitalSite, FSE=FieldServiceEngineer, SYS=ProductSystem,
 PART=Part, PROC=ServiceProcedure, KA=KnowledgeArticle, INC=Incident, WO=WorkOrder.
-Use reason_about for class membership, inverse links (a system's parts) and dependency chains."""
+For a question about ONE relationship (depends on, parts of, replaces, assigned to, ...) call
+get_relationship with the matching predicate and direction. Use reason_about for class membership or an overview.
+Relationships (a fact reads "subject predicate object"):
+- med:hasPart / med:partOf = physical composition: a ProductSystem hasPart a Part; that Part is partOf it.
+- med:dependsOn = one Part requires another Part to function (Part to Part, transitive).
+  "X med:dependsOn Y" means X needs Y. X's dependencies are ONLY the "outgoing" med:dependsOn facts
+  of X; "incoming" ones are parts that depend on X.
+- These are DIFFERENT. Never treat the parts of X as what X depends on, or the reverse.
+  Never infer a relationship yourself (e.g. "it is a part, so it is required"): only facts count.
+- med:supersedes = a newer KnowledgeArticle replaces an older one (transitive).
+- Inverse pairs: installedAt/hostsSystem (system and site), affects/affectedBy (incident and
+  equipment), addresses/addressedBy (work order and incident), assignedTo/hasAssignee (work order
+  and engineer), employs/employedBy (department and engineer). med:documents = article covers equipment.
+Facts come split into outgoing and incoming. Answer only the relationship the user asked about.
+If the tool says the entity has NO facts for that predicate (or none in the direction asked), say the
+data has no such relationship for that entity and stop: do not substitute another relationship.
+Directions: for a directional question pass the matching direction and report that direction:
+"what does X depend on" = outgoing, "what depends on X" = incoming, "parts of X" = med:hasPart outgoing.
+For an open question ("what is X related to", "how is X connected") use direction "both"."""
 
 DONT_KNOW = "I don't know."
 

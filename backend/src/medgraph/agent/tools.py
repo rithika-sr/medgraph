@@ -53,6 +53,27 @@ class ListArgs(_Args):
     limit: Annotated[int, Field(ge=1, le=20)] = 20
 
 
+# Every owl:ObjectProperty in ontology/medgraph.ttl. An offline test asserts this
+# equals the ontology's set exactly, so a new relationship forces an update here.
+RELATIONSHIP_PREDICATES = (
+    "med:addressedBy", "med:addresses", "med:affectedBy", "med:affects", "med:assignedTo",
+    "med:dependsOn", "med:documents", "med:employedBy", "med:employs", "med:hasAssignee",
+    "med:hasPart", "med:hostsSystem", "med:installedAt", "med:partOf", "med:supersedes",
+)
+
+
+class RelationshipArgs(_Args):
+    class_name: ClassName
+    entity_id: EntityId
+    predicate: Annotated[Literal[RELATIONSHIP_PREDICATES], Field(
+        description="The ONE relationship asked about, e.g. med:dependsOn for 'depends on / "
+                    "requires', med:hasPart for 'parts of / composed of'")]
+    direction: Annotated[Literal["outgoing", "incoming", "both"], Field(
+        description="outgoing: '<entity> predicate X' (e.g. what the entity depends on, its "
+                    "parts); incoming: 'X predicate <entity>' (e.g. what depends on the "
+                    "entity); both: an open question such as how the entity is connected")] = "both"
+
+
 # --- Helpers ---------------------------------------------------------------------
 
 
@@ -89,17 +110,62 @@ def _reason_about(args: EntityArgs) -> dict:
     result = entity_reasoning(args.class_name, args.entity_id)
     if result is None:
         return {"found": False, "class_name": args.class_name, "entity_id": args.entity_id}
-    asserted = [_triple(t) for t in result["asserted"]]
-    inferred = [
-        {"fact": _triple(f["triple"]), "rule": f["rule"], "from": [_triple(t) for t in f["from"]]}
-        for f in result["inferred"]
-    ]
-    out: dict[str, Any] = {"found": True, "entity": result["entity"]}
-    out.update(_capped(asserted, "asserted"))
-    capped_inferred = _capped(inferred, "inferred")
-    if "truncated" in capped_inferred:
-        capped_inferred["inferred_truncated"] = capped_inferred.pop("truncated")
-    out.update(capped_inferred)
+    entity = result["entity"]
+    # Label every fact by its predicate AND its direction relative to the entity,
+    # so the model picks the relationship it was asked about instead of guessing
+    # from a flat, mixed list. No fact is dropped (beyond the usual list cap).
+    groups: dict[str, dict[str, list]] = {}
+
+    def add(triple: dict[str, str], item: dict[str, Any]) -> None:
+        direction = "outgoing" if triple["s"] == entity else "incoming"
+        groups.setdefault(triple["p"], {}).setdefault(direction, []).append(item)
+
+    for t in result["asserted"]:
+        add(t, {"fact": _triple(t), "source": "asserted"})
+    for f in result["inferred"]:
+        add(f["triple"], {"fact": _triple(f["triple"]), "source": "inferred", "rule": f["rule"],
+                          "from": [_triple(t) for t in f["from"]]})
+
+    facts: dict[str, dict[str, Any]] = {}
+    for predicate in sorted(groups):
+        facts[predicate] = {}
+        for direction in ("outgoing", "incoming"):
+            if direction in groups[predicate]:
+                capped = _capped(groups[predicate][direction], direction)
+                if "truncated" in capped:
+                    capped[f"{direction}_truncated"] = capped.pop("truncated")
+                facts[predicate].update(capped)
+    missing = [p for p in RELATIONSHIP_PREDICATES if p not in facts]
+    return {
+        "found": True,
+        "entity": entity,
+        # Absent relationships first, stated plainly, so "none" is as visible as a fact.
+        "no_facts_for": missing,
+        "note": f"{entity} has NO facts at all for: {', '.join(missing) or 'none'}.",
+        "how_to_read": "outgoing: facts '<entity> predicate X'; incoming: facts 'X predicate <entity>'",
+        "facts_by_predicate": facts,
+    }
+
+
+def _get_relationship(args: RelationshipArgs) -> dict:
+    """One relationship of one entity, both directions, from reason_about's data."""
+    full = _reason_about(EntityArgs(class_name=args.class_name, entity_id=args.entity_id))
+    if not full["found"]:
+        return full
+    entity = full["entity"]
+    group = full["facts_by_predicate"].get(args.predicate, {})
+    directions = ("outgoing", "incoming") if args.direction == "both" else (args.direction,)
+    out: dict[str, Any] = {"found": True, "entity": entity, "predicate": args.predicate,
+                           "direction": args.direction}
+    shapes = {"outgoing": f"'{entity} {args.predicate} X'", "incoming": f"'X {args.predicate} {entity}'"}
+    for direction in directions:
+        if group.get(direction):
+            out[direction] = group[direction]
+            if f"{direction}_truncated" in group:
+                out[f"{direction}_truncated"] = group[f"{direction}_truncated"]
+        else:
+            out[f"{direction}_note"] = f"{entity} has NO {direction} {args.predicate} facts ({shapes[direction]})."
+    out["how_to_read"] = "; ".join(f"{d}: {shapes[d]}" for d in directions)
     return out
 
 
@@ -177,11 +243,21 @@ get_entity = Tool(
 )
 reason_about = Tool(
     "reason_about",
-    "Asserted AND inferred knowledge-graph facts about one entity, each inferred fact "
-    "with its rule and the asserted facts it came from. Use for class membership "
-    "(e.g. is X a Person), inverse links (a system's parts via med:hasPart) and "
-    "transitive med:dependsOn / med:supersedes chains. Returns found=false if missing.",
+    "ALL asserted and inferred knowledge-graph facts about one entity, grouped by predicate "
+    "and split into outgoing/incoming, plus no_facts_for; each inferred fact has its rule and "
+    "the asserted facts it came from. Use for class membership (rdf:type) or an overview. "
+    "For one specific relationship use get_relationship. Returns found=false if missing.",
     EntityArgs, _reason_about,
+)
+get_relationship = Tool(
+    "get_relationship",
+    "Asserted and inferred facts for ONE relationship predicate of one entity, in the direction "
+    "asked: outgoing ('<entity> predicate X') or incoming ('X predicate <entity>'), or a note "
+    "that the entity has NO such facts. Pick the predicate and direction that match the "
+    "question: 'what does X depend on' = med:dependsOn outgoing (transitive); 'what depends "
+    "on X' = med:dependsOn incoming; 'parts of X' = med:hasPart outgoing; 'what replaces X' = "
+    "med:supersedes incoming. Returns found=false if the entity is missing.",
+    RelationshipArgs, _get_relationship,
 )
 list_entities = Tool(
     "list_entities",
@@ -189,7 +265,9 @@ list_entities = Tool(
     ListArgs, _list_entities,
 )
 
-TOOLS: dict[str, Tool] = {t.name: t for t in (search_entities, get_entity, reason_about, list_entities)}
+TOOLS: dict[str, Tool] = {
+    t.name: t for t in (search_entities, get_entity, reason_about, get_relationship, list_entities)
+}
 
 
 def get_tool(name: str) -> Tool:
