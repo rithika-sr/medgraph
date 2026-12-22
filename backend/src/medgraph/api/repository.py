@@ -1,0 +1,213 @@
+"""Thin read-only repository over the MedGraph Snowflake tables.
+
+Rules:
+- SELECT only: every statement goes through ``_select``, which refuses
+  anything else.
+- Values are always bound with qmark ``?`` placeholders. The only text
+  interpolated into SQL is table/column identifiers taken from the constant
+  ``CLASSES`` mapping below, after the class name has been validated.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from snowflake.connector import SnowflakeConnection
+
+from medgraph.snowflake_client import connect, run_query
+
+RELATIONSHIPS_TABLE = "MEDGRAPH_DB.ONTOLOGY.ENTITY_RELATIONSHIPS"
+MAX_LIMIT = 500
+
+
+@dataclass(frozen=True)
+class ClassInfo:
+    table: str
+    id_column: str
+    label_column: str | None  # None: no human label, the id is used
+    # outgoing FKs: (column, ontology property CURIE, target class)
+    foreign_keys: tuple[tuple[str, str, str], ...] = field(default_factory=tuple)
+
+
+CLASSES: dict[str, ClassInfo] = {
+    "Department": ClassInfo("MEDGRAPH_DB.CORE.DEPARTMENTS", "department_id", "name"),
+    "HospitalSite": ClassInfo("MEDGRAPH_DB.CORE.HOSPITAL_SITES", "site_id", "name"),
+    "FieldServiceEngineer": ClassInfo(
+        "MEDGRAPH_DB.CORE.FIELD_SERVICE_ENGINEERS", "engineer_id", "name",
+        (("employed_by_department_id", "med:employedBy", "Department"),),
+    ),
+    "ProductSystem": ClassInfo(
+        "MEDGRAPH_DB.CORE.PRODUCT_SYSTEMS", "system_id", "model_name",
+        (("installed_at_site_id", "med:installedAt", "HospitalSite"),),
+    ),
+    "Part": ClassInfo(
+        "MEDGRAPH_DB.CORE.PARTS", "part_id", "name",
+        (("part_of_system_id", "med:partOf", "ProductSystem"),),
+    ),
+    "ServiceProcedure": ClassInfo("MEDGRAPH_DB.CORE.SERVICE_PROCEDURES", "procedure_id", "title"),
+    "KnowledgeArticle": ClassInfo("MEDGRAPH_DB.CORE.KNOWLEDGE_ARTICLES", "article_id", "title"),
+    "Incident": ClassInfo("MEDGRAPH_DB.CORE.INCIDENTS", "incident_id", "title"),
+    "WorkOrder": ClassInfo(
+        "MEDGRAPH_DB.CORE.WORK_ORDERS", "work_order_id", None,
+        (("assigned_to_engineer_id", "med:assignedTo", "FieldServiceEngineer"),
+         ("addresses_incident_id", "med:addresses", "Incident")),
+    ),
+}
+
+# Polymorphic FK: INCIDENTS.affects_equipment_id points at a Part or a ProductSystem.
+AFFECTS_COLUMN = "affects_equipment_id"
+AFFECTS_CLASS_COLUMN = "affects_equipment_class"
+AFFECTS_TARGETS = ("Part", "ProductSystem")
+
+EDGE_PREDICATES = {
+    "DEPENDS_ON": "med:dependsOn",
+    "SUPERSEDES": "med:supersedes",
+    "DOCUMENTS": "med:documents",
+}
+
+
+class UnknownClassError(ValueError):
+    """Raised for a class name that is not in the ontology mapping."""
+
+
+def class_info(class_name: str) -> ClassInfo:
+    try:
+        return CLASSES[class_name]
+    except KeyError:
+        raise UnknownClassError(
+            f"Unknown class '{class_name}'. Expected one of: {', '.join(CLASSES)}"
+        ) from None
+
+
+def _select(sql: str, params: tuple = (), *, conn: SnowflakeConnection) -> list[dict[str, Any]]:
+    """Run a read-only statement and return rows with lower-case keys."""
+    if not sql.lstrip().upper().startswith("SELECT"):
+        raise ValueError("repository only runs SELECT statements")
+    rows = run_query(sql, params, conn=conn)
+    return [{k.lower(): v for k, v in row.items()} for row in rows]
+
+
+def _label_expr(info: ClassInfo) -> str:
+    return info.label_column or info.id_column
+
+
+def _clamp(limit: int) -> int:
+    return max(1, min(int(limit), MAX_LIMIT))
+
+
+def _with_conn(func):
+    """Open a connection for the call unless one is passed in as ``conn``."""
+
+    def wrapper(*args, conn: SnowflakeConnection | None = None, **kwargs):
+        if conn is not None:
+            return func(*args, conn=conn, **kwargs)
+        own = connect()
+        try:
+            return func(*args, conn=own, **kwargs)
+        finally:
+            own.close()
+
+    wrapper.__name__ = func.__name__
+    wrapper.__doc__ = func.__doc__
+    return wrapper
+
+
+@_with_conn
+def list_entities(class_name: str, limit: int = 50, *, conn: SnowflakeConnection) -> list[dict]:
+    """Return up to ``limit`` rows of ``class_name`` as {id, class, label}, ordered by id."""
+    info = class_info(class_name)
+    sql = (
+        f"SELECT {info.id_column} AS id, {_label_expr(info)} AS label "
+        f"FROM {info.table} ORDER BY {info.id_column} LIMIT ?"
+    )
+    return [
+        {"id": r["id"], "class": class_name, "label": r["label"]}
+        for r in _select(sql, (_clamp(limit),), conn=conn)
+    ]
+
+
+@_with_conn
+def get_entity(class_name: str, entity_id: str, *, conn: SnowflakeConnection) -> dict | None:
+    """Return {entity, relationships} or None if the entity does not exist.
+
+    Relationships cover outgoing FKs, incoming FKs from other tables, the
+    polymorphic incident ``affects`` link, and ENTITY_RELATIONSHIPS edges where
+    the entity is source or target.
+    """
+    info = class_info(class_name)
+    rows = _select(f"SELECT * FROM {info.table} WHERE {info.id_column} = ?", (entity_id,), conn=conn)
+    if not rows:
+        return None
+    entity = rows[0]
+    rels: list[dict[str, Any]] = []
+
+    # Outgoing FKs on this row
+    for column, predicate, target_class in info.foreign_keys:
+        rels.append({"direction": "outgoing", "predicate": predicate,
+                     "class": target_class, "id": entity[column]})
+    if class_name == "Incident":
+        rels.append({"direction": "outgoing", "predicate": "med:affects",
+                     "class": entity[AFFECTS_CLASS_COLUMN], "id": entity[AFFECTS_COLUMN]})
+
+    # Incoming FKs from other tables
+    for other_name, other in CLASSES.items():
+        for column, predicate, target_class in other.foreign_keys:
+            if target_class != class_name:
+                continue
+            for r in _select(
+                f"SELECT {other.id_column} AS id FROM {other.table} "
+                f"WHERE {column} = ? ORDER BY {other.id_column}",
+                (entity_id,), conn=conn,
+            ):
+                rels.append({"direction": "incoming", "predicate": predicate,
+                             "class": other_name, "id": r["id"]})
+    if class_name in AFFECTS_TARGETS:
+        incidents = CLASSES["Incident"]
+        for r in _select(
+            f"SELECT {incidents.id_column} AS id FROM {incidents.table} "
+            f"WHERE {AFFECTS_COLUMN} = ? AND {AFFECTS_CLASS_COLUMN} = ? "
+            f"ORDER BY {incidents.id_column}",
+            (entity_id, class_name), conn=conn,
+        ):
+            rels.append({"direction": "incoming", "predicate": "med:affects",
+                         "class": "Incident", "id": r["id"]})
+
+    # Edge-table relationships
+    for r in _select(
+        f"SELECT source_id, source_class, relationship_code, target_id, target_class "
+        f"FROM {RELATIONSHIPS_TABLE} "
+        f"WHERE (source_id = ? AND source_class = ?) OR (target_id = ? AND target_class = ?) "
+        f"ORDER BY relationship_code, source_id, target_id",
+        (entity_id, class_name, entity_id, class_name), conn=conn,
+    ):
+        outgoing = r["source_id"] == entity_id and r["source_class"] == class_name
+        rels.append({
+            "direction": "outgoing" if outgoing else "incoming",
+            "predicate": EDGE_PREDICATES[r["relationship_code"]],
+            "class": r["target_class"] if outgoing else r["source_class"],
+            "id": r["target_id"] if outgoing else r["source_id"],
+        })
+
+    return {"entity": {"id": entity_id, "class": class_name, **entity}, "relationships": rels}
+
+
+def _escape_like(text: str) -> str:
+    """Escape LIKE wildcards so user text matches literally (ESCAPE '!')."""
+    return text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+
+
+@_with_conn
+def search(q: str, limit: int = 25, *, conn: SnowflakeConnection) -> list[dict]:
+    """Case-insensitive substring match on labelled tables -> [{id, class, label}]."""
+    pattern = f"%{_escape_like(q)}%"
+    labelled = [(name, info) for name, info in CLASSES.items() if info.label_column]
+    parts = [
+        f"SELECT {info.id_column} AS id, '{name}' AS class, {info.label_column} AS label "
+        f"FROM {info.table} WHERE {info.label_column} ILIKE ? ESCAPE '!'"
+        for name, info in labelled
+    ]
+    sql = "SELECT id, class, label FROM (" + " UNION ALL ".join(parts) + ") ORDER BY class, id LIMIT ?"
+    params = tuple(pattern for _ in labelled) + (_clamp(limit),)
+    return [{"id": r["id"], "class": r["class"], "label": r["label"]}
+            for r in _select(sql, params, conn=conn)]
