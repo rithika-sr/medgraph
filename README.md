@@ -41,6 +41,11 @@ while watching its tool trace.
 
 ## Screenshots
 
+**Landing page.** The product framing, the four capabilities with links to
+each screen, and how the pieces fit together.
+
+![MedGraph landing page](docs/screenshots/landing.jpg)
+
 **Reasoning view.** Asserted facts sit beside inferred facts; each proof shows
 the rule, the source triples, and the ontology axioms used.
 
