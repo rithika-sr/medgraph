@@ -1,0 +1,908 @@
+{
+ "component": {
+  "questions": 506,
+  "entity_resolution": {
+   "questions_with_gold_components": 396,
+   "component_recall": {
+    "n": 250,
+    "of": 412,
+    "rate": 0.607
+   },
+   "exact_component_set": {
+    "n": 204,
+    "of": 396,
+    "rate": 0.515
+   },
+   "questions_with_a_wrong_resolved_entity": {
+    "n": 9,
+    "of": 396,
+    "rate": 0.023
+   },
+   "wrong_entity_examples": [
+    {
+     "question_id": "QC-00151",
+     "text": "Our patient monitor keeps disappearing from the central station. Is there a fix for that?",
+     "predicted": [
+      "PART-0043"
+     ],
+     "gold": [
+      "PART-0014"
+     ]
+    },
+    {
+     "question_id": "QC-00176",
+     "text": "Our ultrasound cart: display droops from its position. How do I fix it?",
+     "predicted": [
+      "PART-0031"
+     ],
+     "gold": [
+      "PART-0030"
+     ]
+    },
+    {
+     "question_id": "QC-00200",
+     "text": "The detector array depends on the collimator assembly, correct?",
+     "predicted": [
+      "PART-0001"
+     ],
+     "gold": [
+      "PART-0004"
+     ]
+    },
+    {
+     "question_id": "QC-00201",
+     "text": "For the MRI ring artifact article KA-010, what checks are listed?",
+     "predicted": [
+      "SYS-002"
+     ],
+     "gold": [
+      "PART-0001"
+     ]
+    },
+    {
+     "question_id": "QC-00202",
+     "text": "KA-010 covers ring artifacts on the MR-15. What does it recommend?",
+     "predicted": [
+      "SYS-002"
+     ],
+     "gold": [
+      "PART-0001"
+     ]
+    },
+    {
+     "question_id": "QC-00205",
+     "text": "PROC-004 is the gantry bearing procedure; what are its checks?",
+     "predicted": [
+      "PART-0005"
+     ],
+     "gold": [
+      "PART-0004"
+     ]
+    },
+    {
+     "question_id": "QC-00206",
+     "text": "Why does PROC-004 say to replace the gantry bearing?",
+     "predicted": [
+      "PART-0005"
+     ],
+     "gold": [
+      "PART-0004"
+     ]
+    },
+    {
+     "question_id": "QC-00207",
+     "text": "Does PROC-010 apply to the VT-2 humidifier heater plate?",
+     "predicted": [
+      "PART-0028",
+      "SYS-005"
+     ],
+     "gold": [
+      "PART-0038"
+     ]
+    },
+    {
+     "question_id": "QC-00208",
+     "text": "Can I use PROC-010 to test the ventilator's humidifier heater?",
+     "predicted": [
+      "PART-0028",
+      "SYS-005"
+     ],
+     "gold": [
+      "PART-0038"
+     ]
+    }
+   ],
+   "hard_negative_record_resolved": {
+    "n": 6,
+    "of": 506,
+    "rate": 0.012
+   },
+   "ambiguous_questions_candidates_exact": {
+    "n": 8,
+    "of": 10,
+    "rate": 0.8
+   },
+   "missing_entity_questions_flagged": {
+    "n": 16,
+    "of": 44,
+    "rate": 0.364
+   },
+   "missing_entity_questions_resolved_to_another_entity": {
+    "n": 22,
+    "of": 44,
+    "rate": 0.5
+   }
+  },
+  "understanding": {
+   "note": "QuestionSpec readings mapped to taxonomy intents for measurement; 'unread' means no route reads the question and it goes to the model-assisted path",
+   "read": {
+    "n": 245,
+    "of": 506,
+    "rate": 0.484
+   },
+   "agree_when_read": {
+    "n": 224,
+    "of": 245,
+    "rate": 0.914
+   },
+   "by_intent": {
+    "INT-01": {
+     "n": 108,
+     "read": 104,
+     "agree": 102,
+     "confused_with": {
+      "INT-03": 1,
+      "INT-12": 1
+     }
+    },
+    "INT-02": {
+     "n": 28,
+     "read": 28,
+     "agree": 28,
+     "confused_with": {}
+    },
+    "INT-03": {
+     "n": 34,
+     "read": 32,
+     "agree": 30,
+     "confused_with": {
+      "INT-01": 2
+     }
+    },
+    "INT-04": {
+     "n": 56,
+     "read": 17,
+     "agree": 15,
+     "confused_with": {
+      "INT-03": 1,
+      "INT-02": 1
+     }
+    },
+    "INT-05": {
+     "n": 32,
+     "read": 10,
+     "agree": 5,
+     "confused_with": {
+      "INT-03": 5
+     }
+    },
+    "INT-06": {
+     "n": 58,
+     "read": 21,
+     "agree": 15,
+     "confused_with": {
+      "INT-03": 2,
+      "INT-01": 4
+     }
+    },
+    "INT-07": {
+     "n": 12,
+     "read": 2,
+     "agree": 0,
+     "confused_with": {
+      "INT-02": 2
+     }
+    },
+    "INT-08": {
+     "n": 2,
+     "read": 2,
+     "agree": 2,
+     "confused_with": {}
+    },
+    "INT-09": {
+     "n": 110,
+     "read": 2,
+     "agree": 0,
+     "confused_with": {
+      "INT-02": 2
+     }
+    },
+    "INT-10": {
+     "n": 26,
+     "read": 0,
+     "agree": 0,
+     "confused_with": {}
+    },
+    "INT-11": {
+     "n": 28,
+     "read": 21,
+     "agree": 21,
+     "confused_with": {}
+    },
+    "INT-12": {
+     "n": 12,
+     "read": 6,
+     "agree": 6,
+     "confused_with": {}
+    }
+   }
+  }
+ },
+ "retrieval": {
+  "unscoped": {
+   "questions": 150,
+   "recall@1": {
+    "n": 112,
+    "of": 150,
+    "rate": 0.747
+   },
+   "recall@3": {
+    "n": 133,
+    "of": 150,
+    "rate": 0.887
+   },
+   "recall@5": {
+    "n": 134,
+    "of": 150,
+    "rate": 0.893
+   },
+   "mrr": 0.815,
+   "hard_negative_ranked_above_first_relevant": {
+    "n": 9,
+    "of": 150,
+    "rate": 0.06
+   },
+   "older_revision_ranked_above_first_relevant": {
+    "n": 7,
+    "of": 150,
+    "rate": 0.047
+   }
+  },
+  "system_scoped": {
+   "questions": 150,
+   "recall@1": {
+    "n": 115,
+    "of": 150,
+    "rate": 0.767
+   },
+   "recall@3": {
+    "n": 132,
+    "of": 150,
+    "rate": 0.88
+   },
+   "recall@5": {
+    "n": 132,
+    "of": 150,
+    "rate": 0.88
+   },
+   "mrr": 0.822,
+   "hard_negative_ranked_above_first_relevant": {
+    "n": 9,
+    "of": 150,
+    "rate": 0.06
+   },
+   "older_revision_ranked_above_first_relevant": {
+    "n": 7,
+    "of": 150,
+    "rate": 0.047
+   }
+  },
+  "definition": "dev questions with intent INT-01/02/03/06/08, answerable or partially answerable or superseded_only, whose relevance grades name a document at grade >= 2; ranking by the best section of each document; query = question without system and site names (as the router builds it); current revisions only except INT-06/08"
+ },
+ "routed": {
+  "note": "All dev questions through the pipeline with a model that always abstains: only deterministic routes answer. Model-assisted questions are counted, not evaluated, here.",
+  "questions": 506,
+  "routed": 208,
+  "routed_behavior_match": 189,
+  "routed_answer_key": {
+   "claims": 225,
+   "covered": 82
+  },
+  "routed_claim_status": {
+   "supported": 395
+  },
+  "routed_relevance": {
+   "relevant": 198,
+   "not_relevant": 1,
+   "not_checked": 7,
+   "partially_relevant": 2
+  },
+  "routed_unsupported_in_answer": 0,
+  "by_route": {
+   "clarification": {
+    "n": 13,
+    "behavior_match": 8
+   },
+   "documents": {
+    "n": 130,
+    "behavior_match": 119
+   },
+   "lookup": {
+    "n": 5,
+    "behavior_match": 3
+   },
+   "name_not_found": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "not_found": {
+    "n": 12,
+    "behavior_match": 12
+   },
+   "out_of_scope": {
+    "n": 7,
+    "behavior_match": 6
+   },
+   "relationship": {
+    "n": 20,
+    "behavior_match": 20
+   },
+   "versions": {
+    "n": 17,
+    "behavior_match": 17
+   }
+  },
+  "by_answerability": {
+   "ambiguous": {
+    "n": 10,
+    "routed": 8,
+    "routed_match": 8
+   },
+   "answerable": {
+    "n": 304,
+    "routed": 117,
+    "routed_match": 113
+   },
+   "out_of_scope": {
+    "n": 12,
+    "routed": 6,
+    "routed_match": 6
+   },
+   "partially_answerable": {
+    "n": 42,
+    "routed": 9,
+    "routed_match": 9
+   },
+   "superseded_only": {
+    "n": 2,
+    "routed": 2,
+    "routed_match": 2
+   },
+   "unanswerable_knowledge_gap": {
+    "n": 92,
+    "routed": 37,
+    "routed_match": 35
+   },
+   "unanswerable_missing_entity": {
+    "n": 44,
+    "routed": 29,
+    "routed_match": 16
+   }
+  },
+  "routed_mismatches": [
+   {
+    "question_id": "QC-00057",
+    "question": "Our bedside monitor: display flicker. What should I check first?",
+    "expected_behavior": "state_no_documentation",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Known issue with display panel (Patient Monitor Model PM-8) (KA-017), section \"Symptom\", says: \"Display flicker.\" Some statements were not shown."
+   },
+   {
+    "question_id": "QC-00069",
+    "question": "Before I replace anything: the lab analyzer at Larkmoor carries over material from one sample to the next. Which checks come first?",
+    "expected_behavior": "answer_with_citations",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Troubleshooting sample probe (Lab Analyzer Model LA-9) (KA-009), section \"Checks\", says: \"Inspect the probe tip; Run the aspiration check.\" Troubleshooting sample probe (Lab Analyzer Model LA-9) (KA-009), section \"Checks\", says: \"Inspect the probe tip; Run the aspiration check.\" No article or proced"
+   },
+   {
+    "question_id": "QC-00165",
+    "question": "Our IV pump delivers at a rate that drifts from the setting. What should I do?",
+    "expected_behavior": "state_no_documentation",
+    "response_status": "clarification_needed",
+    "route": "clarification",
+    "answer": "More than one entity matches. Which one do you mean: Tube cooling pump (PART-0002) or NIBP pump (PART-0012) or Fluid pump module (PART-0039) or Reagent pump (PART-0042)?"
+   },
+   {
+    "question_id": "QC-00331",
+    "question": "What is the newest tube cooling pump article on the CT scanner, and which older one did it replace?",
+    "expected_behavior": "answer_with_citations",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\" No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016)."
+   },
+   {
+    "question_id": "QC-00447",
+    "question": "What is SYS-004?",
+    "expected_behavior": "answer_with_citations",
+    "response_status": "partially_answered",
+    "route": "lookup",
+    "answer": "Infusion Pump Model IP-3 (SYS-004) is a ProductSystem in the dataset. Infusion Pump Model IP-3 (SYS-004) has model name Infusion Pump Model IP-3. Infusion Pump Model IP-3 (SYS-004) has serial number SN-452944. Infusion Pump Model IP-3 (SYS-004) is installed at Vellanport Medical Center (SITE-005)."
+   },
+   {
+    "question_id": "QC-00452",
+    "question": "Tell me about SYS-007.",
+    "expected_behavior": "answer_with_citations",
+    "response_status": "partially_answered",
+    "route": "lookup",
+    "answer": "Dialysis System Model DS-7 (SYS-007) is a ProductSystem in the dataset. Dialysis System Model DS-7 (SYS-007) has model name Dialysis System Model DS-7. Dialysis System Model DS-7 (SYS-007) has serial number SN-498382. Dialysis System Model DS-7 (SYS-007) is installed at Kestrelby Children's Hospital"
+   },
+   {
+    "question_id": "QC-00454",
+    "question": "The control panel assembly on the dialysis machine at Kestrelby is acting up (control panel buttons unresponsive). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "answered",
+    "route": "documents",
+    "answer": "Known issue with display panel (Patient Monitor Model PM-8) (KA-017), section \"Resolution\", says: \"Replace the display panel.\""
+   },
+   {
+    "question_id": "QC-00456",
+    "question": "The power supply unit on the dialysis machine at Kestrelby is acting up (system restarts during treatment setup). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "out_of_scope",
+    "route": "out_of_scope",
+    "answer": "This question is outside what the MedGraph dataset covers, so it is not answered."
+   },
+   {
+    "question_id": "QC-00457",
+    "question": "What is the fix for the air-in-line detector on the IP-3?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Checks\", says: \"Run the detector calibration scan; Review the channel gain map.\" No article or procedure for Detector array (PART-0001) has a \"Resolution\" section (checked: KA-010)."
+   },
+   {
+    "question_id": "QC-00458",
+    "question": "The air-in-line detector on our IV pump is acting up (air-in-line alarm with no air present). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "clarification_needed",
+    "route": "clarification",
+    "answer": "More than one entity matches. Which one do you mean: Detector array (PART-0001) or Tube cooling pump (PART-0002) or NIBP pump (PART-0012) or Fluid pump module (PART-0039) or Reagent pump (PART-0042)?"
+   },
+   {
+    "question_id": "QC-00462",
+    "question": "The power supply board on our IV pump is acting up (pump switches to battery on mains power). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "clarification_needed",
+    "route": "clarification",
+    "answer": "More than one entity matches. Which one do you mean: Tube cooling pump (PART-0002) or NIBP pump (PART-0012) or ECG input board (PART-0013) or Main CPU board (PART-0015) or Battery pack (PART-0017) or Backup battery (PART-0023) or Sensor interface board (PART-0036) or Fluid pump module (PART-0039) or"
+   },
+   {
+    "question_id": "QC-00464",
+    "question": "The barcode reader on our chemistry analyzer is acting up (sample barcodes not read). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Troubleshooting sample probe (Lab Analyzer Model LA-9) (KA-009), section \"Applies to\", says: \"sample probe on Lab Analyzer Model LA-9.\" Troubleshooting sample probe (Lab Analyzer Model LA-9) (KA-009), section \"Checks\", says: \"Inspect the probe tip; Run the aspiration check.\" Some statements were not"
+   },
+   {
+    "question_id": "QC-00466",
+    "question": "The fluidics valve block on our chemistry analyzer is acting up (fluidics pressure warning). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "clarification_needed",
+    "route": "clarification",
+    "answer": "More than one entity matches. Which one do you mean: Chiller valve (PART-0008) or Exhalation valve (PART-0024) or Pressure transducer (PART-0027) or Drain valve (PART-0035)?"
+   },
+   {
+    "question_id": "QC-00468",
+    "question": "The incubator heater on our chemistry analyzer is acting up (reagent temperature out of range). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "clarification_needed",
+    "route": "clarification",
+    "answer": "More than one entity matches. Which one do you mean: Humidifier heater plate (PART-0028) or Dialysate heater (PART-0038) or Reagent pump (PART-0042)?"
+   },
+   {
+    "question_id": "QC-00469",
+    "question": "What is the fix for the gradient coil on the MR-15?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "answered",
+    "route": "documents",
+    "answer": "Test and recertify receive coil on MRI System Model MR-15 (PROC-002), section \"Resolution\", says: \"Replace the coil if an element fails the element test.\" Inspect receive coil on MRI System Model MR-15 (PROC-006), section \"Resolution\", says: \"Replace the coil if an element fails the element test.\" T"
+   },
+   {
+    "question_id": "QC-00474",
+    "question": "The alarm speaker on our bedside monitor is acting up (alarm tone is quiet or distorted). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Troubleshooting ECG input board (Patient Monitor Model PM-8) (KA-002), section \"Symptom\", says: \"Intermittent ECG lead-off alarms.\" Troubleshooting ECG input board (Patient Monitor Model PM-8) (KA-002), section \"Checks\", says: \"Run the ECG simulator check; Inspect the input board connector.\" Some st"
+   },
+   {
+    "question_id": "QC-00476",
+    "question": "The beamformer board on our ultrasound cart is acting up (image shows banding at depth). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "answered",
+    "route": "documents",
+    "answer": "No article or procedure for Cart caster (PART-0031) has a \"Resolution\" section (no article or procedure covers it)."
+   },
+   {
+    "question_id": "QC-00477",
+    "question": "What is the fix for the cooling fan on the US-5?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "partially_answered",
+    "route": "documents",
+    "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\" No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016)."
+   },
+   {
+    "question_id": "QC-00478",
+    "question": "The cooling fan on our ultrasound cart is acting up (system overheating warning). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "answered",
+    "route": "documents",
+    "answer": "No article or procedure for Cart caster (PART-0031) has a \"Resolution\" section (no article or procedure covers it)."
+   }
+  ],
+  "median_routed_total_ms": 4.3,
+  "median_routed_source_queries": 2.0
+ },
+ "retrospective_m04_relevance": {
+  "offline": {
+   "questions": 26,
+   "verdicts": {
+    "off_question": 5,
+    "no_answer": 15,
+    "relevant": 6
+   },
+   "records": [
+    {
+     "question_id": "QC-00001",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00002",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00003",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "PROC-010"
+     ]
+    },
+    {
+     "question_id": "QC-00004",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00011",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00012",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00013",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00014",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00355",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00356",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00357",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00358",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00131",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00132",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00133",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00134",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00439",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00440",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00021",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00022",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00029",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00030",
+     "status": "verification_failed",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": [
+      "KA-008"
+     ]
+    },
+    {
+     "question_id": "QC-00339",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00340",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00341",
+     "status": "not_found",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "SYS-084"
+     ]
+    },
+    {
+     "question_id": "QC-00342",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    }
+   ]
+  },
+  "snowflake": {
+   "questions": 26,
+   "verdicts": {
+    "off_question": 5,
+    "no_answer": 15,
+    "relevant": 6
+   },
+   "records": [
+    {
+     "question_id": "QC-00001",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00002",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00003",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "PROC-010"
+     ]
+    },
+    {
+     "question_id": "QC-00004",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00011",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00012",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00013",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00014",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00355",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00356",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00357",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00358",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00131",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00132",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00133",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00134",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00439",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00440",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00021",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00022",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00029",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00030",
+     "status": "verification_failed",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": [
+      "KA-008"
+     ]
+    },
+    {
+     "question_id": "QC-00339",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00340",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00341",
+     "status": "not_found",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "SYS-084"
+     ]
+    },
+    {
+     "question_id": "QC-00342",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    }
+   ]
+  },
+  "rubric": "Mission 04 records keep the answer, the response status and the claim\nstatuses, not the claims. So the rubric is applied at answer level: an\nanswer is relevant when its status is an acceptable behaviour for the\nquestion and every ID it names is the question's own (annotated\ncomponents, systems, documents and records with relevance >= 1, or IDs\nwritten in the question); it is off-question when it names any other ID;\nan abstention (insufficient_evidence, verification_failed) is\n'no_answer'."
+ }
+}

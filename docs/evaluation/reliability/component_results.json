@@ -1,0 +1,755 @@
+{
+ "component": {
+  "questions": 506,
+  "entity_resolution": {
+   "questions_with_gold_components": 396,
+   "component_recall": {
+    "n": 249,
+    "of": 412,
+    "rate": 0.604
+   },
+   "exact_component_set": {
+    "n": 203,
+    "of": 396,
+    "rate": 0.513
+   },
+   "questions_with_a_wrong_resolved_entity": {
+    "n": 8,
+    "of": 396,
+    "rate": 0.02
+   },
+   "wrong_entity_examples": [
+    {
+     "question_id": "QC-00176",
+     "text": "Our ultrasound cart: display droops from its position. How do I fix it?",
+     "predicted": [
+      "PART-0031"
+     ],
+     "gold": [
+      "PART-0030"
+     ]
+    },
+    {
+     "question_id": "QC-00200",
+     "text": "The detector array depends on the collimator assembly, correct?",
+     "predicted": [
+      "PART-0001"
+     ],
+     "gold": [
+      "PART-0004"
+     ]
+    },
+    {
+     "question_id": "QC-00201",
+     "text": "For the MRI ring artifact article KA-010, what checks are listed?",
+     "predicted": [
+      "SYS-002"
+     ],
+     "gold": [
+      "PART-0001"
+     ]
+    },
+    {
+     "question_id": "QC-00202",
+     "text": "KA-010 covers ring artifacts on the MR-15. What does it recommend?",
+     "predicted": [
+      "SYS-002"
+     ],
+     "gold": [
+      "PART-0001"
+     ]
+    },
+    {
+     "question_id": "QC-00205",
+     "text": "PROC-004 is the gantry bearing procedure; what are its checks?",
+     "predicted": [
+      "PART-0005"
+     ],
+     "gold": [
+      "PART-0004"
+     ]
+    },
+    {
+     "question_id": "QC-00206",
+     "text": "Why does PROC-004 say to replace the gantry bearing?",
+     "predicted": [
+      "PART-0005"
+     ],
+     "gold": [
+      "PART-0004"
+     ]
+    },
+    {
+     "question_id": "QC-00207",
+     "text": "Does PROC-010 apply to the VT-2 humidifier heater plate?",
+     "predicted": [
+      "PART-0028",
+      "SYS-005"
+     ],
+     "gold": [
+      "PART-0038"
+     ]
+    },
+    {
+     "question_id": "QC-00208",
+     "text": "Can I use PROC-010 to test the ventilator's humidifier heater?",
+     "predicted": [
+      "SYS-005"
+     ],
+     "gold": [
+      "PART-0038"
+     ]
+    }
+   ],
+   "hard_negative_record_resolved": {
+    "n": 6,
+    "of": 506,
+    "rate": 0.012
+   },
+   "ambiguous_questions_candidates_exact": {
+    "n": 8,
+    "of": 10,
+    "rate": 0.8
+   },
+   "missing_entity_questions_flagged": {
+    "n": 34,
+    "of": 44,
+    "rate": 0.773
+   },
+   "missing_entity_questions_resolved_to_another_part_or_record": {
+    "n": 1,
+    "of": 44,
+    "rate": 0.023
+   }
+  },
+  "understanding": {
+   "note": "QuestionSpec readings mapped to taxonomy intents for measurement; 'unread' means no route reads the question and it goes to the model-assisted path",
+   "read": {
+    "n": 262,
+    "of": 506,
+    "rate": 0.518
+   },
+   "agree_when_read": {
+    "n": 248,
+    "of": 262,
+    "rate": 0.947
+   },
+   "by_intent": {
+    "INT-01": {
+     "n": 108,
+     "read": 104,
+     "agree": 103,
+     "confused_with": {
+      "INT-03": 1
+     }
+    },
+    "INT-02": {
+     "n": 28,
+     "read": 28,
+     "agree": 28,
+     "confused_with": {}
+    },
+    "INT-03": {
+     "n": 34,
+     "read": 32,
+     "agree": 30,
+     "confused_with": {
+      "INT-01": 2
+     }
+    },
+    "INT-04": {
+     "n": 56,
+     "read": 17,
+     "agree": 15,
+     "confused_with": {
+      "INT-03": 1,
+      "INT-02": 1
+     }
+    },
+    "INT-05": {
+     "n": 32,
+     "read": 10,
+     "agree": 5,
+     "confused_with": {
+      "INT-03": 5
+     }
+    },
+    "INT-06": {
+     "n": 58,
+     "read": 38,
+     "agree": 38,
+     "confused_with": {}
+    },
+    "INT-07": {
+     "n": 12,
+     "read": 2,
+     "agree": 0,
+     "confused_with": {
+      "INT-02": 2
+     }
+    },
+    "INT-08": {
+     "n": 2,
+     "read": 2,
+     "agree": 2,
+     "confused_with": {}
+    },
+    "INT-09": {
+     "n": 110,
+     "read": 2,
+     "agree": 0,
+     "confused_with": {
+      "INT-02": 2
+     }
+    },
+    "INT-10": {
+     "n": 26,
+     "read": 0,
+     "agree": 0,
+     "confused_with": {}
+    },
+    "INT-11": {
+     "n": 28,
+     "read": 21,
+     "agree": 21,
+     "confused_with": {}
+    },
+    "INT-12": {
+     "n": 12,
+     "read": 6,
+     "agree": 6,
+     "confused_with": {}
+    }
+   }
+  }
+ },
+ "retrieval": {
+  "unscoped": {
+   "questions": 150,
+   "recall@1": {
+    "n": 112,
+    "of": 150,
+    "rate": 0.747
+   },
+   "recall@3": {
+    "n": 133,
+    "of": 150,
+    "rate": 0.887
+   },
+   "recall@5": {
+    "n": 134,
+    "of": 150,
+    "rate": 0.893
+   },
+   "mrr": 0.815,
+   "hard_negative_ranked_above_first_relevant": {
+    "n": 9,
+    "of": 150,
+    "rate": 0.06
+   },
+   "older_revision_ranked_above_first_relevant": {
+    "n": 7,
+    "of": 150,
+    "rate": 0.047
+   }
+  },
+  "system_scoped": {
+   "questions": 150,
+   "recall@1": {
+    "n": 115,
+    "of": 150,
+    "rate": 0.767
+   },
+   "recall@3": {
+    "n": 132,
+    "of": 150,
+    "rate": 0.88
+   },
+   "recall@5": {
+    "n": 132,
+    "of": 150,
+    "rate": 0.88
+   },
+   "mrr": 0.822,
+   "hard_negative_ranked_above_first_relevant": {
+    "n": 9,
+    "of": 150,
+    "rate": 0.06
+   },
+   "older_revision_ranked_above_first_relevant": {
+    "n": 7,
+    "of": 150,
+    "rate": 0.047
+   }
+  },
+  "definition": "dev questions with intent INT-01/02/03/06/08, answerable or partially answerable or superseded_only, whose relevance grades name a document at grade >= 2; ranking by the best section of each document; query = question without system and site names (as the router builds it); current revisions only except INT-06/08"
+ },
+ "routed": {
+  "note": "All dev questions through the pipeline with a model that always abstains: only deterministic routes answer. Model-assisted questions are counted, not evaluated, here.",
+  "questions": 506,
+  "routed": 226,
+  "routed_behavior_match": 224,
+  "routed_answer_key": {
+   "claims": 242,
+   "covered": 95
+  },
+  "routed_claim_status": {
+   "supported": 417
+  },
+  "routed_relevance": {
+   "relevant": 220,
+   "not_checked": 6
+  },
+  "routed_unsupported_in_answer": 0,
+  "by_route": {
+   "clarification": {
+    "n": 8,
+    "behavior_match": 8
+   },
+   "documents": {
+    "n": 114,
+    "behavior_match": 113
+   },
+   "lookup": {
+    "n": 5,
+    "behavior_match": 5
+   },
+   "name_not_found": {
+    "n": 21,
+    "behavior_match": 20
+   },
+   "not_found": {
+    "n": 12,
+    "behavior_match": 12
+   },
+   "out_of_scope": {
+    "n": 6,
+    "behavior_match": 6
+   },
+   "relationship": {
+    "n": 20,
+    "behavior_match": 20
+   },
+   "versions": {
+    "n": 40,
+    "behavior_match": 40
+   }
+  },
+  "by_answerability": {
+   "ambiguous": {
+    "n": 10,
+    "routed": 8,
+    "routed_match": 8
+   },
+   "answerable": {
+    "n": 304,
+    "routed": 133,
+    "routed_match": 133
+   },
+   "out_of_scope": {
+    "n": 12,
+    "routed": 6,
+    "routed_match": 6
+   },
+   "partially_answerable": {
+    "n": 42,
+    "routed": 9,
+    "routed_match": 9
+   },
+   "superseded_only": {
+    "n": 2,
+    "routed": 2,
+    "routed_match": 2
+   },
+   "unanswerable_knowledge_gap": {
+    "n": 92,
+    "routed": 35,
+    "routed_match": 34
+   },
+   "unanswerable_missing_entity": {
+    "n": 44,
+    "routed": 33,
+    "routed_match": 32
+   }
+  },
+  "routed_mismatches": [
+   {
+    "question_id": "QC-00151",
+    "question": "Our patient monitor keeps disappearing from the central station. Is there a fix for that?",
+    "expected_behavior": "state_no_documentation",
+    "response_status": "not_found",
+    "route": "name_not_found",
+    "answer": "I don't know. No entity in the dataset is named \"central station\" (no name or title contains \"central station\")."
+   },
+   {
+    "question_id": "QC-00478",
+    "question": "The cooling fan on our ultrasound cart is acting up (system overheating warning). How do I fix it?",
+    "expected_behavior": "state_entity_not_found",
+    "response_status": "answered",
+    "route": "documents",
+    "answer": "No article or procedure for Cart caster (PART-0031) has a \"Resolution\" section (no article or procedure covers it)."
+   }
+  ],
+  "median_routed_total_ms": 4.7,
+  "median_routed_source_queries": 1.0
+ },
+ "retrospective_m04_relevance": {
+  "offline": {
+   "questions": 26,
+   "verdicts": {
+    "off_question": 5,
+    "no_answer": 15,
+    "relevant": 6
+   },
+   "records": [
+    {
+     "question_id": "QC-00001",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00002",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00003",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "PROC-010"
+     ]
+    },
+    {
+     "question_id": "QC-00004",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00011",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00012",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00013",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00014",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00355",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00356",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00357",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00358",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00131",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00132",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00133",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00134",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00439",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00440",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00021",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00022",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00029",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00030",
+     "status": "verification_failed",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": [
+      "KA-008"
+     ]
+    },
+    {
+     "question_id": "QC-00339",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00340",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00341",
+     "status": "not_found",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "SYS-084"
+     ]
+    },
+    {
+     "question_id": "QC-00342",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    }
+   ]
+  },
+  "snowflake": {
+   "questions": 26,
+   "verdicts": {
+    "off_question": 5,
+    "no_answer": 15,
+    "relevant": 6
+   },
+   "records": [
+    {
+     "question_id": "QC-00001",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00002",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00003",
+     "status": "answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "PROC-010"
+     ]
+    },
+    {
+     "question_id": "QC-00004",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00011",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00012",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00013",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00014",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00355",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00356",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00357",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00358",
+     "status": "out_of_scope",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00131",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00132",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00133",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00134",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00439",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00440",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00021",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00022",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00029",
+     "status": "partially_answered",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "KA-011"
+     ]
+    },
+    {
+     "question_id": "QC-00030",
+     "status": "verification_failed",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": [
+      "KA-008"
+     ]
+    },
+    {
+     "question_id": "QC-00339",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00340",
+     "status": "not_found",
+     "verdict": "relevant",
+     "ids_not_the_questions_own": []
+    },
+    {
+     "question_id": "QC-00341",
+     "status": "not_found",
+     "verdict": "off_question",
+     "ids_not_the_questions_own": [
+      "SYS-084"
+     ]
+    },
+    {
+     "question_id": "QC-00342",
+     "status": "insufficient_evidence",
+     "verdict": "no_answer",
+     "ids_not_the_questions_own": []
+    }
+   ]
+  },
+  "rubric": "Mission 04 records keep the answer, the response status and the claim\nstatuses, not the claims. So the rubric is applied at answer level: an\nanswer is relevant when its status is an acceptable behaviour for the\nquestion and every ID it names is the question's own (annotated\ncomponents, systems, documents and records with relevance >= 1, or IDs\nwritten in the question); it is off-question when it names any other ID;\nan abstention (insufficient_evidence, verification_failed) is\n'no_answer'."
+ }
+}

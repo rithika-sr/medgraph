@@ -312,3 +312,37 @@ def test_route_tool_calls_are_marked_as_route_choices():
     r = ask("What depends on PART-0004?")
     assert [t["origin"] for t in r["trace"]] == ["route"]
     assert r["trace"][0]["tool_call_id"] == "route-1"
+
+
+# --- part phrases the dataset does not have (tuned on dev failures; see docs/evaluation/reliability) ----
+
+
+def test_a_modified_part_word_is_not_another_part_of_the_same_system():
+    r = ask("How do I fix the gradient coil on the MR-15?")
+    assert r["route"]["kind"] == "deterministic" and r["response_status"] == "not_found"
+    assert statuses(r) == {"name_not_found": "supported"}
+    assert "receive coil" not in r["answer"].casefold()
+
+
+def test_a_part_word_from_another_system_is_never_answered():
+    r = ask("The air-in-line detector on the IP-3 keeps alarming. How do I fix it?")
+    assert "PART-0001" not in r["answer"] and "detector array" not in r["answer"].casefold()
+
+
+def test_a_symptom_match_must_be_about_the_part_the_user_named():
+    r = ask("The incubator heater on our chemistry analyzer is acting up (reagent temperature out of range). "
+            "How do I fix it?")
+    assert r["response_status"] == "not_found"
+    assert "KA-013" not in r["answer"] and "reagent pump" not in r["answer"].casefold()
+
+
+def test_a_symptom_phrase_is_not_reported_as_an_unknown_part():
+    r = ask("Why is the PM-8 flagging ECG leads off?")
+    assert "name_not_found" not in statuses(r)
+
+
+def test_a_newest_article_question_names_the_current_revision_and_is_relevant():
+    r = ask("Newest knowledge article on the PM-8 battery pack?")
+    assert r["route"]["name"] == "versions" and r["relevance"]["status"] == "relevant"
+    assert "KA-023" in r["answer"]
+    assert all(c["status"] == "supported" for c in r["claims"])

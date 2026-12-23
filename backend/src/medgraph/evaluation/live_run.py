@@ -29,7 +29,7 @@ from medgraph.agent.agent import MAX_STEPS
 from medgraph.evaluation.dev_eval import REPO, classify, load_dev, question_class
 
 PER_CLASS = 4
-OUT_DIR = REPO / "docs" / "evaluation" / "verification"
+OUT_DIR = REPO / "docs" / "evaluation" / "reliability"  # Mission 05A; Mission 04 runs stay in verification/
 ACCEPTABLE: dict[str, set[str]] = {
     "answer_with_citations": {"answered"},
     "answer_and_correct_premise": {"answered", "partially_answered"},
@@ -74,9 +74,24 @@ def _leaks(result: dict[str, Any]) -> int:
     return count
 
 
-def run(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _trace(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """The full tool trace without bulky results: tool, arguments, origin, outcome, evidence IDs."""
+    out = []
+    for t in result["trace"]:
+        res = t.get("result")
+        outcome = "error" if "error" in t else ("not_found" if isinstance(res, dict) and res.get("found") is False
+                                               else "result")
+        out.append({"tool": t["tool"], "args": t["args"], "origin": t.get("origin"), "outcome": outcome,
+                    "cached": bool(t.get("cached")), "evidence_ids": t.get("evidence_ids", []),
+                    "error": t.get("error")})
+    return out
+
+
+def run(questions: list[dict[str, Any]], ask=None, quiet: bool = False) -> list[dict[str, Any]]:
     from medgraph.agent.agent import answer
     from medgraph.corpus.kb import load_kb
+
+    ask = ask or answer
 
     kb = load_kb()
     out = []
@@ -88,7 +103,7 @@ def run(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 expected_keys.append(_key(mapped))
         started = time.monotonic()
         try:
-            result = answer(row["text"])
+            result = ask(row["text"])
             error = None
         except Exception as exc:  # noqa: BLE001 - every outcome is recorded
             result, error = None, f"{type(exc).__name__}: {exc}"
@@ -113,11 +128,38 @@ def run(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "model_draft": result.get("model_draft"),
                 "run": result.get("run"),
                 "unsupported_in_answer": _leaks(result),
+                # Mission 05A: how the answer was produced, and what it cost.
+                "route": result.get("route"),
+                "question_spec": (result.get("question") or {}).get("requested"),
+                "references": [{k: r.get(k) for k in ("text", "kind", "status", "entity_id", "candidates", "method")}
+                               for r in (result.get("question") or {}).get("references", [])],
+                "relevance": (result.get("relevance") or {}).get("status"),
+                "relevance_claims": (result.get("relevance") or {}).get("claims"),
+                "completeness": result.get("completeness"),
+                "execution": result.get("execution"),
+                "claims": [{**{k: c["claim"].get(k) for k in ("claim_id", "claim_type", "subject", "predicate",
+                                                              "object", "direction", "scope", "evidence_refs")},
+                            "status": c["status"], "provenance": c.get("evidence_provenance"),
+                            "citation_repair": c.get("citation_repair")} for c in result["claims"]],
+                "trace": _trace(result),
             })
+            if "relevant_ids" in row:  # the regression suite: IDs the answer must and must not name
+                named = set(_ids(result["answer"]))
+                record["relevant_ids_named"] = sorted(set(row["relevant_ids"]) & named)
+                record["relevant_ids_missing"] = sorted(set(row["relevant_ids"]) - named)
+                record["forbidden_ids_named"] = sorted(set(row.get("forbidden_ids", ())) & named)
         out.append(record)
+        if quiet:
+            continue
         print(f"{row['question_id']} {record.get('response_status', 'ERROR'):22} "
               f"match={record.get('behavior_match')} {seconds:5}s {row['text'][:60]}", flush=True)
     return out
+
+
+def _ids(text: str) -> list[str]:
+    import re
+
+    return re.findall(r"\b[A-Z]{2,5}-\d{3,4}\b", text or "")
 
 
 def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -147,22 +189,50 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "plans_unparsed": sum(1 for r in done if not (r.get("run") or {}).get("plan_parsed", True)),
         "unsupported_in_answer": sum(r.get("unsupported_in_answer", 0) for r in done),
         "max_steps_used": max((r["steps"] for r in done), default=None),
+        # Mission 05A
+        "routes": dict(Counter((r.get("route") or {}).get("name", "none") for r in done)),
+        "deterministic": sum(1 for r in done if (r.get("route") or {}).get("kind") == "deterministic"),
+        "model_assisted": sum(1 for r in done if (r.get("route") or {}).get("kind") == "model"),
+        "relevance": dict(Counter(r.get("relevance") for r in done)),
+        "completeness": dict(Counter((r.get("completeness") or {}).get("status") for r in done)),
+        "model_calls": sum((r.get("execution") or {}).get("model_calls", 0) for r in done),
+        "source_queries": sum((r.get("execution") or {}).get("source_queries", 0) for r in done),
+        "cached_tool_calls": sum((r.get("execution") or {}).get("cached_tool_calls", 0) for r in done),
+        "deadline_reached": sum(1 for r in done if (r.get("execution") or {}).get("deadline_reached")),
+        "median_total_ms": round(statistics.median(t), 1) if (t := [
+            r["execution"]["total_ms"] for r in done if r.get("execution")]) else None,
     }
 
 
 def main() -> None:
+    """Run the 26 selected dev questions, or with --suite regression the Mission 05A regression suite.
+
+    --write saves the report; --tag NAME adds a suffix for repeat runs.
+    """
     from medgraph.agent.agent import LLMConfig
+    from medgraph.evaluation.reliability import REGRESSION, regression_rows
 
     source = os.environ.get("MEDGRAPH_SOURCE", "snowflake")
     label = f"{source}+live model"
-    questions = select(load_dev())
+    argv = sys.argv[1:]
+    tag = argv[argv.index("--tag") + 1] if "--tag" in argv else ""
+    suite = argv[argv.index("--suite") + 1] if "--suite" in argv else "dev"
+    if suite == "regression":
+        questions = regression_rows()
+        selection = f"Mission 05A regression suite ({len(REGRESSION)} questions, written for Mission 05A)"
+    else:
+        questions = select(load_dev())
+        selection = f"first {PER_CLASS} dev questions per answerability class, by question_id"
+    started = time.monotonic()
     records = run(questions)
-    report = {"kind": label, "model": LLMConfig.from_env().model, "selection": f"first {PER_CLASS} dev questions "
-              "per answerability class, by question_id", "summary": summarize(records), "records": records}
+    report = {"kind": label, "model": LLMConfig.from_env().model, "suite": suite, "selection": selection,
+              "wall_seconds": round(time.monotonic() - started, 1),
+              "summary": summarize(records), "records": records}
     print(json.dumps(report["summary"], indent=1))
-    if "--write" in sys.argv:
-        path = OUT_DIR / f"live_dev_run_{source}.json"
-        path.write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
+    if "--write" in argv:
+        name = f"live_{suite}_run_{source}" + (f"_{tag}" if tag else "") + ".json"
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUT_DIR / name).write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ from typing import Any
 from medgraph.agent.runner import ToolRunner
 from medgraph.agent.tools import RELATIONSHIP_PREDICATES, ToolArgumentError
 from medgraph.understanding.knowledge import KnowledgeIndex
-from medgraph.understanding.resolve import ID_PREFIXES, Reference
+from medgraph.understanding.resolve import ID_PREFIXES, Reference, singular, tokens
 from medgraph.understanding.spec import QuestionSpec
 from medgraph.verification.contracts import Claim
 from medgraph.verification.ledger import EvidenceLedger
@@ -148,13 +148,12 @@ def _lookup(ctx: Context, ref: Reference) -> Routed:
         value = record.content["fields"].get(name)
         if value is not None:
             ctx.claim("attribute", eid, [record.evidence_id], predicate=name, object=value)
-    for fact in ctx.items(ids, "fact")[:MAX_LOOKUP_FACTS]:
+    outgoing = [f for f in ctx.items(ids, "fact") if f.content["s"] == eid]
+    for fact in outgoing[:MAX_LOOKUP_FACTS]:
         c = fact.content
-        if c["s"] == eid:
-            ctx.claim("relationship", c["s"], [fact.evidence_id], predicate=c["p"], object=c["o"], basis="stated")
-    shown = len(ctx.items(ids, "fact"))
+        ctx.claim("relationship", c["s"], [fact.evidence_id], predicate=c["p"], object=c["o"], basis="stated")
     gaps = []
-    if shown > MAX_LOOKUP_FACTS:
+    if len(outgoing) > MAX_LOOKUP_FACTS:
         gaps.append(f"{eid} has more related facts than are shown here.")
     return Routed("lookup", _plan("answer", ctx.claims), "one named entity", gaps=gaps,
                   completeness={"status": "complete", "asked": ["the entity's record"], "missing": []})
@@ -247,23 +246,33 @@ def _context_system(spec: QuestionSpec, index: KnowledgeIndex) -> str | None:
     return None
 
 
+SYMPTOM_SECTIONS = ("Symptom", "Purpose")  # where a document states the problem it is for
+
+
 def _retrieve_part(ctx: Context, system: str | None) -> tuple[str, list[str]]:
-    """Find the documented problem the question describes. Returns (part, evidence for the matched passage)."""
-    result, ids = ctx.call("search_knowledge", query=_query_text(ctx.spec), entity_id=system, limit=3)
-    hits = result.get("results", [])
-    if not hits:
-        raise _Fallback("no document section matched the description")
-    top = hits[0]
-    best = top["sections"][0]
-    if len(best["matched_terms"]) < MIN_MATCHED_TERMS:
-        raise _Fallback("the best matching section shares too few words with the question")
-    for other in hits[1:]:
-        lineage = {d.id for d in ctx.index.lineage(top["doc"])}
-        if other["score"] >= top["score"] and other["doc"] not in lineage:
-            raise _Fallback("two unrelated documents match equally well")
+    """Find the documented problem the question describes. Returns (part, evidence for the matched passage).
+
+    Only a Symptom (article) or Purpose (procedure) section can identify the
+    problem, and it must share at least MIN_MATCHED_TERMS words with the question.
+    """
+    result, ids = ctx.call("search_knowledge", query=_query_text(ctx.spec), entity_id=system, limit=5)
+    matches = []
+    for r in result.get("results", []):
+        sections = [s for s in r["sections"] if s["section"] in SYMPTOM_SECTIONS
+                    and len(s["matched_terms"]) >= MIN_MATCHED_TERMS]
+        if sections:
+            matches.append((max(s["score"] for s in sections), r, max(sections, key=lambda s: s["score"])))
+    if not matches:
+        raise _Fallback("no Symptom or Purpose section matched the description well enough")
+    matches.sort(key=lambda m: (-m[0], m[1]["doc"]))
+    score, top, best = matches[0]
     about = [a["id"] for a in top["about"] if ctx.index.classes.get(a["id"]) == "Part"]
     if len(about) != 1:
         raise _Fallback("the matching document is not about exactly one part")
+    for other_score, other, _ in matches[1:]:
+        other_about = {a["id"] for a in other["about"]}
+        if other_score >= score and about[0] not in other_about:
+            raise _Fallback("documents about two different parts match equally well")
     passage = ctx.section(ids, top["doc"], best["section"])
     refs = [passage.evidence_id] if passage else []
     if passage is not None:
@@ -298,7 +307,13 @@ def _fetch(ctx: Context, doc: str) -> list[str]:
     return ids
 
 
-def _documents(ctx: Context) -> Routed:
+def _documents(ctx: Context, head: str | None = None) -> Routed:
+    """Documents about the part asked about, or about the part a documented symptom points to.
+
+    ``head`` is the last word of a part phrase the dataset does not have: a
+    symptom match then counts only if the matched part's name has that word,
+    so "incubator heater" is never answered from the reagent pump article.
+    """
     spec, index = ctx.spec, ctx.index
     ref = spec.subject
     system = _context_system(spec, index)
@@ -310,6 +325,8 @@ def _documents(ctx: Context) -> Routed:
     lead: list[str] = []
     if part is None:
         part, lead = _retrieve_part(ctx, system)
+        if head is not None and head not in {singular(t) for t in tokens(index.labels[part])}:
+            raise _Fallback(f"the matched part's name does not have the word {head!r}")
     required, optional = _sections_wanted(spec)
     docs, listing_refs = _document_listings(ctx, part)
     asked = [f"{s} for {part}" for s in required]
@@ -379,42 +396,70 @@ def _superseded_by(ctx: Context, doc: str) -> list[str]:
     return current
 
 
+STILL_RE = re.compile(r"\bstill\b|\binterim\b|\bworkaround\b|\bcap\b|\blimit\b", re.IGNORECASE)
+
+
 def _versions(ctx: Context) -> Routed:
+    """Which revision is current for the part, and, for a "still ...?" question, the passage it is about."""
     spec, index = ctx.spec, ctx.index
     ref = spec.subject
     if ref is None or ref.kind != "part" or ref.status != "resolved":
         raise _Fallback("a version question needs one resolved part")
     part = ref.entity_id or ""
-    result, ids = ctx.call("search_knowledge", query=_query_text(spec), entity_id=part, include_superseded=True,
-                           limit=5)
-    passages = [(s, r) for r in result.get("results", []) for s in r["sections"]]
-    if not passages:
-        raise _Fallback("no section of the part's documents matched")
-    best, best_doc = max(passages, key=lambda p: (p[0]["score"], p[1]["doc"]))
-    if len(best["matched_terms"]) < MIN_MATCHED_TERMS:
-        raise _Fallback("the best matching section shares too few words with the question")
-    doc = best_doc["doc"]
-    ev = ctx.section(ids, doc, best["section"])
-    ctx.claim("quotation", doc, [ev.evidence_id], predicate=best["section"], object=best["text"])
-    current = _superseded_by(ctx, doc)
-    if current:
-        published = index.documents[doc].published_on or ""
-        later_notes = [(s, r) for s, r in passages if s["section"] == "Revision note" and r["doc"] != doc
-                       and (index.documents[r["doc"]].published_on or "") > published
-                       and len(s["matched_terms"]) >= MIN_MATCHED_TERMS]
-        for s, r in sorted(later_notes, key=lambda p: -p[0]["score"])[:2]:
-            note = ctx.section(ids, r["doc"], "Revision note")
-            ctx.claim("quotation", r["doc"], [note.evidence_id], predicate="Revision note", object=s["text"])
-        wanted = [s for s in (spec.requested.sections or ["Resolution"]) if s != "Checks"] or ["Resolution"]
-        for c in current:
+    articles = [d for d in index.docs_about(part) if d.class_name == "KnowledgeArticle"]
+    if not articles:
+        raise _Fallback("no article covers the part")
+    passage_doc = None
+    if STILL_RE.search(spec.text):
+        result, ids = ctx.call("search_knowledge", query=_query_text(spec), entity_id=part,
+                               include_superseded=True, limit=5)
+        passages = [(s, r) for r in result.get("results", []) for s in r["sections"]]
+        if passages:
+            best, best_doc = max(passages, key=lambda p: (p[0]["score"], p[1]["doc"]))
+            if len(best["matched_terms"]) >= MIN_MATCHED_TERMS:
+                passage_doc = best_doc["doc"]
+                ev = ctx.section(ids, passage_doc, best["section"])
+                ctx.claim("quotation", passage_doc, [ev.evidence_id], predicate=best["section"],
+                          object=best["text"])
+                published = index.documents[passage_doc].published_on or ""
+                later = [(s, r) for s, r in passages if s["section"] == "Revision note"
+                         and r["doc"] != passage_doc and (index.documents[r["doc"]].published_on or "") > published
+                         and len(s["matched_terms"]) >= MIN_MATCHED_TERMS]
+                for s, r in sorted(later, key=lambda p: -p[0]["score"])[:2]:
+                    note = ctx.section(ids, r["doc"], "Revision note")
+                    ctx.claim("quotation", r["doc"], [note.evidence_id], predicate="Revision note",
+                              object=s["text"])
+    # The articles about the part (every revision), so the answer names what it is about; after any passage.
+    result, ids = ctx.call("get_relationship", class_name="Part", entity_id=part, predicate="med:documents",
+                           direction="incoming")
+    listing = ctx.listing(ids, part, "med:documents", "incoming")
+    if listing is not None and listing.content["total"]:
+        ctx.claim("collection", part, [listing.evidence_id], predicate="med:documents", direction="incoming",
+                  object=list(listing.content["items"]),
+                  scope="complete" if listing.content["complete"] else "subset")
+    current = sorted({c.id for d in articles for c in index.current_of(d.id)})
+    for c in current:
+        # Nothing supersedes the current revision; it supersedes the older ones.
+        result, ids = ctx.call("get_relationship", class_name="KnowledgeArticle", entity_id=c,
+                               predicate="med:supersedes", direction="both")
+        incoming = ctx.listing(ids, c, "med:supersedes", "incoming")
+        outgoing = ctx.listing(ids, c, "med:supersedes", "outgoing")
+        if incoming is not None and incoming.content["total"] == 0:
+            ctx.claim("no_relationship", c, [incoming.evidence_id], predicate="med:supersedes",
+                      direction="incoming")
+        if outgoing is not None and outgoing.content["total"]:
+            ctx.claim("collection", c, [outgoing.evidence_id], predicate="med:supersedes", direction="outgoing",
+                      object=list(outgoing.content["items"]),
+                      scope="complete" if outgoing.content["complete"] else "subset")
+        if passage_doc is not None and passage_doc != c:
             fetched = _fetch(ctx, c)
-            for s in wanted:
+            for s in [s for s in (spec.requested.sections or ["Resolution"]) if s != "Checks"] or ["Resolution"]:
                 sec = ctx.section(fetched, c, s)
                 if sec is not None:
                     ctx.claim("quotation", c, [sec.evidence_id], predicate=s, object=sec.content["text"])
-    return Routed("versions", _plan("answer", ctx.claims), "the matching passage, its revision status and the "
-                  "current revision",
-                  completeness={"status": "complete", "asked": ["whether the passage is current"], "missing": []})
+    return Routed("versions", _plan("answer", ctx.claims), "the current revision of the part's articles"
+                  + (" and the passage asked about" if passage_doc else ""),
+                  completeness={"status": "complete", "asked": ["which revision is current"], "missing": []})
 
 
 def route(spec: QuestionSpec, runner: ToolRunner, ledger: EvidenceLedger, view: TrustedView,
@@ -431,6 +476,15 @@ def route(spec: QuestionSpec, runner: ToolRunner, ledger: EvidenceLedger, view: 
         if subject is not None and subject.kind == "id" and subject.status == "not_found":
             return _not_found(ctx, subject), ""
         if subject is not None and subject.kind == "name" and subject.status == "unresolved":
+            return _unknown_name(ctx, subject), ""
+        if subject is not None and subject.kind == "part" and subject.status == "unresolved":
+            # A part phrase the dataset does not have: a documented symptom may still match; if not, say so.
+            if req.intent in ("document", "versions"):
+                words = tokens(subject.text)
+                try:
+                    return _documents(ctx, head=singular(words[-1]) if words else None), ""
+                except _Fallback:
+                    ctx.claims.clear()
             return _unknown_name(ctx, subject), ""
         if req.intent == "lookup" and subject is not None and subject.status == "resolved":
             return _lookup(ctx, subject), ""

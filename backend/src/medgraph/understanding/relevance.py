@@ -7,7 +7,8 @@ supported claim, whether it is on the question:
   asked, of the class or section asked;
 - ``supporting``: about that entity or a document about it, but not the thing
   asked (a record field shown with a lookup, the class a "No" rests on, the
-  supersession behind a version answer);
+  supersession behind a document answer). For a version question the
+  supersession facts are the answer, so they are core;
 - ``off_question``: about another entity, the opposite direction, another
   relationship, a class not asked about, or a not-found statement about an ID
   the user never named.
@@ -48,6 +49,10 @@ def _anchors(spec: QuestionSpec, view: TrustedView, ledger: EvidenceLedger) -> t
             docs.add(ev.content["id"])
     for d in list(docs):
         docs |= view.listing(d, "med:supersedes", "incoming") | view.listing(d, "med:supersedes", "outgoing")
+    # A document found for the question makes the equipment it covers part of the question too.
+    for d in list(docs):
+        for p in DOC_PREDICATES:
+            entities |= view.listing(d, p, "outgoing")
     return entities, docs
 
 
@@ -111,7 +116,10 @@ def judge(result: ClaimResult, spec: QuestionSpec, entities: set[str], docs: set
             if predicate == "med:supersedes" and req.intent == "versions":
                 return "supporting", "the revision history behind a version answer"
             return "off_question", f"{predicate} was not asked about"
-        if req.intent in ("versions", "document") and predicate == "med:supersedes":
+        if req.intent == "versions" and predicate == "med:supersedes":
+            # Which revision is current is what a version question asks; supersession is how the data says it.
+            return "core", "which revision of a document about the entity is current"
+        if req.intent == "document" and predicate == "med:supersedes":
             return "supporting", "the revision history of a document about the entity"
         return ("core" if req.intent in ("lookup", "open") else "supporting"), "about the entity asked about"
 

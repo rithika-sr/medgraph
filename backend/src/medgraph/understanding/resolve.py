@@ -20,8 +20,18 @@ output. The methods, strongest first:
 
 There is no edit-distance or fuzzy matching: a model-style name that matches
 no system (``CT Scanner Model CX-80``) is ``unresolved``, never the nearest
-system. Nothing here is tuned to a question set: the aliases are derived from
-the dataset's own names, plus ``SYNONYMS`` and the word lists below.
+system. The aliases are derived from the dataset's own names, plus
+``SYNONYMS`` and the word lists below. Some of those (three synonyms, the
+verb stopwords, the modifier rule and the phrase-head rule) were added after
+the first routed run on the dev split, so dev results overstate how this
+generalises; the first-pass results are kept in
+docs/evaluation/reliability/component_results_first_pass.json. No rule names
+a question or an answer.
+
+A part word preceded by a modifier that is not in the part's name ("gradient
+coil") is a part the dataset does not have, and the phrase is reported
+unresolved, never as the nearest part. Only the head of a phrase counts:
+in "ECG leads off" the match stands.
 """
 
 from __future__ import annotations
@@ -51,6 +61,11 @@ SYNONYMS = {
     "ultrasound scanner": "Ultrasound System",
     "lab analyser": "Lab Analyzer",
     "analyser": "Lab Analyzer",
+    # Added after the first routed dev run (Mission 05A); general device names, dev split only.
+    "iv pump": "Infusion Pump",
+    "bedside monitor": "Patient Monitor",
+    "chemistry analyzer": "Lab Analyzer",
+    "chemistry analyser": "Lab Analyzer",
 }
 # Words that never identify a part on their own.
 GENERIC_PART_WORDS = {"assembly", "unit", "module"}
@@ -122,6 +137,62 @@ def _type_aliases(device_type: str) -> list[str]:
     if device_type.endswith(" System"):
         out.append(device_type[: -len(" System")])
     return out
+
+
+STOP = frozenset("""a an the our my your their its this that these those of on in at for with and or to is are was
+it keeps keep has have had be been do does did what why how which when where who should can could will would
+replace replacing fix fixing repair repairing swap check checking test testing inspect clean calibrate cause causes
+causing change install remove show shows showing make makes making raise raises raising run runs running use using
+need needs get gets about any some new old usually when then there here very much more less
+read reads reading keep keeps keeping act acts acting show shows showing
+""".split())
+
+
+def _run_around(i: int, ordered: list[tuple[str, int, int]]) -> str:
+    """The run of content words around token i, in the user's words."""
+    lo, hi = i, i
+    while lo > 0 and ordered[lo - 1][0] not in STOP and not ordered[lo - 1][0].isdigit():
+        lo -= 1
+    while hi + 1 < len(ordered) and ordered[hi + 1][0] not in STOP and not ordered[hi + 1][0].isdigit():
+        hi += 1
+    return " ".join(t for t, _, _ in ordered[lo: hi + 1])
+
+
+def _modified(strong: list[str], ordered: list[tuple[str, int, int]], text: str, used: list[bool],
+              name_words: set[str]) -> str | None:
+    """The user's phrase when a matched word heads a phrase whose modifier is not in the part's name.
+
+    "gradient coil" does not mean the receive coil; "the coil" may. Only the
+    head (last word of a run of content words) counts: in "ECG leads off" the
+    word ECG modifies "leads" and the match stands. A modifier that named a
+    system ("CX-64 gantry") is context, not another part. Returns None when
+    the match stands.
+    """
+    def content(j: int) -> bool:
+        tok = ordered[j][0]
+        return tok not in STOP and not tok.isdigit()
+
+    for i, (tok, start, end) in enumerate(ordered):
+        if singular(tok) not in strong or i == 0:
+            continue
+        if i + 1 < len(ordered) and content(i + 1) and not text[end:ordered[i + 1][1]].strip():
+            continue  # not the head of its phrase
+        prev, pstart, pend = ordered[i - 1]
+        if not content(i - 1) or singular(prev) in name_words or text[pend:start].strip():
+            continue
+        if any(used[pstart:pend]):
+            continue  # a system or site name
+        return _run_around(i, ordered)
+    return None
+
+
+def _phrase(candidates: list[str], ordered: list[tuple[str, int, int]], used: list[bool],
+            index: KnowledgeIndex) -> str | None:
+    words = {w for c in candidates for w in tokens(index.labels[c])} - COMMON_WORDS - GENERIC_PART_WORDS
+    for i, (tok, start, _end) in enumerate(ordered):
+        if singular(tok) in words:
+            return _run_around(i, ordered)
+    return None
 
 
 def resolve(question: str, index: KnowledgeIndex) -> Resolution:
@@ -218,8 +289,9 @@ def resolve(question: str, index: KnowledgeIndex) -> Resolution:
     context = {r.entity_id for r in res.references if r.kind in ("system", "id") and r.status == "resolved"
                and index.classes.get(r.entity_id or "") == "ProductSystem"}
     words = set(tokens("".join(masked)))
+    ordered = [(m.group(0), m.start(), m.end()) for m in TOKEN_RE.finditer(text.casefold())]
     full: list[tuple[int, str]] = []
-    partial: list[tuple[int, str]] = []
+    partial: list[tuple[int, str, list[str]]] = []
     for eid, label in index.labels.items():
         if index.classes[eid] != "Part":
             continue
@@ -230,32 +302,46 @@ def resolve(question: str, index: KnowledgeIndex) -> Resolution:
         else:
             strong = [w for w in hit if w not in COMMON_WORDS]
             if strong:
-                partial.append((len(strong), eid))
+                partial.append((len(strong), eid, strong))
     method = "part_name"
+    other_phrase: str | None = None
     if full:
         best = max(n for n, _ in full)
         candidates = sorted(e for n, e in full if n == best)
-    elif partial:
-        best = max(n for n, _ in partial)
-        candidates, method = sorted(e for n, e in partial if n == best), "part_word"
     else:
-        candidates = []
-    if candidates:
+        kept = []
+        for n, eid, strong in partial:
+            phrase = _modified(strong, ordered, text.casefold(), used, set(tokens(index.labels[eid])))
+            if phrase:
+                other_phrase = other_phrase or phrase  # the question names another part: "gradient coil"
+            else:
+                kept.append((n, eid))
+        best = max((n for n, _ in kept), default=0)
+        # A part named with a modifier no part has is what the question is about; other weak matches are not.
+        candidates = [] if other_phrase else sorted(e for n, e in kept if n == best)
+        method = "part_word"
+    if candidates and context:
         in_context = [c for c in candidates if index.system_of_part.get(c) in context]
-        note = None
-        if context and in_context:
+        if not in_context:
+            # The words match parts of other systems only: the user's part is not one of those.
+            other_phrase = other_phrase or _phrase(candidates, ordered, used, index)
+            candidates = []
+        else:
             candidates = in_context
-        elif context:
-            note = "no matching part belongs to the system named"
+    if candidates:
         shown = ", ".join(index.labels[c] for c in candidates)
         systems_of = {index.system_of_part.get(c) for c in candidates}
         if len(candidates) == 1:
             ref = Reference(text=index.labels[candidates[0]], kind="part", status="resolved",
-                            entity_id=candidates[0], class_name="Part", method=method, note=note)
+                            entity_id=candidates[0], class_name="Part", method=method)
         else:
             ref = Reference(text=shown, kind="part", status="ambiguous", class_name="Part", method=method,
-                            candidates=candidates, note=note or (
+                            candidates=candidates, note=(
                                 "candidates on one system" if len(systems_of) == 1 else
                                 "candidates on more than one system"))
         res.references.append(ref)
+    elif other_phrase:
+        res.references.append(Reference(text=other_phrase, kind="part", status="unresolved", class_name="Part",
+                                        method="part_phrase",
+                                        note="no part of the system named, or of any system, has this name"))
     return res

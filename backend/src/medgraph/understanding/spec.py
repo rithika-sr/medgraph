@@ -34,7 +34,7 @@ Shape = Literal["yes_no", "list", "count", "record", "explanation", "procedure",
 
 OUT_OF_SCOPE_RE = re.compile(
     r"\b(clinical(?:ly)?|dos(?:e|es|age|ing)|heparin|anticoagulants?|drugs?|medications?|prescri\w*|"
-    r"diagnos(?:is|e)|treatment|spo2|prices?|costs?|salar(?:y|ies)|staffing)\b"
+    r"diagnos(?:is|e)|spo2|prices?|costs?|salar(?:y|ies)|staffing)\b"
     r"|\bpatient(?:'s|s'?)?\b(?!\s+(?:monitor|table))", re.IGNORECASE)
 
 # Class words a classification question may use -> ontology class.
@@ -90,8 +90,9 @@ HOW_RE = re.compile(r"\bhow (?:do|can|should|to)\b|\bfix\b|\brepair\b|\breplace\
                     r"\bwhat (?:should|do|can) (?:i|we) do\b|\bwhat now\b|\bwhat to do\b|\bresol(?:ve|ution)\b",
                     re.IGNORECASE)
 CHECK_RE = re.compile(r"\bchecks?\b|\bchecklist\b|\binspect\w*\b|\btroubleshoot\w*\b", re.IGNORECASE)
-VERSION_RE = re.compile(r"\bstill\b|\binterim\b|\bworkaround\b|\b(?:current|latest|newest) (?:version|revision)\b"
-                        r"|\bsuperseded\b|\boutdated\b", re.IGNORECASE)
+VERSION_RE = re.compile(r"\bstill\b|\binterim\b|\bworkaround\b|\bsuperseded\b|\boutdated\b"
+                        r"|\b(?:current|latest|newest|most recent)\b(?:\s+\S+){0,5}?\s+(?:version|revision|article|guide|"
+                        r"guidance)\b|\bolder (?:one|article|revision|version)\b", re.IGNORECASE)
 
 
 class Requested(BaseModel):
