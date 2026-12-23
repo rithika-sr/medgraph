@@ -168,21 +168,36 @@ function RecordedAgent() {
             selected={(selected ?? examples.data.runs[0])?.question}
             onPick={(q) => setSelected(examples.data.runs.find((r) => r.question === q) ?? null)}
           />
-          <RecordedRun run={selected ?? examples.data.runs[0]} model={examples.data.model} recordedOn={examples.data.recorded_on} />
+          <RecordedRun
+            run={selected ?? examples.data.runs[0]}
+            model={examples.data.model}
+            recordedOn={examples.data.recorded_on}
+            datasetVersion={examples.data.dataset.version}
+          />
         </>
       )}
     </Shell>
   );
 }
 
-function RecordedRun({ run, model, recordedOn }: { run: RecordedAgentRun | undefined; model: string; recordedOn: string }) {
+function RecordedRun({
+  run,
+  model,
+  recordedOn,
+  datasetVersion,
+}: {
+  run: RecordedAgentRun | undefined;
+  model: string;
+  recordedOn: string;
+  datasetVersion: string;
+}) {
   return (
     <section data-testid="agent-result" data-state={run ? "recorded" : "idle"} aria-live="polite" className="mt-14">
       {run && (
         <>
           <AskedQuestion question={run.question} />
           <p data-testid="recorded-label" className="mt-3 text-xs text-faint">
-            Recorded example run · not a live call · {model} · {recordedOn}
+            Recorded example run · not a live call · {model} · {recordedOn} · synthetic dataset {datasetVersion}
           </p>
           <AgentResult result={run.result} />
         </>

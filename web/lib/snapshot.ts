@@ -10,6 +10,7 @@ import {
   isClassName,
   type AgentAnswer,
   type ClassName,
+  type DatasetIdentity,
   type EntityDetail,
   type EntitySummary,
   type Reasoning,
@@ -20,7 +21,17 @@ const MAX_LIMIT = 500; // backend repository.MAX_LIMIT
 
 /** One recorded run of the local agent, stored by `medgraph.snapshot --agent-examples`. */
 export type RecordedAgentRun = { question: string; result: AgentAnswer };
-export type RecordedAgentExamples = { recorded_on: string; model: string; note: string; runs: RecordedAgentRun[] };
+export type RecordedAgentExamples = {
+  recorded_on: string;
+  model: string;
+  /** Source the recording API read: "offline" or "snowflake". */
+  source: string;
+  /** Identity of the dataset the recording API had verified. */
+  dataset: DatasetIdentity;
+  tools: string[];
+  note: string;
+  runs: RecordedAgentRun[];
+};
 
 async function load<T>(rel: string, notFound?: string): Promise<T> {
   const url = `${BASE}/${rel}`;

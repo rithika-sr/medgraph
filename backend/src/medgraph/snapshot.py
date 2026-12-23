@@ -15,7 +15,7 @@ labelled entities as search-index.json and the web app applies the same rule
 as the SQL (case-insensitive substring on the label, ordered by class then id).
 
 The agent is not part of this snapshot: it needs a live local model. With
-the local stack running, ``--agent-examples`` records real answers to the
+the local stack running, ``--agent-examples [--api URL]`` records real answers to the
 three example questions into agent-examples.json, labelled as recordings.
 """
 
@@ -132,12 +132,26 @@ def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API) -> int:
     """Record real answers from a RUNNING local API (POST /agent) to agent-examples.json.
 
     Nothing here is synthesised: each entry is the API's response, stored with
-    the date and model it came from, so the static site can label it as a
-    recorded run. Needs the local stack (API + Ollama) up.
+    the date, the model, the tool set and the dataset identity it came from, so
+    the static site can label it as a recorded run. Needs the local stack (API +
+    Ollama) up, and refuses to record unless the API reports that its source is
+    verified as the expected dataset.
     """
+    import urllib.error
     import urllib.request
 
+    from medgraph import manifest as mf
     from medgraph.agent.agent import LLMConfig
+    from medgraph.agent.tools import TOOLS
+
+    try:
+        with urllib.request.urlopen(f"{api}/ready", timeout=30) as response:
+            ready = json.loads(response.read())
+    except urllib.error.HTTPError as exc:  # 503 carries the report
+        ready = json.loads(exc.read())
+    expected = mf.identity_summary(mf.load_expected_manifest())
+    if ready.get("status") != "ready" or ready.get("dataset") != expected:
+        raise RuntimeError(f"API source is {ready.get('status')}, not the expected dataset: nothing recorded")
 
     runs = []
     for question in AGENT_EXAMPLES:
@@ -150,7 +164,11 @@ def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API) -> int:
     record = {
         "recorded_on": date.today().isoformat(),
         "model": LLMConfig.from_env().model,
-        "note": "Recorded from the local agent. Not a live call.",
+        "source": ready["mode"],
+        "dataset": expected,
+        "tools": sorted(TOOLS),
+        "note": "Recorded from the local agent. Not a live call. "
+                "Each recorded tool result is checked against the current dataset by a test.",
         "runs": runs,
     }
     (out / "agent-examples.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -162,10 +180,16 @@ def main() -> None:
 
     An optional positional argument sets the output directory.
     """
-    args = [a for a in sys.argv[1:] if a != "--agent-examples"]
+    argv = sys.argv[1:]
+    api = LOCAL_API
+    if "--api" in argv:
+        i = argv.index("--api")
+        api = argv[i + 1].rstrip("/")
+        del argv[i:i + 2]
+    args = [a for a in argv if a != "--agent-examples"]
     out = Path(args[0]).resolve() if args else DEFAULT_OUT
-    if "--agent-examples" in sys.argv[1:]:
-        print(f"recorded {record_agent_examples(out)} agent runs to {out / 'agent-examples.json'}")
+    if "--agent-examples" in argv:
+        print(f"recorded {record_agent_examples(out, api)} agent runs to {out / 'agent-examples.json'}")
         return
     count = write_snapshot(out)
     print(f"wrote {count} files to {out}")

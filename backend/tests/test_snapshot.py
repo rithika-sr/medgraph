@@ -44,3 +44,17 @@ def test_recorded_agent_runs_match_current_data():
             for step in run["result"]["trace"]:
                 now = json.loads(json.dumps(get_tool(step["tool"])(**step["args"]), default=str))
                 assert now == step["result"], f"stale recorded run: {run['question']}"
+
+
+def test_recorded_agent_runs_name_the_verified_dataset_they_came_from():
+    """Recorded runs carry the identity the recording API had verified; it must be today's expected dataset."""
+    from medgraph import manifest as mf
+    from medgraph.agent.tools import TOOLS
+    from medgraph.snapshot import AGENT_EXAMPLES
+
+    record = json.loads((DEFAULT_OUT / "agent-examples.json").read_text(encoding="utf-8"))
+    assert record["dataset"] == mf.identity_summary(mf.load_expected_manifest())
+    assert record["source"] in ("offline", "snowflake")
+    assert record["model"] and record["tools"] == sorted(TOOLS)
+    assert [r["question"] for r in record["runs"]] == list(AGENT_EXAMPLES)
+    assert all(r["result"]["grounded"] for r in record["runs"])
