@@ -21,12 +21,15 @@ const LANES: { title: string; nodes: Node[] }[] = [
   },
   {
     title: "Serve",
-    nodes: [{ name: "API", tech: "FastAPI", note: "Read-only routes, no writes" }],
+    nodes: [
+      { name: "API", tech: "FastAPI", note: "Read-only routes, no writes" },
+      { name: "Retrieval", tech: "BM25 · graph signals", note: "Ranks article and procedure sections" },
+    ],
   },
   {
     title: "Use",
     nodes: [
-      { name: "Agent", tech: "Typed tools · local model", note: "Answers checked against tool results" },
+      { name: "Agent", tech: "Routes · local model", note: "Fixed routes first; every claim verified" },
       { name: "This site", tech: "Next.js", note: "Live API, or a static snapshot of it" },
     ],
   },

@@ -10,6 +10,7 @@ export const SITE = {
 };
 
 export const NAV = [
+  { href: "/questions", label: "Questions" },
   { href: "/explore", label: "Explore" },
   { href: "/search", label: "Search" },
   { href: "/agent", label: "Ask" },
@@ -18,6 +19,7 @@ export const NAV = [
 
 /** Which nav item a path belongs to. Record pages and type lists sit under Explore. */
 export function navSection(pathname: string): string {
+  if (pathname.startsWith("/questions")) return "/questions";
   if (pathname.startsWith("/agent")) return "/agent";
   if (pathname.startsWith("/about")) return "/about";
   if (pathname.startsWith("/search")) return "/search";

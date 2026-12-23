@@ -9,6 +9,7 @@ import { ReasoningDemo } from "@/components/reasoning-demo";
 import type { ClassName } from "@/lib/api";
 import { DEMO, DEMO_RUN, TOTALS } from "@/lib/demo";
 import { parseTerm, predicateText, RULES } from "@/lib/rdf";
+import insights from "@/public/snapshot/insights.json";
 import searchIndex from "@/public/snapshot/search-index.json";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -19,6 +20,7 @@ export default function Home() {
   return (
     <main>
       <Hero />
+      <Demand />
       <AgentSection />
       <Scale />
       <Architecture />
@@ -38,12 +40,12 @@ function Hero() {
           Knowledge that shows its work.
         </h1>
         <p className="rise mx-auto mt-5 max-w-[40rem] text-lg leading-relaxed text-muted text-pretty" style={delay(0.06)}>
-          MedGraph connects field-service records into a knowledge graph, derives new facts with explicit rules, and
-          answers questions only from what it can prove.
+          MedGraph shows what people ask, what the knowledge base can answer, how records and documents connect, and
+          answers only what it can prove.
         </p>
         <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={delay(0.12)}>
-          <PrimaryLink href="/explore">Explore the graph</PrimaryLink>
-          <SecondaryLink href="/about">How it works</SecondaryLink>
+          <PrimaryLink href="/questions">See what people ask</PrimaryLink>
+          <SecondaryLink href="/explore">Explore the graph</SecondaryLink>
         </div>
       </Container>
       <Container className="rise mt-12 sm:mt-14">
@@ -58,6 +60,75 @@ function Hero() {
 
 function delay(s: number) {
   return { ["--delay" as string]: `${s}s` };
+}
+
+// --- Demand and coverage, said once -------------------------------------------------
+
+const COVERAGE_SWATCH: Record<string, string> = {
+  documented: "bg-accent-500",
+  partial: "bg-accent-200",
+  superseded: "bg-amber-200",
+  gap: "bg-amber-500",
+  not_in_dataset: "bg-neutral-300",
+  ambiguous: "bg-neutral-500",
+  out_of_scope: "bg-neutral-200",
+};
+
+function Demand() {
+  const total = insights.demand.records;
+  const count = (key: string) => insights.coverage.find((c) => c.key === key)?.records ?? 0;
+  const gap = insights.coverage.find((c) => c.key === "gap");
+  const label = new Map(insights.coverage_definitions.map((d) => [d.key, d.label]));
+  return (
+    <section aria-labelledby="demand-title" className="mt-32 sm:mt-44">
+      <Container className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+        <div className="max-w-md">
+          <h2 id="demand-title" className="text-4xl font-semibold leading-[1.06] tracking-[-0.035em] text-balance sm:text-5xl">
+            Start with what people ask.
+          </h2>
+          <p className="mt-5 text-[17px] leading-relaxed text-muted text-pretty">
+            {fmt(total)} simulated field-service questions, grouped into {insights.demand.needs} information needs.{" "}
+            {fmt(gap?.records ?? 0)} of them ask about something no document in the knowledge base answers.
+          </p>
+          <div className="mt-8">
+            <ArrowLink href="/questions">Open question intelligence</ArrowLink>
+          </div>
+        </div>
+        <div className="self-center">
+          <div className="flex h-3 overflow-hidden rounded-full" role="img"
+            aria-label={insights.coverage.map((c) => `${label.get(c.key)}: ${c.records}`).join(", ")}>
+            {insights.coverage.map((c) => (
+              <span key={c.key} className={COVERAGE_SWATCH[c.key]} style={{ width: `${(100 * c.records) / total}%` }} />
+            ))}
+          </div>
+          <dl className="mt-6 grid grid-cols-3 gap-6">
+            {[
+              ["documented", "answered by the dataset"],
+              ["gap", "documentation gap"],
+              ["not_in_dataset", "equipment not in the dataset"],
+            ].map(([key, text]) => (
+              <div key={key}>
+                <dt className="flex items-center gap-2 text-[13px] text-muted">
+                  <span aria-hidden className={`h-2 w-2 rounded-full ${COVERAGE_SWATCH[key]}`} />
+                  {text}
+                </dt>
+                <dd className="mt-1 text-3xl font-semibold tracking-[-0.03em] tabular-nums">{Math.round((100 * count(key)) / total)}%</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-8 space-y-2 border-t border-line pt-6 text-[15px]">
+            {insights.needs.slice(0, 3).map((n) => (
+              <li key={n.need_id} className="flex items-baseline gap-4">
+                <span className="w-8 shrink-0 text-right tabular-nums text-muted">{n.records}</span>
+                <span className="min-w-0 flex-1">{n.question}</span>
+                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${COVERAGE_SWATCH[n.coverage]}`} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Container>
+    </section>
+  );
 }
 
 // --- The agent, answering about the same chain --------------------------------
@@ -80,8 +151,8 @@ function AgentSection() {
             Ask a question. Follow the evidence.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted">
-            The agent reaches the graph only through five read-only tools. If its answer names a record that no tool
-            returned, the answer is withheld.
+            Clear questions are answered by fixed graph queries; others by a local model through six read-only tools.
+            Every claim is checked against its evidence and the dataset, and a claim that fails is withheld.
           </p>
           <div className="mt-8">
             <ArrowLink href="/agent">Ask the graph</ArrowLink>
@@ -130,7 +201,10 @@ function AgentSection() {
             </div>
           </div>
           <figcaption className="px-2 pb-1 pt-3 text-[12px] text-faint">
-            Recorded run of the local agent ({DEMO_RUN.model}, {DEMO_RUN.recordedOn}). Not a live call.
+            Recorded run, {DEMO_RUN.recordedOn}. Not a live call.{" "}
+            {DEMO_RUN.result.route.kind === "model"
+              ? `Model-assisted (${DEMO_RUN.model}).`
+              : "Answered by a fixed graph route, with no model call."}
           </figcaption>
         </figure>
       </Container>
@@ -217,10 +291,13 @@ function Architecture() {
 // --- Where to go next -------------------------------------------------------------
 
 function Paths() {
+  const gap = insights.coverage.find((c) => c.key === "gap");
   const paths: { href: string; title: string; note: ReactNode }[] = [
-    { href: "/explore", title: "Explore the relationships", note: `${fmt(TOTALS.entities)} records, ${TOTALS.kinds} kinds` },
-    { href: `/entity/Part/${DEMO.records[0].id}#reasoning-heading`, title: "Inspect a proof", note: `${DEMO.records[0].name}, ${DEMO.inferredForSubject} inferences` },
-    { href: "/agent", title: "Ask the graph a question", note: "Recorded runs, or live when run locally" },
+    { href: "/questions", title: "What are people asking?", note: `${fmt(insights.demand.records)} questions, ${insights.demand.needs} needs` },
+    { href: "/questions#coverage-title", title: "What is documented, and what is missing?", note: `${gap?.needs ?? 0} documentation gaps` },
+    { href: "/explore", title: "How is it connected?", note: `${fmt(TOTALS.entities)} records, ${TOTALS.kinds} kinds` },
+    { href: `/entity/Part/${DEMO.records[0].id}#reasoning-heading`, title: "Why is a derived fact true?", note: `${DEMO.records[0].name}, ${DEMO.inferredForSubject} inferences` },
+    { href: "/agent", title: "Can it answer, and show the evidence?", note: "Recorded runs, or live when run locally" },
   ];
   return (
     <section aria-labelledby="paths-title" className="mt-32 sm:mt-44">
