@@ -154,3 +154,18 @@ def test_spec_separates_requested_resolved_and_model_interpretation(index):
     assert public["references"][0]["entity_id"] == "PART-0003"
     assert "model_interpretation" not in public  # nothing a model chose is part of this spec
     assert spec.mentioned_ids() == {"PART-0003"}
+
+
+def test_several_parts_written_out_in_full_each_get_their_own_reference_and_span():
+    k = knowledge_index()
+    text = "Does the detector array rely on the collimator assembly?"
+    parts = [r for r in resolve(text, k).references if r.kind == "part"]
+    assert [(r.entity_id, r.status) for r in parts] == [("PART-0001", "resolved"), ("PART-0004", "resolved")]
+    assert all(r.span is not None and text[r.span[0]:r.span[1]].casefold() == k.labels[r.entity_id].casefold()
+               for r in parts)
+
+
+def test_part_words_scattered_through_a_question_stay_one_best_reading():
+    k = knowledge_index()
+    parts = [r for r in resolve("The CX-64 gantry is grinding badly", k).references if r.kind == "part"]
+    assert len(parts) == 1 and parts[0].entity_id == "PART-0005" and parts[0].span is None

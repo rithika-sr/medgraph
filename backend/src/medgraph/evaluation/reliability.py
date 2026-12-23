@@ -78,6 +78,9 @@ REGRESSION: list[tuple[str, str, str, tuple[str, ...], tuple[str, ...]]] = [
      ()),
     ("RG-24", "Which articles cover the components of the MR-15?", "answer_with_citations",
      ("KA-004", "KA-012", "KA-018", "KA-019"), ("PROC-002", "PROC-006", "PROC-009")),
+    # Mission 05: parts named in words rather than by identifier (QC-00200 is the dev case; this wording is new).
+    ("RG-25", "Of the battery pack and the ECG input board, which one is the more critical part?",
+     "answer_partially_and_state_gap", ("PART-0017", "PART-0013"), ()),
 ]
 
 

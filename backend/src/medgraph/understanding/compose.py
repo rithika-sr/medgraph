@@ -87,7 +87,8 @@ COMPARE_REL_RE = re.compile(r"\b(?:compare|comparison of|difference between|diff
                             r"\s+(?:the\s+)?@2\b", re.IGNORECASE)
 COMPARE_ATTR_RE = re.compile(r"\b(?:is|are|was)\s+(?:the\s+)?@1\s+(?:more|less)\s+(?P<adj>critical|severe)\s+than"
                              r"\s+(?:the\s+)?@2\b|\bwhich\s+(?:\w+\s+)?is\s+(?:more|less)\s+(?P<adj2>critical|severe)"
-                             r"\b.*@1.*@2", re.IGNORECASE)
+                             r"\b.*@1.*@2|@1\s+(?:and|or)\s+(?:the\s+)?@2\s*,?\s*which\s+(?:\w+\s+)?is\s+(?:the\s+)?"
+                             r"(?:more|less)\s+(?P<adj3>critical|severe)\b", re.IGNORECASE)
 
 
 def _noun(word: str) -> str:
@@ -135,7 +136,7 @@ def read(question: str, references: list[Reference], index: KnowledgeIndex) -> G
                               first=Hop(predicate=predicate, direction="outgoing"), pattern="compare_relations")
         m = COMPARE_ATTR_RE.search(masked)
         if m:
-            cls, attribute = COMPARABLE[(m.group("adj") or m.group("adj2")).casefold()]
+            cls, attribute = COMPARABLE[(m.group("adj") or m.group("adj2") or m.group("adj3")).casefold()]
             if index.classes.get(a) == cls and index.classes.get(b) == cls:
                 return GraphQuery(operation="compare_attribute", subjects=[a, b], attribute=attribute,
                                   pattern="compare_attribute")

@@ -305,6 +305,23 @@ def resolve(question: str, index: KnowledgeIndex) -> Resolution:
                 partial.append((len(strong), eid, strong))
     method = "part_name"
     other_phrase: str | None = None
+    # Several parts each written out by their full name ("the detector array and the collimator
+    # assembly") are several subjects: each gets its own reference and span. Word-level matches
+    # stay a single best guess below, because scattered words do not say how many parts are meant.
+    named = []
+    for _, eid in full:
+        span = _find_phrase(index.labels[eid], text)
+        if span is not None and free(span):
+            named.append((span, eid))
+    named.sort()
+    if len(named) >= 2 and all(a[0][1] <= b[0][0] for a, b in zip(named, named[1:])):
+        if context:
+            named = [(sp, e) for sp, e in named if index.system_of_part.get(e) in context] or named
+        for span, eid in named:
+            res.references.append(Reference(text=text[span[0]:span[1]], kind="part", status="resolved",
+                                            entity_id=eid, class_name="Part", method="part_name", span=span))
+            consume(span)
+        return res
     if full:
         best = max(n for n, _ in full)
         candidates = sorted(e for n, e in full if n == best)

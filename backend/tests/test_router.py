@@ -416,6 +416,15 @@ def test_an_unordered_attribute_comparison_returns_both_values_and_states_the_ga
     assert r["completeness"]["status"] == "partial"
 
 
+def test_parts_named_in_words_can_be_compared_and_the_gap_is_still_stated():
+    r = _ask("Which is more critical, the battery pack or the ECG input board?")
+    assert r["route"]["name"] == "compare_attribute" and r["response_status"] == "partially_answered"
+    claims = [c["claim"] for c in r["claims"]]
+    assert {c["subject"] for c in claims} == {"PART-0017", "PART-0013"}
+    assert "more critical than" not in r["answer"]
+    assert any("no order for criticality" in note for note in r["limitations"])
+
+
 def test_composed_queries_need_resolved_entities_of_the_right_class():
     from medgraph.understanding.compose import GraphQuery
 
