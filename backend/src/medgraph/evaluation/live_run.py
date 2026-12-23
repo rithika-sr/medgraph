@@ -206,7 +206,11 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def run_config(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """What a run depended on: model settings, agent limits, code commit and the dataset it read."""
+    """What a run depended on: model settings, agent limits, code commit and the dataset it read.
+
+    Call it with no records before the run (the commit and working-tree state the run starts from),
+    then add the dataset fingerprints the answers carried.
+    """
     import inspect
     import subprocess
     from urllib.parse import urlparse
@@ -218,7 +222,7 @@ def run_config(records: list[dict[str, Any]]) -> dict[str, Any]:
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                                 cwd=REPO, check=False).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "backend/src"], capture_output=True,
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "backend/src", "data"], capture_output=True,
                                     text=True, cwd=REPO, check=False).stdout.strip())
     except OSError:
         commit, dirty = "", False
@@ -258,10 +262,12 @@ def main() -> None:
 
         tag = tag or "model_only"
         selection += "; routing off: every question on the model-assisted path"
+    config = {**run_config([]), "route": not no_route}  # before the run: the code it starts with
     started = time.monotonic()
     records = run(questions, ask=partial(answer, route=False) if no_route else None)
+    config["dataset_fingerprints"] = run_config(records)["dataset_fingerprints"]
     report = {"kind": label, "model": LLMConfig.from_env().model, "suite": suite, "selection": selection,
-              "config": {**run_config(records), "route": not no_route},
+              "config": config,
               "wall_seconds": round(time.monotonic() - started, 1),
               "summary": summarize(records), "records": records}
     print(json.dumps(report["summary"], indent=1))

@@ -18,6 +18,7 @@ root-cause analysis, from the dataset rows; its questions are not in the
 question corpus. The live runs use ``live_run.py``.
 
     uv run python -m medgraph.evaluation.reliability --write
+    uv run python -m medgraph.evaluation.reliability --compare --write   # before/after from saved runs
 """
 
 from __future__ import annotations
@@ -331,39 +332,96 @@ def retrospective(rows: list[dict[str, Any]]) -> dict[str, Any]:
     an abstention (insufficient_evidence, verification_failed) is
     'no_answer'.
     """
-    from medgraph.evaluation.live_run import ACCEPTABLE
-
     by_id = {r["question_id"]: r for r in rows}
     out = {}
     for name in ("offline", "snowflake"):
         path = REPO / "docs" / "evaluation" / "verification" / f"live_dev_run_{name}.json"
         data = json.loads(path.read_text(encoding="utf-8"))
-        verdicts = Counter()
-        detail = []
-        for rec in data["records"]:
-            row = by_id[rec["question_id"]]
-            status = rec.get("response_status")
-            own = set(row["component_ids"]) | set(row["system_ids"]) | set(ID_RE.findall(row["text"]))
-            own |= {k.split(":", 1)[1].split("#")[0].split("|")[0] for k, g in row["relevance"].items() if g >= 1}
-            named = set(ID_RE.findall(rec.get("answer") or ""))
-            if status in (None, "insufficient_evidence", "verification_failed"):
-                verdict = "no_answer"
-            elif named - own:
-                verdict = "off_question"
-            elif status in ACCEPTABLE[rec["expected_behavior"]]:
-                verdict = "relevant"
-            else:
-                verdict = "wrong_behaviour"
-            verdicts[verdict] += 1
-            detail.append({"question_id": rec["question_id"], "status": status, "verdict": verdict,
-                           "ids_not_the_questions_own": sorted(named - own)})
-        out[name] = {"questions": len(data["records"]), "verdicts": dict(verdicts), "records": detail}
+        out[name] = answer_level_relevance(data["records"], by_id)
     out["rubric"] = retrospective.__doc__.split("\n\n", 1)[1].strip()
+    return out
+
+
+def answer_level_relevance(records: list[dict[str, Any]], by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The retrospective rubric on any saved run, so Mission 04 and 05A are judged the same way."""
+    from medgraph.evaluation.live_run import ACCEPTABLE
+
+    verdicts: Counter = Counter()
+    detail = []
+    for rec in records:
+        row = by_id[rec["question_id"]]
+        status = rec.get("response_status")
+        own = set(row["component_ids"]) | set(row["system_ids"]) | set(ID_RE.findall(row["text"]))
+        own |= {k.split(":", 1)[1].split("#")[0].split("|")[0] for k, g in row["relevance"].items() if g >= 1}
+        named = set(ID_RE.findall(rec.get("answer") or ""))
+        if status in (None, "insufficient_evidence", "verification_failed"):
+            verdict = "no_answer"
+        elif named - own:
+            verdict = "off_question"
+        elif status in ACCEPTABLE[rec["expected_behavior"]]:
+            verdict = "relevant"
+        else:
+            verdict = "wrong_behaviour"
+        verdicts[verdict] += 1
+        detail.append({"question_id": rec["question_id"], "status": status, "verdict": verdict,
+                       "ids_not_the_questions_own": sorted(named - own)})
+    return {"questions": len(records), "verdicts": dict(verdicts), "records": detail}
+
+
+ANSWERING = ("answer_with_citations", "answer_and_correct_premise", "answer_partial_and_state_gap")
+
+
+def run_metrics(data: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The before/after metrics of one saved live dev run. None where the run did not record it."""
+    recs = data["records"]
+    s = data["summary"]
+    rel = answer_level_relevance(recs, by_id)["verdicts"]
+    executions = [r.get("execution") for r in recs]
+    measured = all(e is not None for e in executions)
+    return {
+        "behaviour_match": f"{s['behavior_match']}/{s['questions']}",
+        "answer_key_claims_delivered": f"{s['answer_key_covered']}/{s['answer_key_claims']}",
+        "unsupported_claims_in_final_answers": s.get("unsupported_in_answer"),
+        "relevant_answers_rubric": f"{rel.get('relevant', 0)}/{len(recs)}",
+        "off_question_answers_rubric": rel.get("off_question", 0),
+        "incorrect_abstentions": sum(1 for r in recs if r["expected_behavior"] in ANSWERING
+                                     and r.get("response_status") in (None, "insufficient_evidence",
+                                                                      "verification_failed")),
+        "errors_or_timeouts": s.get("errors", 0),
+        "deterministic_routes": sum(1 for r in recs if (r.get("route") or {}).get("kind") == "deterministic")
+        if measured else None,
+        "model_calls": sum(e["model_calls"] for e in executions) if measured else None,
+        "model_steps_recorded": sum(r.get("steps") or 0 for r in recs),
+        "tool_calls": s.get("tool_calls"),
+        "source_queries": sum(e["source_queries"] for e in executions) if measured else None,
+        "median_seconds": s.get("median_seconds"),
+        "max_seconds": s.get("max_seconds"),
+    }
+
+
+def before_after(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Mission 04 runs against every saved Mission 05A dev run (repeats included, failures included)."""
+    by_id = {r["question_id"]: r for r in rows}
+    out: dict[str, Any] = {"mission_04": {}, "mission_05a": {}}
+    for path in sorted((REPO / "docs" / "evaluation" / "verification").glob("live_dev_run_*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if len(data.get("records", [])) == 26:
+            out["mission_04"][path.stem] = run_metrics(data, by_id)
+    for path in sorted(OUT_DIR.glob("live_dev_run_*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        out["mission_05a"][path.stem] = {**run_metrics(data, by_id), "config": data.get("config")}
     return out
 
 
 def main() -> None:
     rows = load_dev()
+    if "--compare" in sys.argv:
+        table = before_after(rows)
+        print(json.dumps(table, indent=1, default=str))
+        if "--write" in sys.argv:
+            (OUT_DIR / "before_after.json").write_text(json.dumps(table, indent=1, default=str) + "\n",
+                                                       encoding="utf-8")
+        return
     report = {
         "component": component(rows),
         "retrieval": retrieval(rows),
