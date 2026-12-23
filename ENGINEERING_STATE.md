@@ -14,7 +14,9 @@ resolved F-01, F-02, F-04 and F-05, and partly resolved F-06 and F-07. It also
 added F-14. [Mission 04](docs/missions/MISSION_04_CLAIM_VERIFICATION.md)
 resolved F-03 for the implemented claim types and added F-17, F-18 and F-19.
 [Mission 05A](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md) partly
-resolved F-17, F-18 and F-19 and partly addressed F-08. Each finding has a **Status** line. The Mission 00 evidence below
+resolved F-17, F-18 and F-19 and partly addressed F-08.
+[Mission 05](docs/missions/MISSION_05_RETRIEVAL_AND_COMPOSITION.md) improved
+F-18, resolved F-20 and added F-21 and F-22. Each finding has a **Status** line. The Mission 00 evidence below
 is kept as the before-state.
 
 ## Severity scale
@@ -71,8 +73,11 @@ read-only role.
 | F-15 | Revision notes announce changes the article text does not contain | Low | Mission 07 or dataset v2; stated in the Mission 03 answer keys |
 | F-16 | Question-corpus labels are not human-reviewed; one author for catalogue, data, seeds and rules | Medium for reported scores | Review packet and import tool ready (Mission 04); review not done |
 | F-17 | Verified claims are not checked for relevance to the question | Medium | Partly resolved (Mission 05A): structural relevance per claim; semantic relevance not checked |
-| F-18 | The local 7B model rarely reaches a verified answer for symptom and how-to questions | Medium | Partly resolved (Mission 05A): routed questions answered without the model; the model path alone 14 of 26 |
+| F-18 | The local 7B model rarely reaches a verified answer for symptom and how-to questions | Medium | Partly resolved (Missions 05A and 05): routed questions answered without the model; the model path alone 17 of 26 (05A: 14) |
 | F-19 | Live LLM suite fell from 8 of 8 (Mission 02) to 5 of 8 with structured answer plans | Medium | Resolved for the suite (8 of 8, four runs), by routing; the suite no longer exercises the model |
+| F-20 | The Mission 05A retrieval protocol read the annotated intent at query time and called hit@k "recall@k" | Low (reporting) | Resolved, Mission 05: a runtime protocol with no annotations is primary; both reported |
+| F-21 | On the model path the model writes the search query, dropping words graph ranking reads | Low | Open; not measured |
+| F-22 | "ultrasound cart" resolves to the Cart caster part (QC-00176) | Low | Open; the obvious rule would break 51 correct dev readings |
 
 ---
 
@@ -498,6 +503,11 @@ read-only role.
   (live dev: 26 of 26 expected behaviour, 8 of 16 answer-key claims). With
   routing off, the model alone reaches 14 of 26 and 3 of 16, against 9 of 26
   and 2 of 16 in Mission 04. Open: the model path for wording no route reads.
+- **Status (Mission 05):** with graph-enhanced `search_knowledge` and
+  composed queries, the model path alone reaches 17 of 26 in two runs (53 and
+  56 model calls), 4 of 14 answer-key claims on the questions that finished.
+  It still answers ambiguous questions without asking, and QC-00131 hits the
+  model request timeout in both runs.
 
 ## F-19: Live LLM suite fell from 8 of 8 to 5 of 8
 
@@ -536,6 +546,44 @@ read-only role.
   ones, 10 of them off the question, so it stays off (ADR 0008). On the
   Mission 05A regression suite the 3 questions left to the model fail (RG-17,
   RG-18, RG-20).
+- **Status (Mission 05):** RG-17, RG-18 and RG-20 are answered by typed
+  composed graph queries; the regression suite (now 25 questions) passes 25
+  of 25 in three runs without a model call. The 8 live tests pass, all
+  routed.
+
+## F-20: The Mission 05A retrieval protocol used annotations at query time
+
+- **Severity:** Low; affects reported numbers, not answers.
+- **Evidence:** `evaluation/reliability.py` `retrieval()` excluded superseded
+  documents when the *annotated* intent was INT-06 or INT-08, and reported
+  "at least one relevant document in the top k" as recall@k.
+- **Remediation (Mission 05):** `retrieval_experiment.py` reports a
+  `runtime` protocol, which reads only the question's wording, as primary,
+  and keeps `m05a`, which reproduces the old numbers exactly. Hit@k and
+  recall@k are reported separately.
+- **Status:** resolved.
+
+## F-21: The model's search query drops what graph ranking reads
+
+- **Severity:** Low.
+- **Evidence:** a live model-assisted question, "Is there an article about
+  image ghosting on the MR-15?", led to a `search_knowledge` call with the
+  query "image ghosting". The document-class and lineage mechanisms read
+  words like "article" and document IDs, which were no longer in the query.
+- **Remediation:** pass the parsed question to the tool alongside the
+  model's query, or measure the gap first (Mission 06 or 08).
+- **Status:** open, not measured.
+
+## F-22: "ultrasound cart" read as the Cart caster part
+
+- **Severity:** Low.
+- **Evidence:** QC-00176; routed mismatch QC-00478 has the same cause.
+- **Cause:** a part is matched through its modifier word ("cart" of Cart
+  caster). The same structure reads "the CX-64 gantry is grinding" correctly
+  as the Gantry bearing.
+- **Tried:** treating a modifier-only match as unresolved: on dev it would
+  remove 57 readings, 51 of them correct. Not adopted.
+- **Status:** open.
 
 ## Open verification items
 
@@ -543,7 +591,7 @@ Carried from Mission 00 and assigned to missions:
 
 | Item | Status | Assigned |
 | --- | --- | --- |
-| Live LLM suite (8 tests) | Mission 02: 8 passed. Mission 04: 5 passed, 3 failed, offline source, twice (F-19); not run on the Snowflake source | Each mission that changes the agent |
+| Live LLM suite (8 tests) | Mission 02: 8 passed. Mission 04: 5 passed, 3 failed (F-19). Missions 05A and 05: 8 passed, all routed | Each mission that changes the agent |
 | Live Snowflake suite on v1 | Done 2026-12-23: 313 passed, 8 skipped (LLM) | done |
 | Docker image and `docker compose up` | Not built | Mission 10 |
 | Python dependency vulnerability scan | Not run (no audit tool installed) | Mission 10 |
@@ -553,6 +601,6 @@ Carried from Mission 00 and assigned to missions:
 | Source change after a successful verification goes unnoticed until restart | Open | Mission 10 |
 | Loader connects as `ACCOUNTADMIN` with secondary roles `ALL` | Open | Mission 11 |
 | Authentication and rate limiting for a hosted API | Open (F-11) | Mission 11 |
-| Human review of the question-corpus packet (F-16) | Open; export and import tool added in Mission 04 | Before Mission 05 reports results |
-| Relevance of verified answers (F-17) | Open | Mission 05 |
+| Human review of the question-corpus packet (F-16) | Open; Mission 05 reported dev results without it and exported an 18-row batch (`data/questions/v1/review/batches/`) | Before held-out results |
+| Relevance of verified answers (F-17) | Structural only (05A); not changed in Mission 05 | Open |
 | Held-out scoring of the claim verifier | Not done; dev only | After F-16 |

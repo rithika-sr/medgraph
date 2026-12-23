@@ -73,6 +73,27 @@ A mission is done only when all of these hold.
   improves answers.
 - Relevance results say they are structural.
 
+**Retrieval and composed queries (from Mission 05)**
+
+- Every retriever implements the common contract and reports, for each
+  result, why it is there (score, fusion, or graph path), and lists what it
+  excluded.
+- Retrieval methods are compared on the same questions with a configuration
+  written before the run, into a new run folder that is never overwritten;
+  earlier runs are kept even when superseded.
+- No annotation is read at query time. Results tuned on dev say so, and a
+  dev result is not reported as a general improvement.
+- Graph signals used for ranking never create asserted or inferred facts and
+  are never evidence for a claim.
+- An embedding index is bound to the dataset, passages, model and digest,
+  and refuses a mismatch. Offline tests and the static build need no
+  embedding server.
+- A composed query is a typed, validated plan over resolved entities with a
+  bound on intermediate entities. A comparison of values the ontology does
+  not order returns both values and states that no order is defined.
+- Answer metrics report deterministic and model-assisted outcomes
+  separately, with the number of model calls.
+
 **Documentation**
 
 - `PROJECT_STATE.md` shows the new status of every capability touched, with

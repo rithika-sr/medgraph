@@ -1,9 +1,13 @@
 # Project state
 
 What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: Mission 05A, 2026-12-23. The Mission 00 to 05A
+of every mission. Last update: Mission 05, 2026-12-23. The Mission 00 to 05
 commits are local on `main` and not pushed; `origin/main` and the hosted demo
-are still at `d7634b9`. Mission 05A added question understanding, entity
+are still at `d7634b9`. Mission 05 compared lexical, dense, hybrid and
+graph-enhanced retrieval on dev, made `search_knowledge` rank with
+graph-enhanced BM25, and added typed composed graph queries for two-hop and
+comparison questions; it read Snowflake (read-only) and did not change it.
+Mission 05A added question understanding, entity
 resolution, deterministic routing for clear questions and BM25 retrieval over
 article and procedure sections; it read Snowflake (read-only) for live runs and
 did not change it. Mission 04 added claim-level verification of agent
@@ -52,10 +56,12 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Entity, search and reasoning API routes | Live verified on v1 (Mission 02) | Live Snowflake suite: 313 passed, 8 skipped (LLM) |
 | Agent loop and tools | Implemented | Offline agent tests with a scripted model (mocked model) |
 | Question understanding, entity resolution (no fuzzy matching) and deterministic routing | Implemented (Mission 05A) | `tests/test_understanding.py`, `tests/test_router.py`; 506 dev questions: 228 routed, 226 match; missing entities resolved elsewhere 1 of 44 |
-| Knowledge retrieval (BM25 over sections) and `search_knowledge` | Implemented (Mission 05A) | `tests/test_retrieval.py`; 150 dev questions: recall@1 0.747, MRR 0.815 |
+| Knowledge retrieval (BM25 over sections) and `search_knowledge` | Implemented (Mission 05A); graph-enhanced ranking (Mission 05) | `tests/test_retrieval.py`, `tests/test_retrieval_methods.py`; 150 dev questions, runtime protocol: BM25 MRR 0.746, served BM25 + graph 0.956 (dev only; two mechanisms designed on dev) |
+| Dense and hybrid retrieval (`nomic-embed-text:v1.5` through local Ollama, RRF) | Implemented and evaluated, not served (Mission 05, ADR 0009) | Dense MRR 0.818, hybrid 0.793; with graph signals 0.970 and 0.960, within the interval of BM25 + graph; `python -m medgraph.retrieval.dense check` |
+| Composed graph queries (traverse, compare relations, compare attribute) | Implemented (Mission 05) | `tests/test_router.py`; regression RG-17, RG-18, RG-20 to RG-25 routed and matched |
 | Structural relevance and completeness of answers | Implemented (Mission 05A), structural only | `understanding/relevance.py`; cannot judge meaning (F-17) |
 | Claim-level verification of agent answers (9 claim types, evidence ledger, template rendering) | Implemented | `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 52 of 52 claim statuses; dev 502 items, 0 false accepts (deterministic). Relevance not checked (F-17) |
-| Agent with claim verification against the local model | Live verified on dev questions (Missions 04 and 05A) | Mission 05A, 4 runs offline and Snowflake: 26 of 26 behaviour matches, all routed, 0 model calls, 0 unsupported claims shown. Model path alone: 14 of 26. Regression suite 17 of 20 (F-18) |
+| Agent with claim verification against the local model | Live verified on dev questions (Missions 04, 05A and 05) | Mission 05, 3 runs offline and Snowflake: 26 of 26, all routed, 0 model calls, 0 unsupported claims shown; regression suite 25 of 25. Model path alone: 17 of 26 in two runs (05A: 14) (F-18) |
 | Agent against the local model | Live verified (Missions 02, 04, 05A) | Mission 02: 8 of 8 live LLM tests. Mission 04: 5 of 8. Mission 05A: 8 of 8 in 4 runs, all routed, so the suite no longer exercises the model (F-19) |
 | Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs in the old contract. The local v1 snapshot has 7 runs re-recorded on 2026-12-23 in `agent-response/3` (6 direct queries, 1 model-assisted); a test replays recorded tool calls and re-verifies the recorded claims |
 | Static snapshot generator | Implemented | Regenerated for v1; `test_snapshot.py` checks freshness |
@@ -67,6 +73,29 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Frontend automated tests | Planned | None exist (F-10) |
 | Hosted live agent | Planned | Requirements in `docs/security/HOSTED_LIVE_AGENT.md` |
 | MedGraph 2.0 capabilities (retrieval, coverage) | Planned | `ROADMAP.md` |
+
+## Verification results, Mission 05 (2026-12-23)
+
+| Check | Result | Label |
+| --- | --- | --- |
+| `cd backend && uv run --offline pytest -q` | 583 passed, 23 skipped | deterministic, fake embedder, mocked model |
+| `uv run python -m medgraph.corpus check` | 0 violations; reproduction identical | deterministic |
+| `uv run python -m medgraph.validation --seed 42` | 0 violations | deterministic |
+| `uv run python -m medgraph.manifest --check` | up to date (dataset v1 unchanged) | deterministic |
+| `python -m medgraph.evaluation.verification_benchmark` | 61 of 61 claim statuses | deterministic |
+| `python -m medgraph.evaluation.dev_eval` | 502 items, 0 false accepts | deterministic, oracle retrieval |
+| `python -m medgraph.retrieval.dense check` | both committed indexes match dataset, passages, model and digest | local embedding model |
+| `python -m medgraph.evaluation.retrieval_experiment` (run `20261223T205758Z-8ac39d9`) | 150 dev questions, 31 methods; see the retrieval report | local embedding model |
+| `live_run`, 26 dev questions, offline twice and Snowflake once | 26 of 26, identical answers, 0 model calls | offline/snowflake+live model (routed) |
+| `live_run --suite regression`, 25 questions, offline twice and Snowflake once | 25 of 25, identical answers, 0 model calls | offline/snowflake+live model (routed) |
+| `live_run --no-route`, offline, two runs | 17 of 26 each; 53 and 56 model calls; 2 and 1 model timeouts | offline+live model |
+| `MEDGRAPH_LLM_IT=1 uv run pytest -k live ...`, offline | 8 passed (all routed) | live model |
+| `cd web && npm run lint && npm run build` | Pass | deterministic |
+
+Details: [Mission 05 record](docs/missions/MISSION_05_RETRIEVAL_AND_COMPOSITION.md),
+[retrieval report](docs/evaluation/retrieval/REPORT.md),
+[end-to-end runs](docs/evaluation/end_to_end/README.md). All on dev; not a
+blind benchmark.
 
 ## Verification results, Mission 05A (2026-12-23)
 
@@ -176,8 +205,13 @@ All commands were run on the baseline commit with no local changes.
 ## Not verified
 
 - The hosted demo with v1 and the Mission 05A agent page (not redeployed).
-- The user's running API on port 8000, which still runs pre-Mission-04 code
-  until restarted; the live page rejects its responses with a contract error.
+- Retrieval and answer quality on held-out or challenge questions: not run.
+  Mission 05 results are dev only, and two graph mechanisms were designed on
+  dev.
+- How much of the retrieval gain reaches the model-assisted path, where the
+  model writes the search query.
+- The graph-reason disclosure on the Ask page was built and type-checked but
+  not seen with a live response that carries graph reasons.
 - Live LLM behaviour beyond the 26 dev and 20 regression questions;
   held-out and challenge were not run against the agent.
 - The Docker image (`backend/Dockerfile`) and `docker compose up`.
