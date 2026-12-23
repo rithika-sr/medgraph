@@ -1,9 +1,16 @@
 # Project state
 
 What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: Mission 05, 2026-12-23. The Mission 00 to 05
-commits are local on `main` and not pushed; `origin/main` and the hosted demo
-are still at `d7634b9`. Mission 05 compared lexical, dense, hybrid and
+of every mission. Last update: MVP release checkpoint, 2026-12-23. The
+release checkpoint added the Questions page (demand, coverage, recurring
+needs, predefined intents and embedding clusters, from the demand split
+only), the measured results on How it works, recorded gap and
+withheld-claim agent runs, current screenshots and a video script; no new
+engineering mission. The Mission 00 to 05 and release commits are local on
+`main` and not pushed; `origin/main` and the hosted demo are still at
+`d7634b9`. Pushing `main` would publish the held-out and challenge answer
+keys committed since Mission 03, which needs the owner's decision.
+Mission 05 compared lexical, dense, hybrid and
 graph-enhanced retrieval on dev, made `search_knowledge` rank with
 graph-enhanced BM25, and added typed composed graph queries for two-hop and
 comparison questions; it read Snowflake (read-only) and did not change it.
