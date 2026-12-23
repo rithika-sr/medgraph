@@ -71,7 +71,7 @@ const CHOICES: { title: string; choice: ReactNode; tradeoff: string }[] = [
   {
     title: "Read-only by construction",
     choice: "The API reads Snowflake through a SELECT-only role with secondary roles switched off, so the database itself refuses writes.",
-    tradeoff: "The graph is rebuilt in memory from the same generator rather than read back, which works because the generator is deterministic.",
+    tradeoff: "At startup the API checks the rows against a committed manifest of dataset v1 and builds the graph from those same rows. If they do not match, the knowledge routes refuse to serve rather than mix versions.",
   },
 ];
 
