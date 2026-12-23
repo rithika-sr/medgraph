@@ -346,3 +346,24 @@ def test_a_newest_article_question_names_the_current_revision_and_is_relevant():
     assert r["route"]["name"] == "versions" and r["relevance"]["status"] == "relevant"
     assert "KA-023" in r["answer"]
     assert all(c["status"] == "supported" for c in r["claims"])
+
+
+# --- added after the first live regression run (RG-10, RG-18, RG-19) ------------------------
+
+
+def test_look_up_the_unknown_model_name_is_reported_missing():
+    r = ask("Look up the Ventilator Model VT-9")
+    assert r["response_status"] == "not_found" and statuses(r) == {"name_not_found": "supported"}
+    assert "SYS-005" not in r["answer"] and "VT-2" not in r["answer"]
+
+
+def test_incidents_that_affect_a_system_are_listed():
+    r = ask("Which incidents affect SYS-001?")
+    assert r["route"]["kind"] == "deterministic" and "INC-0018" in r["answer"]
+    assert r["relevance"]["status"] == "relevant"
+
+
+def test_articles_about_the_parts_of_a_system_are_not_answered_with_the_parts():
+    spec = understand("Which knowledge articles document parts of SYS-007?", knowledge_index())
+    assert spec.requested.intent == "open"  # two hops: left to the model-assisted path
+    assert understand("What are the parts of SYS-007?", knowledge_index()).requested.predicate == "med:hasPart"

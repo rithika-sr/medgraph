@@ -77,12 +77,15 @@ RELATION_PATTERNS: list[tuple[str, str, str]] = [
     (rf"\b(?:who|which engineers?) (?:works?|work) (?:in|for|at) {E}|\bengineers (?:in|of) {E}",
      "med:employs", "outgoing"),
     (rf"\b(?:which|what) department (?:employs|is) {E}|\bwho employs {E}", "med:employedBy", "outgoing"),
-    (rf"\bincidents? (?:affecting|for|on|about) {E}", "med:affectedBy", "outgoing"),
+    (rf"\bincidents? (?:affecting|for|on|about) {E}|\bincidents? (?:\w+ )?(?:affect|affects|involve|involves) {E}",
+     "med:affectedBy", "outgoing"),
     (rf"\bwhat does {E} affect\b", "med:affects", "outgoing"),
     (rf"\bwork orders? (?:for|addressing) {E}", "med:addressedBy", "outgoing"),
 ]
+TWO_HOP_RE = re.compile(r"\b(?:articles?|documents?|documentation|procedures?|incidents?|work orders?)\b"
+                        r".*\bparts?\b", re.IGNORECASE)
 LOOKUP_RE = re.compile(rf"^(?:please )?(?:tell me about|look up|lookup|show(?: me)?|describe|details (?:of|for|on)|"
-                       rf"what is|what's|who is|where is|find) {E}\b|^{E}\??$", re.IGNORECASE)
+                       rf"what is|what's|who is|where is|find) (?:the )?{E}\b|^{E}\??$", re.IGNORECASE)
 CLASSIFICATION_RE = re.compile(rf"^(?:is|are) {E} (?:a|an) (?P<cls>[a-z ]+?)\??$", re.IGNORECASE)
 
 WHY_RE = re.compile(r"\bwhy\b|\bcaus(?:e|es|ed|ing)\b|\broot cause\b|\breason\b", re.IGNORECASE)
@@ -185,6 +188,8 @@ def understand(question: str, index: KnowledgeIndex, resolution: Resolution | No
             return spec
         count = bool(re.match(r"^how many\b", masked, re.IGNORECASE))
         for pattern, predicate, direction in RELATION_PATTERNS:
+            if predicate == "med:hasPart" and TWO_HOP_RE.search(masked):
+                continue  # "articles about the parts of E" asks about the parts' documents: two hops, not routed
             if re.search(pattern, masked, re.IGNORECASE):
                 spec.requested = Requested(intent="count" if count else "relationship",
                                            shape="count" if count else "list", predicate=predicate,
