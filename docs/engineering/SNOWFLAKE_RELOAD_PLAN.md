@@ -1,6 +1,6 @@
 # Snowflake reload plan: dataset v0 to v1
 
-- **Status:** Preflight verified 2026-12-23 (Mission 02). **Not executed.** The reload needs the owner's separate, explicit authorization, scoped as in section 4.
+- **Status:** **Executed 2026-12-23** after the owner's authorization, scoped as in section 4. Snowflake now holds v1 (`44b905ca…`); results are in the [Mission 02 record, section 19](../missions/MISSION_02_CANONICAL_KNOWLEDGE.md#19-live-verification-after-the-reload-2026-12-23). The rest of this document is the plan as verified beforehand.
 - **Missions:** prepared in [Mission 01](../missions/MISSION_01_DATA_INTEGRITY.md), preflight in [Mission 02](../missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
 
 ## 1. Why a reload is needed

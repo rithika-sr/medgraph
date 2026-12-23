@@ -37,7 +37,7 @@ data. It should answer four questions with evidence:
 | --- | --- | --- | --- | --- |
 | Foundation | 00 Baseline | Verified state, findings, this roadmap | none | done |
 | Foundation | 01 Scenario-driven data integrity | Coherent synthetic world with ground truth | 00 | done (local commits); F-01, F-02, F-04, F-05 resolved, F-06 and F-07 partly |
-| Foundation | 02 Canonical source-to-graph | Startup reconciliation, `/ready`, graph from verified rows; F-06 UI notice | 01 | local engineering done (local commits); live verification waits for the reload |
+| Foundation | 02 Canonical source-to-graph | Startup reconciliation, `/ready`, graph from verified rows; F-06 UI notice | 01 | done (local commits); Snowflake reloaded to v1 and live verified |
 | Evaluation | 03 Question corpus and frozen evaluation sets | Synthetic questions with judged answers | 01 | prerequisite for 04 to 06 |
 | Trust | 04 Claim-level verification and unanswerable handling | Answers checked claim by claim | 03 | F-03 |
 | Retrieval | 05 Lexical, dense, hybrid and graph-enhanced retrieval | Measured retrieval over articles and procedures | 03 | new |

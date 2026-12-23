@@ -57,14 +57,14 @@ read-only role.
 | F-04 | Service procedures are isolated from the graph | Medium | Resolved, Mission 01 |
 | F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Resolved, Mission 01 |
 | F-06 | Article and procedure text is sampled generic sentences | Medium | Resolved: text Mission 01, per-record notice Mission 02 |
-| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Resolved locally, Mission 02 (startup reconciliation, graph from verified rows); live check after the reload |
+| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Resolved, Mission 02 (startup reconciliation, graph from verified rows; live verified) |
 | F-08 | The agent timeout does not stop the work; no concurrency bound | Medium (High if hosted) | Mission 10 |
 | F-09 | No logging, request IDs or metrics | Medium | Mission 10 |
 | F-10 | Frontend and contract quality gates are missing | Medium | Mission 10 |
 | F-11 | Hosted live agent prerequisites are absent | High for hosting | Mission 11 |
 | F-12 | Reasoner profile and headline count need precise wording | Low | Mission 00 (docs) |
 | F-13 | pytest emits one benign warning | Low | Mission 10 |
-| F-14 | Snowflake holds dataset v0 while the code generates v1 | Low since Mission 02 (detected, fails closed) | Reload awaiting authorization ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
+| F-14 | Snowflake held dataset v0 while the code generated v1 | Medium | Resolved, Mission 02: reloaded to v1 on 2026-12-23 ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
 
 ---
 
@@ -388,6 +388,10 @@ read-only role.
 - **Status (Mission 02): contained, not resolved.** The mix can no longer be
   served: with Snowflake at v0 the API reports `mismatch` and answers 503.
   The read-only preflight is complete; the reload awaits authorization.
+- **Status (Mission 02, after the reload): resolved.** Reloaded on
+  2026-12-23 with the owner's authorization. `reconcile --source snowflake`
+  reports `ready` and the live Snowflake suite passes (313 passed, 8 LLM
+  tests skipped).
 
 ## Open verification items
 
@@ -395,8 +399,8 @@ Carried from Mission 00 and assigned to missions:
 
 | Item | Status | Assigned |
 | --- | --- | --- |
-| Live LLM suite (8 tests) | Done in Mission 02: 8 passed against the offline v1 source. Rerun on the Snowflake source after the reload | After the reload |
-| Live Snowflake suite on v1 | Not run: Snowflake holds v0 | After the reload (Mission 02 live portion) |
+| Live LLM suite (8 tests) | Done in Mission 02: 8 passed against the offline v1 source. Not re-run on the Snowflake source after the reload (same content fingerprint) | Next time Ollama runs |
+| Live Snowflake suite on v1 | Done 2026-12-23: 313 passed, 8 skipped (LLM) | done |
 | Docker image and `docker compose up` | Not built | Mission 10 |
 | Python dependency vulnerability scan | Not run (no audit tool installed) | Mission 10 |
 | Concurrency and agent timeout behaviour | Not tested (F-08) | Mission 10 |

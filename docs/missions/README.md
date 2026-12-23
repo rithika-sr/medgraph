@@ -8,7 +8,7 @@ was actually done and verified.
 | --- | --- | --- |
 | [00](MISSION_00_BASELINE.md) | Engineering baseline and product evolution | Complete (documentation only) |
 | [01](MISSION_01_DATA_INTEGRITY.md) | Scenario-driven synthetic data integrity | Implemented locally; Snowflake reload and push await approval |
-| [02](MISSION_02_CANONICAL_KNOWLEDGE.md) | Canonical knowledge architecture and dataset reconciliation | Local engineering complete; live verification awaits the Snowflake reload |
+| [02](MISSION_02_CANONICAL_KNOWLEDGE.md) | Canonical knowledge architecture and dataset reconciliation | Complete locally and live verified on Snowflake v1; not pushed |
 | 03 to 11 | See [ROADMAP.md](../../ROADMAP.md) | Planned |
 
 ## How a mission runs

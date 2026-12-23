@@ -2,8 +2,8 @@
 
 - **Status:** Two separate completion states.
   - **Local engineering: complete (2026-12-23).** Committed locally, not pushed.
-  - **Live verification: not done.** It waits for the owner's authorization of the Snowflake reload, scoped in [SNOWFLAKE_RELOAD_PLAN.md section 4](../engineering/SNOWFLAKE_RELOAD_PLAN.md#4-authorization-scope-requested).
-  - The mission as a whole is not complete.
+  - **Live verification: complete for Snowflake (2026-12-23).** The owner authorized the reload as scoped in [SNOWFLAKE_RELOAD_PLAN.md section 4](../engineering/SNOWFLAKE_RELOAD_PLAN.md#4-authorization-scope-requested). Snowflake now reconciles as v1 and the live Snowflake suite passes (section 19).
+  - **Not re-run after the reload:** the live LLM suite with `MEDGRAPH_SOURCE=snowflake`. It passed on the offline v1 source, which reconciles to the same content fingerprint.
 - **Addresses:** F-07 and F-14 in [ENGINEERING_STATE.md](../../ENGINEERING_STATE.md), and the F-06 remainder (the synthetic notice on record pages).
 - **Decision record:** [ADR 0005](../adr/0005-canonical-source-and-verified-graph.md)
 
@@ -186,7 +186,7 @@ No existing assertion was weakened or removed.
 
 **Live LLM suite** (`MEDGRAPH_LLM_IT=1`, offline v1 source): **8 passed**.
 
-**Live Snowflake suite:** not run; it waits for the reload.
+**Live Snowflake suite:** 313 passed, 8 skipped after the reload (section 19).
 
 **Web:** `npm run lint`, `npm run build` and the static build pass;
 `npm audit` reports 0 vulnerabilities.
@@ -199,7 +199,7 @@ seed, content, graph and ontology fingerprints, reasoner profile) beside the
 same counts. Every entity, reasoning and search file is byte-identical. The
 web app reads only `entities` and `graph` from it, which kept their shape.
 
-## 10. Snowflake identity today
+## 10. Snowflake identity before the reload
 
 Read-only, 2026-12-23:
 
@@ -254,7 +254,7 @@ describe any real device."
 - **Change after a successful start:** not detected until restart. The reload procedure restarts the API.
 - **Pinned dataset:** the expected manifest pins one dataset and seed. Accepting a deliberate edit to Snowflake means a reviewed manifest commit.
 - **Offline source:** generated at runtime from the seed, so it proves only that the generator still produces the manifest's rows.
-- **No live v1 evidence yet:** live Snowflake behaviour on v1 is unverified until the reload.
+- **Live LLM on the Snowflake source:** not re-run after the reload; it passed on the offline v1 source, whose content fingerprint is identical.
 - **Untyped `/ready` body:** the TypeScript types for `/ready` are hand-written. Nothing checks them against the OpenAPI schema (Mission 10).
 - **Probe cost:** the agent runtime probe in `/ready` adds up to 1 second when the model endpoint does not answer.
 
@@ -279,7 +279,8 @@ describe any real device."
 | --- | --- |
 | Reconciliation, diagnostics, tests, docs, reload preparation | Authorized by the mission brief; done |
 | Starting local Ollama on 127.0.0.1 with an already-present model | Within the brief (no download, no new provider, not exposed); done and stopped |
-| Snowflake reload of the 10 MedGraph tables | **Requested, not granted** |
+| Snowflake reload of the 10 MedGraph tables | **Granted 2026-12-23** and executed once, within scope |
+| Restart of the local API on port 8000 | Within the reload authorization; done |
 | Push to GitHub, Vercel redeploy | Not requested in this mission |
 
 ## 17. Next mission
@@ -306,3 +307,22 @@ The suggested split put tests in a commit of their own. Here each code commit
 carries the test updates it needs to pass, and the new fault-injection
 module is its own commit. Reconciliation sits with the identity commit
 because `manifest --compare-snowflake` calls it.
+
+## 19. Live verification after the reload (2026-12-23)
+
+Run as authorized, from `backend/`, with nothing outside the scope in the
+reload plan:
+
+| Step | Command | Result |
+| --- | --- | --- |
+| Pre-check | `python -m medgraph.reconcile --source snowflake` | `mismatch`, found v0 `f44400d2…`, the same five tables as the preflight (exit 1) |
+| Recovery point | `SELECT CURRENT_TIMESTAMP()` | T0 `2026-12-23 09:08:50.255 -08:00` |
+| Load | `python -m medgraph.load_snowflake` (once) | 10 tables, 328 rows (6, 10, 18, 8, 45, 12, 25, 50, 80, 74), exit 0 |
+| Post-check | `python -m medgraph.reconcile --source snowflake` | `ready`, found `44b905ca8735498e…`, every table matches row for row, graph fingerprint `0809864c…` (exit 0) |
+| API restart | local API on port 8000 | `GET /ready` 200 `ready`, mode `snowflake`, v1, 854 asserted, 800 inferred |
+| Live suite | `MEDGRAPH_SNOWFLAKE_IT=1 uv run pytest -q -rs` | **313 passed, 8 skipped** (the 8 live LLM tests, which need Ollama) |
+| Web, live mode | dev server on port 3000 | Footer "API connected", "Dataset v1 verified (snowflake)"; KA-001 shows its v1 title and the synthetic notice |
+
+The reader role's grants survived the load (the post-check reads through
+`MEDGRAPH_READER`). No rollback was needed. The Mission 00 live results were
+not reused.
