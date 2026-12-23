@@ -14,6 +14,9 @@ annotations, and it records no review by itself.
   repository, so the answers are not left where implementation work reads.
 - ``export --side dev --batch N``: the first N rows by question ID, so a
   review can start with a small batch.
+- ``export --side dev --ids FILE``: the dev rows named in FILE (one question ID
+  per line, ``#`` comments allowed), for a chosen batch such as the Mission 05
+  checkpoint. An ID that is not a dev row of the packet is refused.
 - ``import --sheet PATH --reviewer INITIALS``: validates the marks and appends
   one log line per reviewed row.
 - ``status``: how many packet rows are reviewed, per side, and whether the
@@ -68,8 +71,13 @@ def packet_rows(side: str, packet: Path = PACKET) -> list[dict[str, Any]]:
     return rows
 
 
+def read_ids(path: Path) -> list[str]:
+    ids = [line.split("#", 1)[0].strip() for line in path.read_text(encoding="utf-8").splitlines()]
+    return [i for i in ids if i]
+
+
 def export(side: str, out: Path, *, protected_reviewer: bool = False, packet: Path = PACKET,
-           batch: int | None = None) -> int:
+           batch: int | None = None, ids: list[str] | None = None) -> int:
     if side not in ("dev", "protected"):
         raise ReviewError("side must be dev or protected")
     out = out.resolve()
@@ -79,6 +87,14 @@ def export(side: str, out: Path, *, protected_reviewer: bool = False, packet: Pa
         if REPO.resolve() in out.parents:
             raise ReviewError("write the protected sheet outside the repository")
     rows = packet_rows(side, packet)
+    if ids is not None:
+        if side != "dev":
+            raise ReviewError("a chosen batch is for dev rows only")
+        by_id = {r["question_id"]: r for r in rows}
+        unknown = [i for i in ids if i not in by_id]
+        if unknown or not ids:
+            raise ReviewError(f"not dev rows of the review packet: {', '.join(unknown) or 'no IDs given'}")
+        rows = [by_id[i] for i in dict.fromkeys(ids)]
     if batch is not None:
         if batch < 1:
             raise ReviewError("batch must be at least 1")
@@ -170,13 +186,15 @@ def main(argv: list[str] | None = None) -> None:
     ex.add_argument("--out", type=Path, required=True)
     ex.add_argument("--protected-reviewer", action="store_true")
     ex.add_argument("--batch", type=int, default=None, help="only the first N rows by question ID")
+    ex.add_argument("--ids", type=Path, default=None, help="only the dev rows listed in this file")
     im = sub.add_parser("import")
     im.add_argument("--sheet", type=Path, required=True)
     im.add_argument("--reviewer", required=True)
     sub.add_parser("status")
     args = parser.parse_args(argv)
     if args.command == "export":
-        n = export(args.side, args.out, protected_reviewer=args.protected_reviewer, batch=args.batch)
+        n = export(args.side, args.out, protected_reviewer=args.protected_reviewer, batch=args.batch,
+                   ids=read_ids(args.ids) if args.ids else None)
         print(f"wrote {n} rows to {args.out}")
     elif args.command == "status":
         print(json.dumps(status(), indent=1))

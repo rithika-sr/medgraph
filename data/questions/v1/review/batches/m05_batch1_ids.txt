@@ -1,0 +1,20 @@
+# Mission 05 human review checkpoint, batch 1: 18 dev rows of the review packet.
+# Chosen to cover every answerability class and the cases this mission found hardest.
+QC-00006  # ambiguous: "Pump problem" names no system
+QC-00008  # ambiguous: "table" is a common word in part names
+QC-00021  # knowledge gap, yet the words name a real part (chiller valve)
+QC-00048  # entity read from scattered words ("gantry" + "grinding")
+QC-00075  # current version of a revised article
+QC-00133  # partially answerable: symptom wording, no part named
+QC-00197  # retrieval: article and procedure about the same part compete for rank 1
+QC-00199  # asks why a dependency holds; the graph states that it holds, not why
+QC-00203  # premise check: is KA-011 really the latest battery article?
+QC-00209  # revision difference
+QC-00283  # incident with no recorded cause
+QC-00324  # incident, partially answerable
+QC-00347  # missing entity (PROC-020)
+QC-00356  # out of scope (clinical)
+QC-00377  # knowledge gap for a procedure
+QC-00440  # superseded-only: retrieval ranks the newer article above the older one
+QC-00476  # missing entity on the "ultrasound cart" (the cart-caster wording)
+QC-00498  # partially answerable work order

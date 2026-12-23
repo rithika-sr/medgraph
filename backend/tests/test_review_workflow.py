@@ -71,6 +71,18 @@ def test_first_batch_is_the_first_dev_rows_by_id(tmp_path):
         review.export("dev", out, batch=0)
 
 
+def test_a_chosen_batch_exports_only_the_listed_dev_rows_in_order(tmp_path):
+    out, listed = tmp_path / "batch.csv", tmp_path / "ids.txt"
+    dev = sorted(r["question_id"] for r in review.packet_rows("dev"))
+    listed.write_text(f"# chosen\n{dev[5]}\n{dev[1]}  # a note\n\n{dev[5]}\n", encoding="utf-8")
+    assert review.export("dev", out, ids=review.read_ids(listed)) == 2
+    assert [r["question_id"] for r in csv.DictReader(out.open())] == [dev[5], dev[1]]
+    with pytest.raises(review.ReviewError, match="not dev rows"):
+        review.export("dev", out, ids=["QC-99999"])
+    with pytest.raises(review.ReviewError, match="dev rows only"):
+        review.export("protected", tmp_path / "x.csv", ids=[dev[0]], protected_reviewer=True)
+
+
 def test_status_counts_progress_and_is_complete_only_when_every_row_is_reviewed(tmp_path):
     log = tmp_path / "review_log.jsonl"
     empty = review.status(log)
