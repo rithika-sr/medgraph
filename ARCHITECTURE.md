@@ -1,7 +1,8 @@
 # MedGraph Architecture
 
 > **Original design note, kept for history.** The system is now built; see
-> [README.md](README.md) for the current architecture.
+> [docs/architecture/SYSTEM_DESIGN.md](docs/architecture/SYSTEM_DESIGN.md) for
+> the current architecture.
 
 ## Purpose (DRAFT)
 
@@ -27,14 +28,14 @@ safely and traceably. All data is synthetic.
 
 ## Domain model (draft)
 
-- **Department** — an organizational unit within a hospital site
-- **ProductSystem** — an installed medical-device system
-- **Part** — a replaceable component of a product system
-- **ServiceProcedure** — a documented maintenance or repair procedure
-- **FieldServiceEngineer** — a technician who performs service work
-- **HospitalSite** — a customer location where systems are installed
-- **WorkOrder** — a unit of service work against a system at a site
-- **KnowledgeArticle** — reusable troubleshooting or how-to guidance
-- **Incident** — a reported fault or failure event
+- **Department**: an organizational unit within a hospital site
+- **ProductSystem**: an installed medical-device system
+- **Part**: a replaceable component of a product system
+- **ServiceProcedure**: a documented maintenance or repair procedure
+- **FieldServiceEngineer**: a technician who performs service work
+- **HospitalSite**: a customer location where systems are installed
+- **WorkOrder**: a unit of service work against a system at a site
+- **KnowledgeArticle**: reusable troubleshooting or how-to guidance
+- **Incident**: a reported fault or failure event
 
 All classes, relationships, and constraints are DRAFT and subject to change.

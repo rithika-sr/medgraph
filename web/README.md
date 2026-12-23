@@ -1,14 +1,19 @@
 # MedGraph web
 
-Lean Next.js (App Router, TypeScript, Tailwind) frontend for the read-only
-MedGraph FastAPI backend. This step is setup only: an API client and a
-health-check page.
+The Next.js 16 (App Router, React 19, Tailwind CSS 4) frontend for MedGraph.
 
 ```bash
-cp .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL, default http://localhost:8000
+cp .env.example .env.local
 npm install
-npm run dev                  # http://localhost:3000 (the backend's allowed CORS origin)
+npm run dev
 ```
 
-The backend must be running on :8000 (from `backend/`):
-`uv run uvicorn medgraph.api.app:app --port 8000`.
+Open <http://localhost:3000>. In live mode (the default locally) it needs the
+API on port 8000. To run without a backend, build in static mode:
+
+```bash
+NEXT_PUBLIC_DATA_MODE=static npm run build && npm start
+```
+
+See the [developer guide](../docs/DEVELOPER_GUIDE.md#13-frontend) for routes,
+data modes and the snapshot.
