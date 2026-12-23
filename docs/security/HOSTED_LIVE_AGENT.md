@@ -12,7 +12,7 @@ service identity and the model swap.
 | --- | --- |
 | Anyone on the internet calls `POST /agent` and runs up model cost | No authentication, no rate limit |
 | Slow or stuck model calls pile up | Timeout does not stop the worker (F-08) |
-| A question or tool result steers the model into unsupported claims | ID-only check (F-03) |
+| A question or tool result steers the model into unsupported claims | Claim verifier (Mission 04): only supported claims are shown; relevance not checked (F-17) |
 | Credentials leak through logs, errors or the image | `.env` is git- and docker-ignored; no logs exist yet |
 | An abandoned or failing run cannot be diagnosed | No logs or request IDs (F-09) |
 | The agent reaches data it should not | Read-only role and five read-only tools (in place) |
@@ -50,6 +50,7 @@ Each requirement has an ID that tests and the release checklist refer to.
   are never interpolated into the system prompt.
 - **H-VER-1** Answers pass claim-level verification (Mission 04) before being
   shown as supported. An answer that fails is withheld with the reason.
+  Implemented in Mission 04 and measured on dev; held-out not yet scored.
 - **H-VER-2** The tool set stays read-only and typed. No tool accepts SQL,
   SPARQL or free-form queries.
 

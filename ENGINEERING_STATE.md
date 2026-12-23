@@ -11,7 +11,8 @@ finding was fixed in Mission 00.
 
 [Mission 01](docs/missions/MISSION_01_DATA_INTEGRITY.md) (2026-12-23) fully
 resolved F-01, F-02, F-04 and F-05, and partly resolved F-06 and F-07. It also
-added F-14. Each finding has a **Status** line. The Mission 00 evidence below
+added F-14. [Mission 04](docs/missions/MISSION_04_CLAIM_VERIFICATION.md)
+resolved F-03 for the implemented claim types and added F-17, F-18 and F-19. Each finding has a **Status** line. The Mission 00 evidence below
 is kept as the before-state.
 
 ## Severity scale
@@ -53,7 +54,7 @@ read-only role.
 | --- | --- | --- | --- |
 | F-01 | `DOCUMENTS` edges ignore what an article is about | High | Resolved, Mission 01 |
 | F-02 | `SUPERSEDES` edges ignore article subject; most R1 output rests on them | High | Resolved, Mission 01 |
-| F-03 | The agent's "grounded" label rests on an ID-only check | High | Mission 04 |
+| F-03 | The agent's "grounded" label rests on an ID-only check | High | Resolved for nine claim types, Mission 04 (claim verifier; badge removed) |
 | F-04 | Service procedures are isolated from the graph | Medium | Resolved, Mission 01 |
 | F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Resolved, Mission 01 |
 | F-06 | Article and procedure text is sampled generic sentences | Medium | Resolved: text Mission 01, per-record notice Mission 02 |
@@ -66,7 +67,10 @@ read-only role.
 | F-13 | pytest emits one benign warning | Low | Mission 10 |
 | F-14 | Snowflake held dataset v0 while the code generated v1 | Medium | Resolved, Mission 02: reloaded to v1 on 2026-12-23 ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
 | F-15 | Revision notes announce changes the article text does not contain | Low | Mission 07 or dataset v2; stated in the Mission 03 answer keys |
-| F-16 | Question-corpus labels are not human-reviewed; one author for catalogue, data, seeds and rules | Medium for reported scores | Review packet ready; review before Mission 05 reports results |
+| F-16 | Question-corpus labels are not human-reviewed; one author for catalogue, data, seeds and rules | Medium for reported scores | Review packet and import tool ready (Mission 04); review not done |
+| F-17 | Verified claims are not checked for relevance to the question | Medium | Open; found in Mission 04 live runs |
+| F-18 | The local 7B model rarely reaches a verified answer for symptom and how-to questions | Medium | Open; Mission 05 (retrieval) |
+| F-19 | Live LLM suite fell from 8 of 8 (Mission 02) to 5 of 8 with structured answer plans | Medium | Open; found in Mission 04 |
 
 ---
 
@@ -168,6 +172,16 @@ read-only role.
   the UI label (decision R-6 in the roadmap).
 - **Verification:** Every crafted case above is a regression test that must be
   rejected, plus a frozen evaluation set with a reported unsupported-claim rate.
+- **Status (Mission 04): resolved for the implemented claim types.** The
+  model returns a JSON answer plan of typed claims citing request-scoped
+  evidence IDs; a deterministic verifier checks each claim against the
+  evidence and the dataset; the answer is rendered from supported claims only
+  (ADR 0007). The seven crafted answers above are regression cases: the six
+  unsupported ones are now rejected and the correct control is accepted
+  ([MISSION00_REGRESSION.md](docs/evaluation/verification/MISSION00_REGRESSION.md)).
+  The "grounded" badge is gone from the agent page; the API field keeps its
+  ID-only meaning. Not covered: paraphrase, causal, temporal, recommendation
+  and document-change claims (withheld), and relevance (F-17).
 
 ## F-04: Service procedures are isolated from the graph
 
@@ -412,7 +426,10 @@ read-only role.
   v2 (Mission 07 or a data mission). Not done now: it would change the v1
   content fingerprint that Snowflake, the snapshot and the corpus are bound to.
 - **Mitigation in place:** the corpus's reference answers for these articles
-  state the contradiction (ANNOTATION_GUIDELINES section 3).
+  state the contradiction (ANNOTATION_GUIDELINES section 3). Since Mission 04
+  the agent renders a quotation from a revision note with the caveat that the
+  note is not proof of the change, and a claim that an article changed is a
+  withheld `document_change` claim. The data is unchanged.
 
 ## F-16: Question-corpus labels are not human-reviewed
 
@@ -425,13 +442,73 @@ read-only role.
   follow EVALUATION_PROTOCOL section 5.
 - **Until then:** results say "against rule-derived keys, not human-reviewed".
 
+## F-17: Verified claims are not checked for relevance
+
+- **Severity:** Medium. An answer can consist only of true, supported claims
+  that do not answer the question.
+- **Evidence:** Mission 04 offline live run
+  ([live_dev_run_offline.json](docs/evaluation/verification/live_dev_run_offline.json)).
+  QC-00341 "Where is CT Scanner Model CX-80?": the model invented SYS-084,
+  looked it up, and the verified answer is "SYS-084 was not found in the
+  dataset." It is true, and the run counts as a behaviour match, but it is
+  not about the system asked for. QC-00001 and QC-00003 (ambiguous, should ask
+  for clarification) were answered with verified quotations from one article.
+- **Cause:** The verifier checks each claim against evidence, not against the
+  question. Nothing checks that the subject of the answer is the entity the
+  question names.
+- **Remediation:** Resolve question mentions to entities before the agent
+  runs (Mission 05 retrieval), and require the answer's subjects to include
+  them; route questions with several matching entities to clarification.
+- **Verification:** A relevance check over the dev live run, with QC-00341
+  rejected.
+
+## F-18: The local model rarely reaches a verified answer for symptom questions
+
+- **Severity:** Medium for the live agent; does not affect correctness of what
+  is shown.
+- **Evidence:** Mission 04 live runs with `qwen2.5:7b`: answer-key coverage 2
+  of 16 claims offline; 6 of 26 runs used all 6 steps without a plan, mostly
+  repeated `search_entities` calls with label words.
+- **Cause:** `search_entities` matches labels, not symptoms or article text;
+  the model has no retrieval tool for document content (Mission 05).
+- **Remediation:** Mission 05 retrieval; re-measure.
+
+## F-19: Live LLM suite fell from 8 of 8 to 5 of 8
+
+- **Severity:** Medium. No false statement is shown, but three questions the
+  prose agent answered correctly now get a wrong-direction answer, an
+  abstention or a timeout.
+- **Evidence:** `MEDGRAPH_LLM_IT=1 uv run pytest -k live tests/test_agent.py
+  tests/test_agent_api.py`, offline source, `qwen2.5:7b`, run twice on
+  2026-12-23 with the same three failures:
+  - "What depends on PART-0004?": the model calls for outgoing facts and
+    claims PART-0004's own dependencies. The claims are true and verified, so
+    they are shown, but they answer the opposite question (F-17).
+  - "Is FSE-001 a Person?": the model labels the R3 type fact as stated and
+    cites the wrong evidence IDs, so every claim is withheld and the answer is
+    "I don't know." The recorded FSE-001 run shows the same outcome.
+  - The same question through `POST /agent` exceeds the 60 s limit (504): the
+    model writes a plan with about 15 claims.
+- **Cause:** Producing a typed plan with correct citations is harder for a 7B
+  model than writing prose. The verifier rejects the wrong citations, as it
+  should.
+- **Tried:** one prompt change (cap the number of claims, an example for
+  "what depends on X", cite the item that states the fact). It made the suite
+  worse (4 of 8) and was reverted; the results above are from the committed
+  prompt.
+- **Remediation:** Mission 05: resolve question entities and the asked
+  direction before the model runs (F-17), and consider letting the verifier
+  assign citations from the ledger instead of the model (a design change to
+  ADR 0007, which today rejects a wrong citation). Re-measure on this suite
+  and the live dev run.
+
 ## Open verification items
 
 Carried from Mission 00 and assigned to missions:
 
 | Item | Status | Assigned |
 | --- | --- | --- |
-| Live LLM suite (8 tests) | Done in Mission 02: 8 passed against the offline v1 source. Not re-run on the Snowflake source after the reload (same content fingerprint) | Next time Ollama runs |
+| Live LLM suite (8 tests) | Mission 02: 8 passed. Mission 04: 5 passed, 3 failed, offline source, twice (F-19); not run on the Snowflake source | Each mission that changes the agent |
 | Live Snowflake suite on v1 | Done 2026-12-23: 313 passed, 8 skipped (LLM) | done |
 | Docker image and `docker compose up` | Not built | Mission 10 |
 | Python dependency vulnerability scan | Not run (no audit tool installed) | Mission 10 |
@@ -441,4 +518,6 @@ Carried from Mission 00 and assigned to missions:
 | Source change after a successful verification goes unnoticed until restart | Open | Mission 10 |
 | Loader connects as `ACCOUNTADMIN` with secondary roles `ALL` | Open | Mission 11 |
 | Authentication and rate limiting for a hosted API | Open (F-11) | Mission 11 |
-| Human review of the question-corpus packet (F-16) | Open | Before Mission 05 reports results |
+| Human review of the question-corpus packet (F-16) | Open; export and import tool added in Mission 04 | Before Mission 05 reports results |
+| Relevance of verified answers (F-17) | Open | Mission 05 |
+| Held-out scoring of the claim verifier | Not done; dev only | After F-16 |

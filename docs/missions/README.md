@@ -10,7 +10,8 @@ was actually done and verified.
 | [01](MISSION_01_DATA_INTEGRITY.md) | Scenario-driven synthetic data integrity | Implemented locally; Snowflake reloaded in Mission 02; not pushed |
 | [02](MISSION_02_CANONICAL_KNOWLEDGE.md) | Canonical knowledge architecture and dataset reconciliation | Complete locally and live verified on Snowflake v1; not pushed |
 | [03](MISSION_03_QUESTION_CORPUS.md) | Synthetic question corpus and frozen evaluation architecture | Complete locally; labels not human-reviewed; not pushed |
-| 04 to 11 | See [ROADMAP.md](../../ROADMAP.md) | Planned |
+| [04](MISSION_04_CLAIM_VERIFICATION.md) | Claim-level verification, evidence integrity and reliable agent responses | Complete locally; measured on dev only; not pushed |
+| 05 to 11 | See [ROADMAP.md](../../ROADMAP.md) | Planned |
 
 ## How a mission runs
 

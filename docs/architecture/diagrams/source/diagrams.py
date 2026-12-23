@@ -333,7 +333,7 @@ def reasoning() -> Svg:
 def agent_sequence() -> Svg:
     s = Svg(1400, 900, "MedGraph agent execution sequence",
             "POST /agent runs the agent loop: the model proposes tool calls, typed read-only tools run "
-            "them, and a final answer is returned only if every entity ID in it came from a tool result.")
+            "them, the model's final JSON answer plan is checked claim by claim, and only verified claims are rendered.")
     s.heading("Agent execution sequence", "POST /agent, as implemented in api/app.py, agent/agent.py and agent/tools.py.")
 
     lanes = [("Web app", "agent page", 130), ("API", "POST /agent", 360), ("Agent loop", "agent.answer()", 600),
@@ -361,24 +361,24 @@ def agent_sequence() -> Svg:
     msg("Agent loop", "Tool registry", 420, "parse arguments (pydantic, extra fields rejected)")
     msg("Tool registry", "Data", 460, "run: SQL read or graph lookup")
     msg("Data", "Tool registry", 495, "rows or facts", ret=True)
-    msg("Tool registry", "Agent loop", 535, "result, lists capped at 40; recorded in the trace", ret=True)
+    msg("Tool registry", "Agent loop", 535, "result, lists capped at 40; evidence IDs added; recorded in the trace", ret=True)
     s.text(504, 560, "Invalid arguments: an error goes back to the model and nothing runs. A second invalid request "
            "ends the run with \"I don't know.\"", size=10.5, fill=FAINT)
 
     s.rect(490, 584, 870, 130, fill="none", stroke="#c4c4c4", rx=6, dash=True)
     s.text(504, 603, "alt  [final answer]", size=11, fill=MUTED, weight=600)
     s.rect(620, 618, 720, 84, fill="#f7f7f7", rx=8)
-    s.text(636, 642, "Grounding check (code, not the model)", size=12.5, weight=600)
+    s.text(636, 642, "Claim verification (code, not the model)", size=12.5, weight=600)
     s.lines(636, 662, [
-        "Every entity ID in the answer must appear in a tool result.",
-        "If one does not, the answer becomes \"I don't know.\" and grounded is false.",
+        "The final message is a JSON answer plan. Each claim is checked against this request's evidence",
+        "ledger and the dataset. Only supported claims are rendered, by template. See diagram 09.",
     ], size=11.5)
     s.raw('<line x1="600" y1="618" x2="620" y2="640" stroke="#737373" stroke-width="1.2"/>')
 
-    msg("Agent loop", "API", 770, "{answer, trace, grounded, steps}", ret=True)
+    msg("Agent loop", "API", 770, "AgentResponse {response_status, answer, claims, citations, ...}", ret=True)
     msg("API", "Web app", 812, "200 JSON  (504 on timeout, 503 if the model is unreachable)", ret=True)
-    s.note(40, 878, ["Six steps without a final answer also returns \"I don't know.\" A tool that raises is reported "
-                     "in the trace as an error; the agent never fills in a value itself."])
+    s.note(40, 878, ["Six steps without a plan return \"I don't know.\" A message that is not a plan gets one repair "
+                     "request inside the six steps. A tool that raises is recorded as an error, never as evidence."])
     return s
 
 
@@ -474,6 +474,68 @@ def trust_boundaries() -> Svg:
     return s
 
 
+# 9. Claim verification ---------------------------------------------------------
+def claim_verification() -> Svg:
+    s = Svg(1400, 760, "MedGraph claim verification flow",
+            "Tool results become evidence items in a request-scoped ledger. The model's answer plan is a list of "
+            "typed claims citing evidence IDs. A deterministic verifier checks each claim against the ledger and "
+            "the dataset; supported claims are rendered by template and everything else is withheld.")
+    s.heading("Claim verification", "Mission 04: backend/src/medgraph/verification/, called from agent/agent.py.")
+
+    s.box(40, 110, 230, 96, "Tool results", ["five read-only tools", "one call ID each"])
+    s.box(330, 110, 290, 96, "Evidence ledger", ["ledger.py: typed items E1, E2 ...", "bound to dataset v1 fingerprint"],
+          accent=True)
+    s.box(680, 110, 300, 96, "Model (qwen2.5:7b)", ["sees results + evidence IDs", "final message: JSON answer plan"],
+          kind="external")
+    s.box(1040, 110, 320, 96, "Answer plan", ["plan.py: kind + claims", "not a plan: one repair, within 6 steps"])
+    s.arrow([(270, 158), (326, 158)])
+    s.arrow([(620, 158), (676, 158)], "IDs + summaries", ly=-14)
+    s.arrow([(980, 158), (1036, 158)])
+
+    s.box(40, 270, 520, 150, "Trusted view of dataset v1", [
+        "trusted.py: asserted facts, inferred facts with proofs,",
+        "ontology (domain, range, subclasses, inverses, transitive),",
+        "entity records. Built from the verified readiness state;",
+        "fails closed when the source is not verified.",
+    ], kind="store")
+    s.box(640, 270, 720, 150, "Deterministic verifier", [
+        "verifier.py: one rule per claim type (existence, nonexistence, classification,",
+        "attribute, relationship, no_relationship, collection, count, quotation).",
+        "Checks identity, cited IDs, rule, then that the citation supports the claim.",
+        "Proofs re-derived (R1, R2, R3). No model calls, no writes.",
+    ], accent=True)
+    s.arrow([(1200, 206), (1200, 266)], "claims")
+    s.arrow([(475, 206), (475, 240), (760, 240), (760, 266)], "evidence", at=0.6)
+    s.arrow([(560, 345), (636, 345)], "agrees?")
+
+    statuses = [("supported", True), ("contradicted", False), ("insufficient_evidence", False),
+                ("invalid_reference", False), ("ambiguous", False), ("stale_evidence", False),
+                ("unsupported_claim_type", False), ("verification_error", False)]
+    x = 40
+    for name, ok in statuses:
+        w = 140 if len(name) < 16 else 170
+        s.rect(x, 470, w, 34, fill="#e6f2f1" if ok else "#f7f7f7", stroke=TEAL if ok else "#c4c4c4", rx=6)
+        s.text(x + w / 2, 492, name, size=11.5, anchor="middle", mono=True, fill=TEAL if ok else MUTED)
+        x += w + 10
+    s.arrow([(1000, 420), (1000, 466)], "one status per claim")
+
+    s.box(40, 560, 600, 120, "Rendered answer", [
+        "render.py: template sentence per supported claim,",
+        "with its evidence and proof. Response status from the",
+        "policy table: answered, partially_answered, not_found, ...",
+    ], accent=True)
+    s.box(700, 560, 660, 120, "Withheld", [
+        "Every other claim: listed with its status and reason,",
+        "never shown as fact. Model prose is internal only",
+        "(not in the API response).",
+    ])
+    s.arrow([(125, 504), (125, 556)], accent=True)
+    s.arrow([(900, 504), (900, 556)])
+    s.note(40, 720, ["Not checked: whether supported claims answer the question, paraphrase, causal, temporal and "
+                     "recommendation claims, and whether the dataset itself is right (F-15)."])
+    return s
+
+
 DIAGRAMS = {
     "01-system-context": system_context,
     "02-containers": containers,
@@ -483,6 +545,7 @@ DIAGRAMS = {
     "06-agent-sequence": agent_sequence,
     "07-deployment": deployment,
     "08-trust-boundaries": trust_boundaries,
+    "09-claim-verification": claim_verification,
 }
 
 if __name__ == "__main__":

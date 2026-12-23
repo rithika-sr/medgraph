@@ -1,10 +1,12 @@
 # Project state
 
 What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: Mission 03, 2026-12-23. The Mission 00 to 03
+of every mission. Last update: Mission 04, 2026-12-23. The Mission 00 to 04
 commits are local on `main` and not pushed; `origin/main` and the hosted demo
-are still at `d7634b9`. Mission 03 added a synthetic question corpus and
-frozen evaluation sets; it did not touch Snowflake, the API or the web app. Mission 02 is complete for local
+are still at `d7634b9`. Mission 04 added claim-level verification of agent
+answers; it read Snowflake (read-only) for one live run and did not change
+it. Mission 03 added a synthetic question corpus and
+frozen evaluation sets. Mission 02 is complete for local
 engineering and for live Snowflake verification; Snowflake was reloaded to v1
 on 2026-12-23 with the owner's authorization.
 
@@ -36,7 +38,7 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Ground truth v1 (answer key, 24 seed questions) | Implemented | `data/ground_truth/v1/`, hand-authored; checked by rules G-01 to G-04 |
 | Question corpus qc-v1 and frozen benchmark bench-v1 (1,193 records: dev 506, heldout 152, challenge 55, demand 480) | Implemented | `data/questions/v1/`; `python -m medgraph.corpus check`: 0 violations, byte-identical rebuild; benchmark fingerprint `58d30afa…` |
 | Corpus validator (24 QC rules) and invalid fixtures | Implemented | `tests/test_corpus.py`; 27 named fixtures plus a missing-field case, each caught |
-| Human review of corpus labels | Planned | 80-question packet in `data/questions/v1/review/`; no review done (F-16) |
+| Human review of corpus labels | Planned; tooling implemented | 80-question packet in `data/questions/v1/review/`; export and import tool `medgraph.evaluation.review` (Mission 04); no review done (F-16) |
 | Dataset identity contract and committed expected manifest | Implemented | `data/manifests/medgraph-v1-seed42.json`; `python -m medgraph.manifest --check`; typed canonicalization `medgraph-canon/1` |
 | Source reconciliation (`ready`, `mismatch`, `unavailable`, `unverified`) | Implemented; live verified for `mismatch` and `unavailable` | `python -m medgraph.reconcile`; `tests/test_reconcile.py`; read-only run against Snowflake (v0) on 2026-12-23 |
 | API readiness: `/ready`, 503 on knowledge routes unless verified, graph built from the verified rows | Implemented, locally verified | Controlled-failure cases A to E in the Mission 02 record |
@@ -45,9 +47,11 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Snowflake contents match the generator | Live verified: Snowflake holds v1 | Reloaded 2026-12-23; `reconcile --source snowflake` reports `ready`, every row matching |
 | RDF graph and rule reasoner (854 asserted, 800 inferred; v0 had 865 and 813) | Implemented | `test_reasoner.py`, validator rule I-01; profile in `docs/evaluation/REASONER_PROFILE.md` |
 | Entity, search and reasoning API routes | Live verified on v1 (Mission 02) | Live Snowflake suite: 313 passed, 8 skipped (LLM) |
-| Agent loop, tools and grounding check | Implemented | 20 offline agent tests with a scripted model; ID-only limits in F-03 |
-| Agent against the local model | Live verified (Mission 02) | 8 of 8 live LLM tests passed on 2026-12-23 with `qwen2.5:7b`, offline v1 source, one run each |
-| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs. The local v1 snapshot has 3 runs recorded on 2026-12-23 from a verified v1 API, with dataset identity; a test replays recorded tool calls |
+| Agent loop and tools | Implemented | Offline agent tests with a scripted model (mocked model) |
+| Claim-level verification of agent answers (9 claim types, evidence ledger, template rendering) | Implemented | `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 52 of 52 claim statuses; dev 502 items, 0 false accepts (deterministic). Relevance not checked (F-17) |
+| Agent with claim verification against the local model | Live verified on dev questions (Mission 04), with regressions | 26 predefined dev questions, offline and Snowflake sources: 0 unsupported claims shown, 9 behaviour matches. Live LLM suite 5 of 8 (F-19) |
+| Agent against the local model | Live verified (Missions 02 and 04) | Mission 02: 8 of 8 live LLM tests. Mission 04: 5 of 8 (F-19) |
+| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs in the old contract. The local v1 snapshot has 3 runs re-recorded on 2026-12-23 in the `agent-response/2` contract; a test replays recorded tool calls and re-verifies the recorded claims |
 | Static snapshot generator | Implemented | Regenerated for v1; `test_snapshot.py` checks freshness |
 | Web app, live mode | Locally verified (Mission 02) | Footer "API connected", dataset v1 verified (snowflake); KA-001 shows v1 text and the synthetic notice |
 | Web app, static mode on Vercel | Live verified (v0) | Serves the v0 snapshot; not redeployed in Mission 01 |
@@ -56,7 +60,27 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Docker image and compose file | Implemented, not verified | `DEPLOYMENT.md` states it has not been built; not built in this mission |
 | Frontend automated tests | Planned | None exist (F-10) |
 | Hosted live agent | Planned | Requirements in `docs/security/HOSTED_LIVE_AGENT.md` |
-| MedGraph 2.0 capabilities (retrieval, coverage, claim verification) | Planned | `ROADMAP.md` |
+| MedGraph 2.0 capabilities (retrieval, coverage) | Planned | `ROADMAP.md` |
+
+## Verification results, Mission 04 (2026-12-23)
+
+| Check | Result | Label |
+| --- | --- | --- |
+| `cd backend && uv run pytest -q` | 443 passed, 23 skipped, 1 warning (F-13) | deterministic and mocked model |
+| `uv run python -m medgraph.corpus check` | 0 violations; reproduction identical | deterministic |
+| `uv run python -m medgraph.validation --seed 42` | 0 violations | deterministic |
+| `uv run python -m medgraph.manifest --check` | up to date (dataset v1 unchanged) | deterministic |
+| `python -m medgraph.evaluation.verification_benchmark` | 52 of 52 claim statuses; answer FAR 0.0 (legacy 0.91) | deterministic |
+| `python -m medgraph.evaluation.dev_eval` | 502 items: TP 224, FP 0, TN 278, FN 0 (legacy FAR 0.71) | deterministic, oracle retrieval |
+| `python -m medgraph.evaluation.live_run`, offline source | 26 dev questions, 0 errors, 9 behaviour matches, 0 unsupported claims shown | offline+live model |
+| `python -m medgraph.evaluation.live_run`, Snowflake source (read-only) | same outcomes for 25 of 26; same summary | snowflake+live model |
+| `MEDGRAPH_LLM_IT=1 uv run pytest -k live ...` | 5 passed, 3 failed, twice (F-19) | offline+live model |
+| `cd web && npm run lint && npm run build` | Pass; static-mode build also passes | deterministic |
+| Static build in a browser (port 3100) | Recorded runs render with status, verified claims and withheld claims; no console warnings | recorded demonstration |
+| Live web page against the running API on port 8000 | The API process predates Mission 04; the page rejects its old response with a clear contract error | live (contract check) |
+
+Details are in the [Mission 04 record](docs/missions/MISSION_04_CLAIM_VERIFICATION.md)
+and the [verification report](docs/evaluation/verification/VERIFICATION_REPORT.md).
 
 ## Verification results, Mission 03 (2026-12-23)
 
@@ -123,8 +147,10 @@ All commands were run on the baseline commit with no local changes.
 
 ## Not verified
 
-- v1 against live Snowflake (not reloaded) and the hosted demo (not redeployed).
-- Live LLM behaviour (Ollama not running in Missions 00 and 01).
+- The hosted demo with v1 and the Mission 04 agent page (not redeployed).
+- The README's agent screenshots, which predate Mission 04 (labelled so).
+- Live LLM behaviour beyond 26 dev questions; held-out and challenge were not
+  run against the agent.
 - The Docker image (`backend/Dockerfile`) and `docker compose up`.
 - Python dependency vulnerabilities.
 - Accessibility beyond the ESLint rules shipped with `eslint-config-next`.

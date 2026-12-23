@@ -2,7 +2,8 @@
 
 A knowledge graph over synthetic medical-device field-service data. It derives
 new facts with three explicit rules, keeps a proof for each one, and lets an
-LLM agent answer only from what its read-only tools return.
+LLM agent answer only with statements that code has checked against what its
+read-only tools returned.
 
 **Status: in active development.** It is a portfolio project, not production
 software.
@@ -33,9 +34,11 @@ labelled as such. The live agent runs locally against a local model (see
 - **Serves the data read-only.** A FastAPI service reads entity records from
   Snowflake through a SELECT-only role and serves reasoning results from an
   in-memory graph.
-- **Answers questions without inventing records.** An agent on a local model
-  can only call five typed, read-only tools. A check in code withholds any
-  answer that names an entity ID no tool returned.
+- **Checks each statement in an answer.** An agent on a local model can only
+  call five typed, read-only tools. Its answer is a list of typed claims; a
+  deterministic verifier checks each one against the tool results and the
+  dataset, and the page shows only the supported claims, rendered from
+  templates, with the rest withheld and the reason given.
 - **Shows its work.** The web app puts stated and inferred facts side by side,
   opens each proof, and shows every tool call behind an agent answer.
 
@@ -71,6 +74,9 @@ depends on PART-0005, which depends on PART-0001.
 
 **An answer with evidence.** The agent answers from tool results and shows
 each call. The second fact in this trace is marked inferred, with its rule.
+These two agent screenshots were captured before Mission 04; the page now
+shows a response status and the verified claims with their evidence instead
+of the "grounded" badge.
 
 ![Agent answering what PART-0004 depends on, with its tool trace](docs/screenshots/agent-part-0004.jpg)
 
@@ -168,9 +174,13 @@ The full index is in [docs/README.md](docs/README.md).
   and ranges, property chains, cardinality or disjointness. Most of the 800
   inferred triples are type closure; see the
   [reasoner profile](docs/evaluation/REASONER_PROFILE.md).
-- **The grounding check verifies IDs, not claims.** It catches an entity no
-  tool returned. It cannot catch a wrong statement about an entity a tool did
-  return.
+- **Claim verification covers nine claim types.** Existence, class,
+  attribute, relationship, absence of a relationship, lists, counts and exact
+  quotations are checked. Paraphrase, cause, recommendations, dates and
+  document changes are not checked and are withheld. Whether the verified
+  claims answer the question is not checked
+  ([F-17](ENGINEERING_STATE.md#f-17-verified-claims-are-not-checked-for-relevance)).
+  Design: [CLAIM_VERIFICATION.md](docs/architecture/CLAIM_VERIFICATION.md).
 - **Two read paths.** Entity routes read Snowflake; the reasoning graph is
   built from the same seeded generator, not from Snowflake. A change made
   directly in Snowflake would not reach the reasoner.

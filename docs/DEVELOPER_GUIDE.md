@@ -55,7 +55,9 @@ backend/
     graph/reasoner.py     rules R1, R2, R3 with proofs
     api/app.py            FastAPI routes
     api/repository.py     read-only Snowflake queries
-    agent/agent.py        tool-calling loop and grounding check
+    agent/agent.py        tool-calling loop and answer plan
+    verification/         evidence ledger, claim verifier, rendering
+    evaluation/           verification benchmark, dev and live runs, review tool
     agent/tools.py        five typed read-only tools
   tests/                  pytest suite (offline plus opt-in live tests)
   Dockerfile              API image (local use)
@@ -294,6 +296,27 @@ files reproduce byte for byte. `build` rewrites `data/questions/v1/` and
 `build` on v1 after a result on it has been reported; follow
 [EVALUATION_PROTOCOL.md](evaluation/EVALUATION_PROTOCOL.md) section 5.
 
+**Claim verification** (Mission 04), from `backend/`. The benchmark and the
+dev evaluation need no model:
+
+```bash
+MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.verification_benchmark
+```
+
+```bash
+MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.dev_eval
+```
+
+The live dev run needs Ollama with `qwen2.5:7b`; it reads dev questions only:
+
+```bash
+MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.live_run
+```
+
+Add `--write` to any of them to update `docs/evaluation/verification/`. The
+human review tool is described in
+[HUMAN_REVIEW_WORKFLOW.md](evaluation/verification/HUMAN_REVIEW_WORKFLOW.md).
+
 ## 9. Ontology workflow
 
 `ontology/medgraph.ttl` is the ontology and `ontology/shapes.ttl` the SHACL
@@ -360,7 +383,8 @@ MEDGRAPH_LLM_IT=1 uv run pytest -q tests/test_agent.py tests/test_agent_api.py
 
 When changing tools, keep them read-only and typed: each tool has a pydantic
 argument model with `extra="forbid"`, and list results stay capped
-(`MAX_ITEMS = 40`). Do not weaken the grounding check to make an answer pass.
+(`MAX_ITEMS = 40`). Do not weaken the claim verifier to make an answer pass;
+a new tool result kind needs a ledger handler (`verification/ledger.py`).
 
 ## 12. Backend and API
 
@@ -443,7 +467,7 @@ make it pass.
 | Footer says "Data source unavailable" | Snowflake not configured or unreachable at startup | Check `backend/.env`, then `uv run python -m medgraph.snowflake_client`; the API retries every 30 seconds |
 | `POST /agent` returns 503 | Ollama not running, or the model is not pulled | `ollama pull qwen2.5:7b`, then `OLLAMA_CONTEXT_LENGTH=8192 ollama serve` |
 | `POST /agent` returns 504 | The model took longer than 60 seconds | Retry; close other heavy processes; check the context length |
-| Agent answers "I don't know." | The grounding check withheld an answer, or a tool found nothing | Read the trace on the agent page; this is the intended behaviour |
+| Agent answers "I don't know." | No proposed claim was verified, the model gave no plan, or a tool found nothing | Read the withheld claims and the trace on the agent page; this is the intended behaviour |
 | `test_snapshot.py` fails | Snapshot is stale | `uv run python -m medgraph.snapshot`, review the diff, commit it |
 | Static build calls `localhost:8000` | Built in live mode | Rebuild with `NEXT_PUBLIC_DATA_MODE=static` |
 | Commit is rejected by the hook | The message contains an AI attribution line | Remove the line and commit again |

@@ -15,6 +15,9 @@ Project state lives at the repository root:
 | [System design](architecture/SYSTEM_DESIGN.md) | Architecture, data lifecycle, ontology, reasoning, agent, deployment, with diagrams |
 | [API reference](engineering/API.md) | Routes, parameters, real example responses, errors |
 | [Security and data governance](security/SECURITY.md) | Trust boundaries, secrets, Snowflake access, known gaps |
+| [Claim verification](architecture/CLAIM_VERIFICATION.md) | How agent answers are checked claim by claim |
+| [Agent threat model](security/AGENT_THREAT_MODEL.md) | Failure modes of agent answers and what covers each |
+| [Verification report](evaluation/verification/VERIFICATION_REPORT.md) | Mission 04 benchmark, dev and live-model results |
 | [Hosted live agent requirements](security/HOSTED_LIVE_AGENT.md) | What a public live agent would need |
 | [Evaluation](evaluation/README.md) | Evidence scripts, reasoner profile, planned evaluation sets |
 | [Missions](missions/README.md) | Mission process, the baseline record, the Mission 01 specification and record |
@@ -32,6 +35,9 @@ Project state lives at the repository root:
 | [0002](adr/0002-grounding-check-in-code.md) | Enforce agent grounding in code, through typed read-only tools |
 | [0003](adr/0003-static-snapshot-for-hosting.md) | Host the demo as a static snapshot, chosen at build time |
 | [0004](adr/0004-two-read-paths-from-one-seed.md) | Two read paths from one seeded generator |
+| [0005](adr/0005-canonical-source-and-verified-graph.md) | One selected source per process, verified against an expected manifest |
+| [0006](adr/0006-rule-derived-question-corpus.md) | A rule-derived question corpus with separate answer keys and frozen splits |
+| [0007](adr/0007-claim-level-verification.md) | Claim-level verification with a deterministic verifier |
 
 ## Diagrams
 
@@ -48,6 +54,7 @@ generated from [architecture/diagrams/source/diagrams.py](architecture/diagrams/
 | `06-agent-sequence.svg` | One `POST /agent` request |
 | `07-deployment.svg` | Live and static modes |
 | `08-trust-boundaries.svg` | Validation, secrets and permissions |
+| `09-claim-verification.svg` | Evidence ledger, verifier and rendering for agent answers |
 
 ## Other files at the repository root
 

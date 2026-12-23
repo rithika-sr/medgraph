@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" role="img" aria-labelledby="t d">
+<title id="t">MedGraph claim verification flow</title>
+<desc id="d">Tool results become evidence items in a request-scoped ledger. The model&#x27;s answer plan is a list of typed claims citing evidence IDs. A deterministic verifier checks each claim against the ledger and the dataset; supported claims are rendered by template and everything else is withheld.</desc>
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="grey-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="teal-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
+<rect width="1400" height="760" fill="#ffffff"/>
+<text x="40.0" y="46.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="650" fill="#171717" text-anchor="start">Claim verification</text>
+<text x="40.0" y="70.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#525252" text-anchor="start">Mission 04: backend/src/medgraph/verification/, called from agent/agent.py.</text>
+<rect x="40" y="110" width="230" height="96" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="56.0" y="138.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Tool results</text>
+<text x="56.0" y="157.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">five read-only tools</text>
+<text x="56.0" y="173.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">one call ID each</text>
+<rect x="330" y="110" width="290" height="96" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="346.0" y="138.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Evidence ledger</text>
+<text x="346.0" y="157.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ledger.py: typed items E1, E2 ...</text>
+<text x="346.0" y="173.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">bound to dataset v1 fingerprint</text>
+<rect x="680" y="110" width="300" height="96" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="696.0" y="138.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Model (qwen2.5:7b)</text>
+<text x="696.0" y="157.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">sees results + evidence IDs</text>
+<text x="696.0" y="173.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">final message: JSON answer plan</text>
+<rect x="1040" y="110" width="320" height="96" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="1056.0" y="138.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Answer plan</text>
+<text x="1056.0" y="157.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">plan.py: kind + claims</text>
+<text x="1056.0" y="173.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">not a plan: one repair, within 6 steps</text>
+<path d="M270.0,158.0 L326.0,158.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M620.0,158.0 L676.0,158.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="598.275" y="133.575" width="99.45" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="648.0" y="148.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">IDs + summaries</text>
+<path d="M980.0,158.0 L1036.0,158.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="40" y="270" width="520" height="150" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<line x1="40" y1="280" x2="560" y2="280" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="56.0" y="304.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Trusted view of dataset v1</text>
+<text x="56.0" y="323.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">trusted.py: asserted facts, inferred facts with proofs,</text>
+<text x="56.0" y="339.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ontology (domain, range, subclasses, inverses, transitive),</text>
+<text x="56.0" y="356.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">entity records. Built from the verified readiness state;</text>
+<text x="56.0" y="373.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">fails closed when the source is not verified.</text>
+<rect x="640" y="270" width="720" height="150" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="656.0" y="298.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Deterministic verifier</text>
+<text x="656.0" y="317.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">verifier.py: one rule per claim type (existence, nonexistence, classification,</text>
+<text x="656.0" y="333.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">attribute, relationship, no_relationship, collection, count, quotation).</text>
+<text x="656.0" y="350.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Checks identity, cited IDs, rule, then that the citation supports the claim.</text>
+<text x="656.0" y="367.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Proofs re-derived (R1, R2, R3). No model calls, no writes.</text>
+<path d="M1200.0,206.0 L1200.0,266.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="1176.51" y="225.575" width="46.980000000000004" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="1200.0" y="240.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">claims</text>
+<path d="M475.0,206.0 L475.0,240.0 L760.0,240.0 L760.0,266.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="618.68" y="229.575" width="58.64" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="648.0" y="244.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">evidence</text>
+<path d="M560.0,345.0 L636.0,345.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="571.595" y="334.575" width="52.81" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="598.0" y="349.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">agrees?</text>
+<rect x="40" y="470" width="140" height="34" rx="6" fill="#e6f2f1" stroke="#0f766e" stroke-width="1.2"/>
+<text x="110.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#0f766e" text-anchor="middle">supported</text>
+<rect x="190" y="470" width="140" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="260.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">contradicted</text>
+<rect x="340" y="470" width="170" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="425.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">insufficient_evidence</text>
+<rect x="520" y="470" width="170" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="605.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">invalid_reference</text>
+<rect x="700" y="470" width="140" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="770.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">ambiguous</text>
+<rect x="850" y="470" width="140" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="920.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">stale_evidence</text>
+<rect x="1000" y="470" width="170" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="1085.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">unsupported_claim_type</text>
+<rect x="1180" y="470" width="170" height="34" rx="6" fill="#f7f7f7" stroke="#c4c4c4" stroke-width="1.2"/>
+<text x="1265.0" y="492.0" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">verification_error</text>
+<path d="M1000.0,420.0 L1000.0,466.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="935.7" y="432.575" width="128.60000000000002" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="1000.0" y="447.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">one status per claim</text>
+<rect x="40" y="560" width="600" height="120" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="56.0" y="588.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Rendered answer</text>
+<text x="56.0" y="607.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">render.py: template sentence per supported claim,</text>
+<text x="56.0" y="623.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">with its evidence and proof. Response status from the</text>
+<text x="56.0" y="640.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">policy table: answered, partially_answered, not_found, ...</text>
+<rect x="700" y="560" width="660" height="120" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="716.0" y="588.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Withheld</text>
+<text x="716.0" y="607.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Every other claim: listed with its status and reason,</text>
+<text x="716.0" y="623.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">never shown as fact. Model prose is internal only</text>
+<text x="716.0" y="640.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">(not in the API response).</text>
+<path d="M125.0,504.0 L125.0,556.0" fill="none" stroke="#0f766e" stroke-width="1.3" marker-end="url(#teal)"/>
+<path d="M900.0,504.0 L900.0,556.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<text x="40.0" y="720.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">Not checked: whether supported claims answer the question, paraphrase, causal, temporal and recommendation claims, and whether the dataset itself is right (F-15).</text>
+</svg>

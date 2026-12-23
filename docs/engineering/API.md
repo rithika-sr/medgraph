@@ -34,7 +34,7 @@ example `PART-0004` or `SYS-005`.
 | `GET /entities/{class_name}/{entity_id}` | source | One entity with its relationships |
 | `GET /search` | source | Substring search over names and titles |
 | `GET /reason/{class_name}/{entity_id}` | verified graph | Asserted and inferred facts with proofs |
-| `POST /agent` | LLM, source, graph | Ask the grounded agent |
+| `POST /agent` | LLM, source, graph | Ask the agent; answers are verified claim by claim |
 
 "Source" is the one data source `MEDGRAPH_SOURCE` selects: `snowflake`
 (default) or `offline`. The last four routes answer 503 unless the source was
@@ -187,28 +187,62 @@ curl -X POST http://localhost:8000/agent \
   -d '{"question": "What does PART-0004 depend on?"}'
 ```
 
-Response shape, abridged from a recorded run:
+Response shape (`agent-response/2`), abridged from a recorded run:
 
 ```json
 {
-  "answer": "Part PART-0004 depends on Part PART-0005 and Part PART-0001.",
-  "trace": [
+  "response_status": "answered",
+  "answer": "Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
+  "claims": [
     {
-      "tool": "get_relationship",
-      "args": {"class_name": "Part", "entity_id": "PART-0004", "predicate": "med:dependsOn", "direction": "outgoing"},
-      "result": {"found": true, "outgoing": [
-        {"fact": "id:Part/PART-0004 med:dependsOn id:Part/PART-0005", "source": "asserted"},
-        {"fact": "id:Part/PART-0004 med:dependsOn id:Part/PART-0001", "source": "inferred", "rule": "R1"}
-      ]}
+      "claim": {"claim_id": "C2", "claim_type": "relationship", "subject": "PART-0004",
+                "predicate": "med:dependsOn", "object": "PART-0001", "basis": "inferred",
+                "direction": "outgoing", "evidence_refs": ["E3"], "...": "..."},
+      "status": "supported",
+      "reason": "inferred, re-derived under R1 from asserted premises",
+      "evidence_used": ["E3"],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": {"rule": "R1",
+                "premises": [["PART-0004", "med:dependsOn", "PART-0005"], ["PART-0005", "med:dependsOn", "PART-0001"]],
+                "axioms": [["med:dependsOn", "rdf:type", "owl:TransitiveProperty"]]},
+      "rendered": "Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, ..."
     }
   ],
-  "grounded": true,
-  "steps": 2
+  "citations": [
+    {"evidence_id": "E3", "evidence_type": "fact", "source_entity": "PART-0004",
+     "summary": "PART-0004 med:dependsOn PART-0001 (inferred by R1)",
+     "tool": "get_relationship", "tool_call_id": "call-1", "location": "result.outgoing[1]"}
+  ],
+  "verification_summary": {"proposed": 2, "supported": 2, "withheld": 0,
+                           "by_status": {"supported": 2}, "verifier": "claim-verifier/1"},
+  "limitations": [
+    "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+    "Document content is checked as exact quotation only; paraphrase is not verified."
+  ],
+  "dataset_identity": {"id": "medgraph-synthetic-field-service", "version": "v1", "fingerprint": "44b905ca...", "...": "..."},
+  "trace": [
+    {"tool": "get_relationship", "tool_call_id": "call-1", "evidence_ids": ["E1", "E2", "E3", "..."],
+     "args": {"class_name": "Part", "entity_id": "PART-0004", "predicate": "med:dependsOn", "direction": "outgoing"},
+     "result": {"found": true, "outgoing": ["..."]}}
+  ],
+  "steps": 2,
+  "grounded": true
 }
 ```
 
-The model's wording can differ between runs. `grounded` is `false` when the
-answer was withheld because it named an ID that no tool returned.
+- `answer` is rendered by templates from the `supported` claims only. Other
+  claims are listed in `claims` with their status and reason and are never
+  part of `answer`.
+- `response_status`: answered, partially_answered, not_found,
+  insufficient_evidence, clarification_needed, out_of_scope,
+  verification_failed. Claim statuses and policies are in
+  [CLAIM_VERIFICATION.md](../architecture/CLAIM_VERIFICATION.md).
+- `grounded` keeps its earlier meaning: every entity ID in `answer` came from
+  a tool result. It is not a verification result.
+- The model's own draft is not returned.
+
+The model's choices can differ between runs.
 
 ## Errors
 

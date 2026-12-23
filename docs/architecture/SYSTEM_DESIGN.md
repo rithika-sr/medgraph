@@ -192,18 +192,25 @@ The loop:
    with `temperature=0`.
 2. If the reply has tool calls, each call's arguments are parsed by the
    tool's pydantic model (`extra="forbid"`). Valid calls run and their results
-   are recorded in the trace. List results are capped at 40 items. Invalid
+   are recorded in the trace and in a request-scoped evidence ledger, which
+   gives each item an ID (E1, E2, ...) that the model sees. List results are
+   capped at 40 items. Invalid
    arguments are returned to the model as an error without running anything;
    a second invalid request in the same run ends it with "I don't know."
-3. If the reply has no tool calls, it is the final answer. The grounding check
-   extracts every entity ID (pattern `\b[A-Z]{2,5}-\d{3,4}\b`) and requires
-   each one to appear in the JSON of the tool results. If any does not, the
-   answer is replaced with "I don't know." and `grounded` is `false`.
-4. After 6 steps without a final answer, the run ends with "I don't know."
+3. If the reply has no tool calls, it should be a JSON answer plan: typed
+   claims citing evidence IDs. A deterministic verifier checks each claim
+   against the ledger and the dataset; only supported claims are rendered, by
+   template, and the rest are withheld with their status and reason
+   ([CLAIM_VERIFICATION.md](CLAIM_VERIFICATION.md), diagram 09). A reply that
+   is not a plan gets one repair request inside the 6 steps.
+4. After 6 steps without a plan, the run ends with "I don't know."
 
-The response is `{answer, trace, grounded, steps}`. The ungrounded draft is
-kept internally for debugging but not returned. The API maps a timeout to 504
-and an unreachable or failing model to 503.
+The response is the `AgentResponse` contract: `response_status`, `answer`,
+`claims`, `citations`, `verification_summary`, `limitations`,
+`dataset_identity`, `trace`, `steps` and `grounded` (every ID in the answer
+came from a tool; kept from Mission 00). The model's draft is kept internally
+but not returned. The API maps a timeout to 504 and an unreachable or failing
+model to 503.
 
 The five tools are:
 
@@ -215,8 +222,9 @@ The five tools are:
 | `reason_about` | knowledge graph | `class_name`, `entity_id` |
 | `get_relationship` | knowledge graph | `class_name`, `entity_id`, `predicate` (enum of the 16 object properties), `direction` (outgoing, incoming or both) |
 
-[ADR 0002](../adr/0002-grounding-check-in-code.md) records the reasoning
-behind the grounding check and the tool design.
+[ADR 0002](../adr/0002-grounding-check-in-code.md) records the tool design;
+[ADR 0007](../adr/0007-claim-level-verification.md) records claim-level
+verification, which replaced the ID-only grounding check as the safeguard.
 
 ## 7. Deployment: live and static
 
@@ -249,8 +257,9 @@ a hosted live backend, not implemented, is in
 - The reasoner covers transitivity, inverses and subclass typing only, in one
   pass. There are no property chains, cardinality or disjointness inferences,
   and no inference from domains or ranges.
-- The grounding check verifies entity IDs, not claims. A wrong statement about
-  an entity that a tool did return is not caught.
+- Claim verification covers nine claim types; paraphrase, causal, temporal,
+  recommendation and document-change claims are withheld, not checked.
+  Whether verified claims answer the question is not checked (F-17).
 - The agent is single-turn, with no conversation memory.
 - The live API has no authentication and allows one origin. It is meant for
   local use.

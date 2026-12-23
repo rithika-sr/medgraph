@@ -83,8 +83,13 @@ hosted live deployment. [`DEPLOYMENT.md`](../../DEPLOYMENT.md) has a plan.
 - The API connects with a user and password from `.env`, not a service user
   with key-pair authentication.
 - The CORS origin is hard-coded.
-- The grounding check verifies IDs, not the truth of each statement.
+- Claim verification (Mission 04) checks nine claim types against the tool
+  results and the dataset; other claim types are withheld, and relevance to
+  the question is not checked (F-17). See
+  [AGENT_THREAT_MODEL.md](AGENT_THREAT_MODEL.md).
 - There is no dependency vulnerability scanning in CI.
-- Prompt injection through data is not specifically tested. The data is
-  synthetic and read-only, which limits the impact, but tool results are
-  passed to the model unfiltered.
+- Prompt injection through data is tested with fixtures isolated from the
+  canonical data (Mission 04, benchmark cases I-01 to I-06): injected text
+  cannot become a verified fact or call an unregistered tool. Tool results are
+  still passed to the model unfiltered, so injected text can still steer which
+  tools it calls.

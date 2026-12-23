@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900" role="img" aria-labelledby="t d">
 <title id="t">MedGraph agent execution sequence</title>
-<desc id="d">POST /agent runs the agent loop: the model proposes tool calls, typed read-only tools run them, and a final answer is returned only if every entity ID in it came from a tool result.</desc>
+<desc id="d">POST /agent runs the agent loop: the model proposes tool calls, typed read-only tools run them, the model&#x27;s final JSON answer plan is checked claim by claim, and only verified claims are rendered.</desc>
 <defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="grey-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="teal-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
 <rect width="1400" height="900" fill="#ffffff"/>
 <text x="40.0" y="46.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="650" fill="#171717" text-anchor="start">Agent execution sequence</text>
@@ -55,21 +55,21 @@
 <rect x="1123.105" y="473.575" width="87.79" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
 <text x="1167.0" y="488.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">rows or facts</text>
 <path d="M1060.0,535.0 L604.0,535.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
-<rect x="683.165" y="513.575" width="297.67" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
-<text x="832.0" y="528.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">result, lists capped at 40; recorded in the trace</text>
+<rect x="624.865" y="513.575" width="414.27000000000004" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="832.0" y="528.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">result, lists capped at 40; evidence IDs added; recorded in the trace</text>
 <text x="504.0" y="560.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#737373" text-anchor="start">Invalid arguments: an error goes back to the model and nothing runs. A second invalid request ends the run with &quot;I don&#x27;t know.&quot;</text>
 <rect x="490" y="584" width="870" height="130" rx="6" fill="none" stroke="#c4c4c4" stroke-width="1.2" stroke-dasharray="6 5"/>
 <text x="504.0" y="603.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#525252" text-anchor="start">alt  [final answer]</text>
 <rect x="620" y="618" width="720" height="84" rx="8" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="636.0" y="642.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#171717" text-anchor="start">Grounding check (code, not the model)</text>
-<text x="636.0" y="662.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Every entity ID in the answer must appear in a tool result.</text>
-<text x="636.0" y="678.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">If one does not, the answer becomes &quot;I don&#x27;t know.&quot; and grounded is false.</text>
+<text x="636.0" y="642.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#171717" text-anchor="start">Claim verification (code, not the model)</text>
+<text x="636.0" y="662.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">The final message is a JSON answer plan. Each claim is checked against this request&#x27;s evidence</text>
+<text x="636.0" y="678.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ledger and the dataset. Only supported claims are rendered, by template. See diagram 09.</text>
 <line x1="600" y1="618" x2="620" y2="640" stroke="#737373" stroke-width="1.2"/>
 <path d="M600.0,770.0 L364.0,770.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
-<rect x="382.72" y="748.575" width="198.56" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
-<text x="482.0" y="763.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">{answer, trace, grounded, steps}</text>
+<rect x="292.355" y="748.575" width="379.29" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="482.0" y="763.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">AgentResponse {response_status, answer, claims, citations, ...}</text>
 <path d="M360.0,812.0 L134.0,812.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
 <rect x="69.01499999999999" y="790.575" width="355.97" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
 <text x="247.0" y="805.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">200 JSON  (504 on timeout, 503 if the model is unreachable)</text>
-<text x="40.0" y="878.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">Six steps without a final answer also returns &quot;I don&#x27;t know.&quot; A tool that raises is reported in the trace as an error; the agent never fills in a value itself.</text>
+<text x="40.0" y="878.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">Six steps without a plan return &quot;I don&#x27;t know.&quot; A message that is not a plan gets one repair request inside the six steps. A tool that raises is recorded as an error, never as evidence.</text>
 </svg>

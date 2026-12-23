@@ -46,6 +46,19 @@ A mission is done only when all of these hold.
 - Until F-16 is closed, results are described as measured against
   rule-derived keys that no human has reviewed.
 
+**Agent answers (from Mission 04)**
+
+- The agent's answer text is rendered from claims the deterministic verifier
+  marked `supported`; no model prose is shown as verified. Changing a claim
+  type or a rule keeps `verification_benchmark` at an exact status match and
+  `tests/test_verification*.py` passing.
+- The Mission 00 regression cases stay rejected (except the correct control),
+  and the `grounded` field keeps its ID-only meaning.
+- A new tool result kind is registered in the evidence ledger, and tool
+  errors never become evidence.
+- Live-model results are labelled (offline+live model, snowflake+live model,
+  mocked model, deterministic) and report every outcome, including failures.
+
 **Documentation**
 
 - `PROJECT_STATE.md` shows the new status of every capability touched, with
@@ -80,8 +93,8 @@ implemented and tested, including:
 - per-client rate limits and a global spend cap;
 - one deadline enforced inside the agent loop, with a bounded number of
   concurrent runs;
-- claim-level verification of answers (Mission 04) with a measured
-  unsupported-claim rate on the frozen evaluation set;
+- claim-level verification of answers (implemented in Mission 04) with a
+  measured unsupported-claim rate on the held-out set, not only dev;
 - structured logs with request IDs and no secrets;
 - a service identity for Snowflake with key-pair authentication;
 - written approval for any paid service it uses.

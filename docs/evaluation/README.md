@@ -15,6 +15,7 @@ How MedGraph's data, reasoning and agent are measured.
 | [ANNOTATION_GUIDELINES.md](ANNOTATION_GUIDELINES.md) | Intents, answerability, evidence, claims, provenance, review |
 | [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) | Partitions, leakage, freeze, corrections, validation rules, future metrics |
 | [CORPUS_QUALITY_REPORT.md](CORPUS_QUALITY_REPORT.md) | Measurements of qc-v1 |
+| [verification/](verification/VERIFICATION_REPORT.md) | Mission 04: claim verifier benchmark, dev evaluation, live runs, Mission 00 regression, review workflow |
 
 Run the scripts from `backend/`, for example:
 
