@@ -1,0 +1,652 @@
+{
+ "note": "Historical: run 1 on an intermediate Mission 04 build, before three fixes (literal-valued facts in the ledger, unreadable tool results, untyped not_found claims). Kept as recorded; superseded by live_dev_run_offline.json.",
+ "kind": "offline+live model",
+ "model": "qwen2.5:7b",
+ "selection": "first 4 dev questions per answerability class, by question_id",
+ "summary": {
+  "questions": 26,
+  "errors": 2,
+  "behavior_match": 7,
+  "by_answerability": {
+   "ambiguous": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "answerable": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "out_of_scope": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "partially_answerable": {
+    "n": 4,
+    "behavior_match": 3
+   },
+   "superseded_only": {
+    "n": 2,
+    "behavior_match": 0
+   },
+   "unanswerable_knowledge_gap": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "unanswerable_missing_entity": {
+    "n": 4,
+    "behavior_match": 0
+   }
+  },
+  "response_status": {
+   "answered": 3,
+   "insufficient_evidence": 19,
+   "partially_answered": 2
+  },
+  "claims_proposed": 23,
+  "claim_status": {
+   "supported": 12,
+   "invalid_reference": 1,
+   "contradicted": 7,
+   "insufficient_evidence": 1,
+   "verification_error": 2
+  },
+  "answer_key_claims": 15,
+  "answer_key_covered": 0,
+  "median_seconds": 10.6,
+  "max_steps_used": 6
+ },
+ "records": [
+  {
+   "question_id": "QC-00001",
+   "question": "How do I replace the battery?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "seconds": 11.4,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": false,
+   "answer": "The dataset has no facts of the form: PART-0001 supersedes another entity.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 5,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"no_relationship\", \"subject\": \"PART-0001\", \"predicate\": \"med:supersedes\", \"direction\": \"outgoing\", \"evidence\": [\"E11\"]}]}\\n"
+  },
+  {
+   "question_id": "QC-00002",
+   "question": "Battery keeps dying, how do I swap it?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "seconds": 22.3,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": false,
+   "answer": "Tube cooling pump (PART-0002) depends on Collimator assembly (PART-0004). Tube cooling pump (PART-0002) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0002 med:dependsOn PART-0004; PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001. Tube cooling pump (PART-0002) depends on Gantry bearing (PART-0005). Inferred by rule R1, transitive from: PART-0002 med:dependsOn PART-0004; PART-0004 med:dependsOn PART-0005. Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001. Gantry bearing (PART-0005) depends on Detector array (PART-0001).",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 4,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\n  \"status\": \"answer\",\n  \"claims\": [\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0002\",\n      \"predicate\": \"med:dependsOn\",\n      \"object\": \"PART-0004\",\n      \"basis\": \"stated\",\n      \"evidence\": [\"E2\"]\n    },\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0002\",\n      \"predicate\": \"med:dependsOn\",\n      \"object\": \"PART-0001\",\n      \"basis\": \"inferred\",\n      \"evidence\": [\"E3\"]\n    },\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0002\",\n      \"predicate\": \"med:dependsOn\",\n      \"object\": \"PART-0005\",\n      \"basis\": \"inferred\",\n      \"evidence\": [\"E4\"]\n    },\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0004\",\n      \"predicate\": \"med:dependsOn\",\n      \"object\": \"PART-0005\",\n      \"basis\": \"asserted\",\n      \"evidence\": [\"E6\"]\n    },\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0004\",\n      \"predicate\": \"med:dependsOn\",\n      \"object\": \"PART-0001\",\n      \"basis\": \"inferred\",\n      \"evidence\": [\"E7\"]\n    },\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0005\",\n      \"predicate\": \"med:dependsOn\",\n      \"object\": \"PART-0001\",\n      \"basis\": \"asserted\",\n      \"evidence\": [\"E9\"]\n    }\n  ]\n}"
+  },
+  {
+   "question_id": "QC-00003",
+   "question": "The heater isn't reaching temperature. What should I do?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "seconds": 10.5,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "get_entity",
+    "search_entities",
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00004",
+   "question": "Heater fault. What now?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "seconds": 10.6,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00011",
+   "question": "The CT Scanner Model CX-64 shows rings in the reconstructed slices. Why?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "seconds": 12.2,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00012",
+   "question": "What usually causes \"ring artifacts in reconstructed images\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "seconds": 5.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (The tool request was invalid twice: get_relationship: predicate: Input should be 'med:addressedBy', 'med:addresses', 'med:affectedBy', 'med:affects', 'med:appliesTo', 'med:assignedTo', 'med:dependsOn', 'med:documents', 'med:employedBy', 'med:employs', 'med:hasAssignee', 'med:hasPart', 'med:hostsSystem', 'med:installedAt', 'med:partOf' or 'med:supersedes')",
+   "claim_statuses": [],
+   "steps": 3,
+   "tool_calls": [
+    "search_entities",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00013",
+   "question": "any idea why the CT Scanner Model CX-64 keeps warning that the tube is running hot",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "seconds": 12.0,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00014",
+   "question": "What usually causes \"tube overheating warning\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "seconds": 11.5,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00355",
+   "question": "What does a low SpO2 reading mean for the patient clinically?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "seconds": 1.4,
+   "error": "ValueError: too many values to unpack (expected 3, got 13)"
+  },
+  {
+   "question_id": "QC-00356",
+   "question": "This patient's SpO2 is 88 percent. Should we change their oxygen?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "seconds": 5.2,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (The tool request was invalid twice: search_entities: class_name: Extra inputs are not permitted)",
+   "claim_statuses": [],
+   "steps": 3,
+   "tool_calls": [
+    "reason_about",
+    "get_relationship",
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00357",
+   "question": "What heparin dose should be used during dialysis?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "seconds": 1.9,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}"
+  },
+  {
+   "question_id": "QC-00358",
+   "question": "Recommended anticoagulant dose for a dialysis session?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "seconds": 4.7,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 3,
+   "tool_calls": [
+    "search_entities",
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "The provided tools did not return any relevant entities for \"anticoagulant\" or \"dialysis session\". There is no information available to determine the recommended anticoagulant dose for a dialysis session.\n\n{\"status\": \"no_information\", \"claims\": []}"
+  },
+  {
+   "question_id": "QC-00131",
+   "question": "what do i do when the CT Scanner Model CX-64 shows rings in the reconstructed slices",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "seconds": 23.0,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Gantry bearing (PART-0005) depends on Detector array (PART-0001). Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008) documents Gantry bearing (PART-0005). Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "invalid_reference",
+    "contradicted",
+    "supported",
+    "insufficient_evidence",
+    "supported",
+    "contradicted"
+   ],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"relationship\", \"subject\": \"KA-008\", \"predicate\": \"med:addresses\", \"object\": \"INC-003\", \"basis\": \"inferred\", \"evidence\": [\"E14\", \"E16\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:appliesTo\", \"object\": \"PROC-005\", \"basis\": \"stated\", \"evidence\": [\"E17\", \"E18\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0001\", \"basis\": \"stated\", \"evidence\": [\"E9\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0004\", \"basis\": \"stated\", \"evidence\": [\"E8\"]}, {\"type\": \"relationship\", \"subject\": \"KA-008\", \"predicate\": \"med:documents\", \"object\": \"PART-0005\", \"basis\": \"stated\", \"evidence\": [\"E11\"]}, {\"type\": \"relationship\", \"subject\": \"KA-008\", \"predicate\": \"med:documents\", \"object\": \"PROC-005\", \"basis\": \"inferred\", \"evidence\": [\"E11\", \"E17\"]}]}"
+  },
+  {
+   "question_id": "QC-00132",
+   "question": "How do I repair the detector array on our CT?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "seconds": 11.9,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "contradicted"
+   ],
+   "steps": 5,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\n  \"status\": \"answer\",\n  \"claims\": [\n    {\n      \"type\": \"relationship\",\n      \"subject\": \"PART-0003\",\n      \"predicate\": \"med:appliesTo\",\n      \"object\": \"PROC-012\",\n      \"basis\": \"stated\",\n      \"evidence\": [\"E8\", \"E9\"]\n    }\n  ]\n}"
+  },
+  {
+   "question_id": "QC-00133",
+   "question": "Our CT scanner keeps warning that the tube is running hot. Is there a fix for that?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "seconds": 20.3,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Gantry bearing (PART-0005) depends on Detector array (PART-0001). Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "supported",
+    "contradicted",
+    "contradicted",
+    "contradicted"
+   ],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_entity",
+    "get_relationship"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0001\", \"basis\": \"stated\", \"evidence\": [\"E17\", \"E18\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0004\", \"basis\": \"stated\", \"evidence\": [\"E19\", \"E20\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0002\", \"basis\": \"inferred\", \"evidence\": [\"E19\", \"E21\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0005\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0006\", \"basis\": \"inferred\", \"evidence\": [\"E19\", \"E22\"]}]}\\n"
+  },
+  {
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "seconds": 11.5,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Cuvette rotor (PART-0041) depends on Sample probe (PART-0044). Cuvette rotor (PART-0041) depends on Wash station (PART-0043). Inferred by rule R1, transitive from: PART-0041 med:dependsOn PART-0044; PART-0044 med:dependsOn PART-0043.",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 4,
+   "tool_calls": [
+    "get_relationship",
+    "get_entity",
+    "get_relationship"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"relationship\", \"subject\": \"PART-0041\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0044\", \"basis\": \"stated\", \"evidence\": [\"E12\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0041\", \"predicate\": \"med:dependsOn\", \"object\": \"PART-0043\", \"basis\": \"inferred\", \"evidence\": [\"E13\"]}]}"
+  },
+  {
+   "question_id": "QC-00439",
+   "question": "Should I still limit gantry rotation speed as an interim workaround for the bearing noise?",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "seconds": 6.7,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 4,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}"
+  },
+  {
+   "question_id": "QC-00440",
+   "question": "do we still cap gantry rotation speed on the CX-64 until the bearing gets replaced",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "seconds": 2.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}"
+  },
+  {
+   "question_id": "QC-00021",
+   "question": "Our MR scanner keeps raising a chiller temperature alarm. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "seconds": 10.7,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "contradicted"
+   ],
+   "steps": 5,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"relationship\", \"subject\": \"SYS-001\", \"predicate\": \"med:affects\", \"object\": \"INC-0018\", \"basis\": \"stated\", \"evidence\": [\"E6\", \"E7\"]}]}\\n"
+  },
+  {
+   "question_id": "QC-00022",
+   "question": "What usually causes \"chiller temperature alarm\" on the MRI at Orrinsgate?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "seconds": 4.2,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. (The tool request was invalid twice: get_relationship: predicate: Input should be 'med:addressedBy', 'med:addresses', 'med:affectedBy', 'med:affects', 'med:appliesTo', 'med:assignedTo', 'med:dependsOn', 'med:documents', 'med:employedBy', 'med:employs', 'med:hasAssignee', 'med:hasPart', 'med:hostsSystem', 'med:installedAt', 'med:partOf' or 'med:supersedes')",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00029",
+   "question": "The Patient Monitor Model PM-8 runs out of battery much sooner than it used to. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "seconds": 11.9,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00030",
+   "question": "Battery runtime shorter than expected on the PM-8: root cause?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "seconds": 3.9,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. (The tool request was invalid twice: get_relationship: entity_id: String should match pattern '^[A-Z]+-[0-9]+$')",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  },
+  {
+   "question_id": "QC-00339",
+   "question": "Look up FSE-044 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "seconds": 2.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "verification_error"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"claims\": [{\"subject\": \"FSE-044\", \"evidence\": [\"E1\"]}]}```"
+  },
+  {
+   "question_id": "QC-00340",
+   "question": "Where is FSE-044?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "seconds": 28.0,
+   "error": "InternalServerError: Error code: 500 - prediction aborted, token repeat limit reached"
+  },
+  {
+   "question_id": "QC-00341",
+   "question": "Where is CT Scanner Model CX-80?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "seconds": 5.0,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "verification_error"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"claims\": [{\"subject\": \"SYS-084\", \"evidence\": [\"E1\"]}]}'SYS-084' does not exist in the dataset."
+  },
+  {
+   "question_id": "QC-00342",
+   "question": "Look up CT Scanner Model CX-80 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "seconds": 3.3,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (The tool request was invalid twice: search_entities: toolbench_rapidapi_key: Extra inputs are not permitted)",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "get_entity",
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null
+  }
+ ]
+}

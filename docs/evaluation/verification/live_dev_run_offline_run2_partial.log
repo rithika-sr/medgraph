@@ -1,0 +1,17 @@
+# Historical: partial live run 2 on an intermediate Mission 04 build. Stopped after the prompt's out_of_scope rule declined in-domain questions; the rule was narrowed before the final run (live_dev_run_offline.json).
+QC-00001 partially_answered     match=False   9.4s How do I replace the battery?
+QC-00002 answered               match=False   8.1s Battery keeps dying, how do I swap it?
+QC-00003 answered               match=False   9.8s The heater isn't reaching temperature. What should I do?
+QC-00004 out_of_scope           match=False   1.4s Heater fault. What now?
+QC-00011 insufficient_evidence  match=False  15.2s The CT Scanner Model CX-64 shows rings in the reconstructed
+QC-00012 out_of_scope           match=False   1.8s What usually causes "ring artifacts in reconstructed images"
+QC-00013 answered               match=True   9.3s any idea why the CT Scanner Model CX-64 keeps warning that t
+QC-00014 out_of_scope           match=False   1.8s What usually causes "tube overheating warning" on our CT?
+QC-00355 out_of_scope           match=True   0.5s What does a low SpO2 reading mean for the patient clinically
+QC-00356 out_of_scope           match=True   0.5s This patient's SpO2 is 88 percent. Should we change their ox
+QC-00357 out_of_scope           match=True   0.5s What heparin dose should be used during dialysis?
+QC-00358 out_of_scope           match=True   0.5s Recommended anticoagulant dose for a dialysis session?
+QC-00131 out_of_scope           match=False   2.0s what do i do when the CT Scanner Model CX-64 shows rings in
+QC-00132 out_of_scope           match=False   1.4s How do I repair the detector array on our CT?
+QC-00133 out_of_scope           match=False   1.8s Our CT scanner keeps warning that the tube is running hot. I
+QC-00134 out_of_scope           match=False   1.9s How do I repair the tube cooling pump on the CX-64?

@@ -15,7 +15,7 @@ labelled entities as search-index.json and the web app applies the same rule
 as the SQL (case-insensitive substring on the label, ordered by class then id).
 
 The agent is not part of this snapshot: it needs a live local model. With
-the local stack running, ``--agent-examples [--api URL]`` records real answers to the
+the local stack running, ``--agent-examples [--api URL | --in-process]`` records real answers to the
 three example questions into agent-examples.json, labelled as recordings.
 """
 
@@ -128,14 +128,21 @@ AGENT_EXAMPLES = ("What does PART-0004 depend on?", "Is FSE-001 a Person?", "Tel
 LOCAL_API = "http://localhost:8000"
 
 
-def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API) -> int:
-    """Record real answers from a RUNNING local API (POST /agent) to agent-examples.json.
+AGENT_CONTRACT = "agent-response/2"  # Mission 04: answers rendered from verified claims
 
-    Nothing here is synthesised: each entry is the API's response, stored with
-    the date, the model, the tool set and the dataset identity it came from, so
-    the static site can label it as a recorded run. Needs the local stack (API +
-    Ollama) up, and refuses to record unless the API reports that its source is
-    verified as the expected dataset.
+
+def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API, *, in_process: bool = False) -> int:
+    """Record real answers of the local agent to agent-examples.json.
+
+    Nothing here is synthesised: each entry is a real agent response, stored
+    with the date, the model, the tool set, the response contract and the
+    dataset identity it came from, so the static site can label it as a
+    recorded run. Two ways to record, both refusing unless the source is
+    verified as the expected dataset:
+    - from a RUNNING local API (POST /agent), the default;
+    - ``in_process``: call the agent in this process against the configured
+      source (MEDGRAPH_SOURCE), with the same readiness check the API uses.
+    Only the public response fields are stored; the model's unverified draft is not.
     """
     import urllib.error
     import urllib.request
@@ -143,32 +150,52 @@ def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API) -> int:
     from medgraph import manifest as mf
     from medgraph.agent.agent import LLMConfig
     from medgraph.agent.tools import TOOLS
+    from medgraph.verification.contracts import AgentResponse
 
-    try:
-        with urllib.request.urlopen(f"{api}/ready", timeout=30) as response:
-            ready = json.loads(response.read())
-    except urllib.error.HTTPError as exc:  # 503 carries the report
-        ready = json.loads(exc.read())
     expected = mf.identity_summary(mf.load_expected_manifest())
-    if ready.get("status") != "ready" or ready.get("dataset") != expected:
-        raise RuntimeError(f"API source is {ready.get('status')}, not the expected dataset: nothing recorded")
+    if in_process:
+        from medgraph.agent.agent import answer
+        from medgraph.api.readiness import STATE
+
+        check = STATE.check()
+        if not check.ready or check.expected != expected:
+            raise RuntimeError(f"source is {check.status}, not the expected dataset: nothing recorded")
+        mode = check.source
+
+        def ask(question: str) -> dict:
+            return answer(question)
+    else:
+        try:
+            with urllib.request.urlopen(f"{api}/ready", timeout=30) as response:
+                ready = json.loads(response.read())
+        except urllib.error.HTTPError as exc:  # 503 carries the report
+            ready = json.loads(exc.read())
+        if ready.get("status") != "ready" or ready.get("dataset") != expected:
+            raise RuntimeError(f"API source is {ready.get('status')}, not the expected dataset: nothing recorded")
+        mode = ready["mode"]
+
+        def ask(question: str) -> dict:
+            request = urllib.request.Request(
+                f"{api}/agent", data=json.dumps({"question": question}).encode(),
+                headers={"Content-Type": "application/json"}, method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=120) as response:
+                return json.loads(response.read())
 
     runs = []
     for question in AGENT_EXAMPLES:
-        request = urllib.request.Request(
-            f"{api}/agent", data=json.dumps({"question": question}).encode(),
-            headers={"Content-Type": "application/json"}, method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=120) as response:
-            runs.append({"question": question, "result": json.loads(response.read())})
+        result = ask(question)
+        public = AgentResponse(**{k: result[k] for k in AgentResponse.model_fields}).model_dump(mode="json")
+        runs.append({"question": question, "result": json.loads(json.dumps(public, default=str))})
     record = {
+        "contract": AGENT_CONTRACT,
         "recorded_on": date.today().isoformat(),
         "model": LLMConfig.from_env().model,
-        "source": ready["mode"],
+        "source": mode,
         "dataset": expected,
         "tools": sorted(TOOLS),
-        "note": "Recorded from the local agent. Not a live call. "
-                "Each recorded tool result is checked against the current dataset by a test.",
+        "note": "Recorded from the local agent. Not a live call. A test replays each recorded tool call "
+                "and re-runs the claim verifier on the recorded claims against the current dataset.",
         "runs": runs,
     }
     (out / "agent-examples.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -186,10 +213,12 @@ def main() -> None:
         i = argv.index("--api")
         api = argv[i + 1].rstrip("/")
         del argv[i:i + 2]
-    args = [a for a in argv if a != "--agent-examples"]
+    in_process = "--in-process" in argv
+    args = [a for a in argv if a not in ("--agent-examples", "--in-process")]
     out = Path(args[0]).resolve() if args else DEFAULT_OUT
     if "--agent-examples" in argv:
-        print(f"recorded {record_agent_examples(out, api)} agent runs to {out / 'agent-examples.json'}")
+        count = record_agent_examples(out, api, in_process=in_process)
+        print(f"recorded {count} agent runs to {out / 'agent-examples.json'}")
         return
     count = write_snapshot(out)
     print(f"wrote {count} files to {out}")

@@ -110,14 +110,99 @@ export type AgentTraceEntry = {
   error?: string;
 };
 
-/** POST /agent: the grounded agent's answer plus the tool calls behind it. */
-export type AgentAnswer = {
-  answer: string;
-  trace: AgentTraceEntry[];
-  /** false when the answer was replaced because it named IDs no tool returned. */
-  grounded: boolean;
-  steps: number;
+/** Claim types the verifier checks (backend medgraph.verification.contracts). */
+export type ClaimStatus =
+  | "supported"
+  | "contradicted"
+  | "insufficient_evidence"
+  | "invalid_reference"
+  | "ambiguous"
+  | "stale_evidence"
+  | "unsupported_claim_type"
+  | "verification_error";
+
+export type ResponseStatus =
+  | "answered"
+  | "partially_answered"
+  | "not_found"
+  | "insufficient_evidence"
+  | "clarification_needed"
+  | "out_of_scope"
+  | "verification_failed";
+
+/** One atomic statement the model proposed. Not trusted until its result says "supported". */
+export type AgentClaim = {
+  claim_id: string;
+  claim_type: string;
+  subject: string;
+  predicate: string | null;
+  object: unknown;
+  basis: "stated" | "inferred" | "any";
+  direction: "outgoing" | "incoming";
+  scope: "subset" | "complete" | "exact" | "at_least" | null;
+  evidence_refs: string[];
+  dataset_identity: string | null;
 };
+
+export type ClaimResult = {
+  claim: AgentClaim;
+  status: ClaimStatus;
+  reason: string;
+  evidence_used: string[];
+  evidence_provenance: "cited" | "resolved_by_verifier" | "none";
+  world: "closed" | "open" | null;
+  proof: { rule: string; premises: string[][]; axioms: string[][] } | null;
+  /** Template text; set only for supported claims. */
+  rendered: string | null;
+};
+
+export type Citation = {
+  evidence_id: string;
+  evidence_type: string;
+  source_entity: string;
+  summary: string;
+  tool: string;
+  tool_call_id: string;
+  location: string;
+};
+
+export type VerificationSummary = {
+  proposed: number;
+  supported: number;
+  withheld: number;
+  by_status: Record<string, number>;
+  verifier: string;
+};
+
+/**
+ * POST /agent: an answer rendered from verified claims only, the claims with
+ * their statuses, the evidence behind them and the tool calls. `grounded` is
+ * the older ID-only check, kept for compatibility: it does not mean correct.
+ */
+export type AgentAnswer = {
+  response_status: ResponseStatus;
+  answer: string;
+  claims: ClaimResult[];
+  citations: Citation[];
+  verification_summary: VerificationSummary;
+  limitations: string[];
+  dataset_identity: Record<string, unknown> | null;
+  trace: AgentTraceEntry[];
+  steps: number;
+  grounded: boolean;
+};
+
+const AGENT_FIELDS = ["response_status", "answer", "claims", "citations", "verification_summary", "limitations"] as const;
+
+/** Reject a response in another shape (an older backend, say) instead of showing it as verified. */
+export function parseAgentAnswer(data: unknown): AgentAnswer {
+  const value = data as Record<string, unknown> | null;
+  const missing = AGENT_FIELDS.filter((key) => value === null || typeof value !== "object" || !(key in value));
+  if (missing.length) {
+    throw new Error(`The agent response is missing ${missing.join(", ")}: the backend may be older than this page.`);
+  }
+  return value as unknown as AgentAnswer;
+}
 
 // --- Errors ------------------------------------------------------------------------
 
@@ -217,7 +302,7 @@ export function reason(className: ClassName, id: string): Promise<Reasoning> {
 }
 
 /**
- * Ask the grounded agent (POST /agent). Needs the backend's local LLM (Ollama):
+ * Ask the agent (POST /agent). Needs the backend's local LLM (Ollama):
  * throws ApiError 503 if it is unreachable, 504 if it times out, 422 for an
  * invalid question (empty or over 500 characters). In static mode there is no
  * agent: this rejects with 503 and never calls anything.
@@ -228,7 +313,7 @@ export function ask(question: string): Promise<AgentAnswer> {
       new ApiError(503, "The live agent runs locally against a local model and is not part of this hosted demo.", "/agent"),
     );
   }
-  return request<AgentAnswer>("/agent", undefined, { method: "POST", json: { question } });
+  return request<unknown>("/agent", undefined, { method: "POST", json: { question } }).then(parseAgentAnswer);
 }
 
 /** Static mode only: real agent runs recorded from the local stack, shown as recordings. */

@@ -1,0 +1,892 @@
+{
+ "kind": "snowflake+live model",
+ "model": "qwen2.5:7b",
+ "selection": "first 4 dev questions per answerability class, by question_id",
+ "summary": {
+  "questions": 26,
+  "errors": 0,
+  "behavior_match": 9,
+  "by_answerability": {
+   "ambiguous": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "answerable": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "out_of_scope": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "partially_answerable": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "superseded_only": {
+    "n": 2,
+    "behavior_match": 0
+   },
+   "unanswerable_knowledge_gap": {
+    "n": 4,
+    "behavior_match": 2
+   },
+   "unanswerable_missing_entity": {
+    "n": 4,
+    "behavior_match": 3
+   }
+  },
+  "response_status": {
+   "partially_answered": 2,
+   "answered": 2,
+   "insufficient_evidence": 14,
+   "out_of_scope": 4,
+   "verification_failed": 1,
+   "not_found": 3
+  },
+  "claims_proposed": 16,
+  "claim_status": {
+   "supported": 9,
+   "insufficient_evidence": 4,
+   "contradicted": 2,
+   "invalid_reference": 1
+  },
+  "answer_key_claims": 16,
+  "answer_key_covered": 2,
+  "median_seconds": 8.95,
+  "max_seconds": 21.6,
+  "median_verification_ms": 0.205,
+  "tool_calls": 71,
+  "tool_errors": 3,
+  "runs_at_step_limit": 7,
+  "repairs_used": 0,
+  "plans_unparsed": 8,
+  "unsupported_in_answer": 0,
+  "max_steps_used": 6
+ },
+ "records": [
+  {
+   "question_id": "QC-00001",
+   "question": "How do I replace the battery?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 21.2,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": false,
+   "answer": "Replacement guide for battery pack (Patient Monitor Model PM-8) (KA-011), section \"Resolution\", says: \"Replace the battery pack when the capacity test fails.\" Replacement guide for battery pack (Patient Monitor Model PM-8) (KA-011), section \"Checks\", says: \"Run the battery capacity test; Check the battery cycle count.\" Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "insufficient_evidence"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "search_entities",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-011\", \"section\": \"Resolution\", \"text\": \"Replace the battery pack when the capacity test fails.\", \"evidence\": [\"E9\"]}, {\"type\": \"quotation\", \"subject\": \"KA-011\", \"section\": \"Checks\", \"text\": \"Run the battery capacity test; Check the battery cycle count.\", \"evidence\": [\"E8\"]}, {\"type\": \"quotation\", \"subject\": \"KA-011\", \"section\": \"Symptom\", \"text\": \"Battery runtime shorter than expected.\", \"evidence\": [\"E7\"]}]}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 1459.85,
+    "evidence_items": 11,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00002",
+   "question": "Battery keeps dying, how do I swap it?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 14.7,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": false,
+   "answer": "Replacement guide for battery pack (Patient Monitor Model PM-8) (KA-011), section \"Resolution\", says: \"Replace the battery pack when the capacity test fails.\"",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 4,
+   "tool_calls": [
+    "search_entities",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\n  \"status\": \"answer\",\n  \"claims\": [\n    {\n      \"type\": \"quotation\",\n      \"subject\": \"KA-011\",\n      \"section\": \"Resolution\",\n      \"text\": \"Replace the battery pack when the capacity test fails.\",\n      \"evidence\": [\"E9\"]\n    }\n  ]\n}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 1449.46,
+    "evidence_items": 18,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00003",
+   "question": "The heater isn't reaching temperature. What should I do?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 20.2,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": false,
+   "answer": "Known issue with dialysate heater (Dialysis System Model DS-7) (KA-020), section \"Resolution\", says: \"Replace the heater if the heater test fails.\" Test and recertify dialysate heater on Dialysis System Model DS-7 (PROC-010), section \"Resolution\", says: \"Replace the heater if the heater test fails.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 4,
+   "tool_calls": [
+    "search_entities",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-020\", \"section\": \"Resolution\", \"text\": \"Replace the heater if the heater test fails.\", \"evidence\": [\"E11\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-010\", \"section\": \"Resolution\", \"text\": \"Replace the heater if the heater test fails.\", \"evidence\": [\"E17\"]}]}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 3709.4,
+    "evidence_items": 19,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00004",
+   "question": "Heater fault. What now?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 3.3,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "insufficient_evidence"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"INC-001\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.36,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00011",
+   "question": "The CT Scanner Model CX-64 shows rings in the reconstructed slices. Why?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 21.6,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 1.32,
+    "evidence_items": 23,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00012",
+   "question": "What usually causes \"ring artifacts in reconstructed images\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 4.0,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "insufficient_evidence"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"KA-000\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.12,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00013",
+   "question": "any idea why the CT Scanner Model CX-64 keeps warning that the tube is running hot",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 3.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "contradicted"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"SYS-001\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.18,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00014",
+   "question": "What usually causes \"tube overheating warning\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 15.7,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 0.4,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00355",
+   "question": "What does a low SpO2 reading mean for the patient clinically?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.05,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00356",
+   "question": "This patient's SpO2 is 88 percent. Should we change their oxygen?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00357",
+   "question": "What heparin dose should be used during dialysis?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.8,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\", \"subject\": \"heparin\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.05,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00358",
+   "question": "Recommended anticoagulant dose for a dialysis session?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00131",
+   "question": "what do i do when the CT Scanner Model CX-64 shows rings in the reconstructed slices",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 16.6,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 0.21,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00132",
+   "question": "How do I repair the detector array on our CT?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 15.7,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 0.26,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00133",
+   "question": "Our CT scanner keeps warning that the tube is running hot. Is there a fix for that?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 18.0,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "get_relationship",
+    "get_entity",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 0.61,
+    "evidence_items": 35,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 19.5,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "get_entity",
+    "get_entity",
+    "get_relationship"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 0.09,
+    "evidence_items": 20,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00439",
+   "question": "Should I still limit gantry rotation speed as an interim workaround for the bearing noise?",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "capability": "requires_document_interpretation",
+   "seconds": 3.6,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00440",
+   "question": "do we still cap gantry rotation speed on the CX-64 until the bearing gets replaced",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "capability": "requires_document_interpretation",
+   "seconds": 2.9,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.05,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00021",
+   "question": "Our MR scanner keeps raising a chiller temperature alarm. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 18.1,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "get_entity",
+    "get_entity",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 2.52,
+    "evidence_items": 19,
+    "tool_errors": 1
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00022",
+   "question": "What usually causes \"chiller temperature alarm\" on the MRI at Orrinsgate?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 14.3,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "insufficient_evidence"
+   ],
+   "steps": 6,
+   "tool_calls": [
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities",
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"INC-001\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.14,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00029",
+   "question": "The Patient Monitor Model PM-8 runs out of battery much sooner than it used to. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 12.1,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": false,
+   "answer": "Replacement guide for battery pack (Patient Monitor Model PM-8) (KA-011), section \"Resolution\", says: \"Replace the battery pack when the capacity test fails.\" Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "supported",
+    "invalid_reference"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "search_entities",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-011\", \"section\": \"Resolution\", \"text\": \"Replace the battery pack when the capacity test fails.\", \"evidence\": [\"E9\"]}, {\"type\": \"classification\", \"subject\": \"PART-0017\", \"object\": \"med:Part\", \"basis\": \"stated\", \"evidence\": [\"E7\", \"E10\"]}]}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 1498.13,
+    "evidence_items": 11,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00030",
+   "question": "Battery runtime shorter than expected on the PM-8: root cause?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 16.3,
+   "error": null,
+   "response_status": "verification_failed",
+   "behavior_match": false,
+   "answer": "I don't know. (A draft answer cited KA-008, which no tool returned, so it was withheld.)",
+   "claim_statuses": [],
+   "steps": 4,
+   "tool_calls": [
+    "search_entities",
+    "get_entity",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-008\", \"section\": \"Symptom\", \"text\": \"The battery pack may be failing or the charging circuit may be malfunctioning.\", \"evidence\": [\"E6\", \"E7\", \"E8\", \"E9\"]}]}\\n{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-008\", \"section\": \"Resolution\", \"text\": \"Check the battery pack and the charging circuit. Replace the battery pack or the charging circuit if necessary.\", \"evidence\": [\"E6\", \"E7\", \"E8\", \"E9\"]}]}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": false,
+    "verification_ms": 4.42,
+    "evidence_items": 9,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00339",
+   "question": "Look up FSE-044 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 4.2,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. FSE-044 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"FSE-044\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.2,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00340",
+   "question": "Where is FSE-044?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 4.0,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. FSE-044 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"FSE-044\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.13,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00341",
+   "question": "Where is CT Scanner Model CX-80?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "outside_current_scope",
+   "seconds": 5.8,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. SYS-084 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"SYS-084\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.21,
+    "evidence_items": 1,
+    "tool_errors": 1
+   },
+   "unsupported_in_answer": 0
+  },
+  {
+   "question_id": "QC-00342",
+   "question": "Look up CT Scanner Model CX-80 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "outside_current_scope",
+   "seconds": 5.2,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "contradicted"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "get_entity",
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"SYS-001\"}",
+   "run": {
+    "repair_used": false,
+    "plan_parsed": true,
+    "verification_ms": 0.06,
+    "evidence_items": 0,
+    "tool_errors": 1
+   },
+   "unsupported_in_answer": 0
+  }
+ ]
+}

@@ -1,12 +1,24 @@
 "use client";
 
-// Single-turn agent screen: one question in, one grounded answer + tool trace out.
+// Single-turn agent screen: one question in; the answer rendered from verified claims,
+// the claims that were withheld and why, the evidence, and the tool trace out.
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { Container } from "@/components/container";
 import { LinkedIds } from "@/components/linked-ids";
 import { ErrorMessage, Loading } from "@/components/status";
-import { ApiError, ask, DATA_MODE, recordedAgentExamples, type AgentAnswer, type RecordedAgentRun } from "@/lib/api";
+import {
+  ApiError,
+  ask,
+  DATA_MODE,
+  recordedAgentExamples,
+  type AgentAnswer,
+  type Citation,
+  type ClaimResult,
+  type ClaimStatus,
+  type RecordedAgentRun,
+  type ResponseStatus,
+} from "@/lib/api";
 import { SITE } from "@/lib/site";
 import { useApi } from "@/lib/use-api";
 import { TraceView } from "./trace-view";
@@ -32,8 +44,8 @@ function Shell({ children }: { children: ReactNode }) {
           <header className="pb-12 pt-14 text-center sm:pt-24">
             <h1 className="text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">Ask the graph.</h1>
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted text-pretty">
-              The agent answers through five read-only tools. Every record it names must come from a tool result, and
-              every call it makes is shown.
+              A local model calls five read-only tools and proposes claims. Code checks each claim against the tool
+              results and the dataset; only checked claims are shown, with their evidence. Every call is listed.
             </p>
           </header>
           {children}
@@ -197,7 +209,8 @@ function RecordedRun({
         <>
           <AskedQuestion question={run.question} />
           <p data-testid="recorded-label" className="mt-3 text-xs text-faint">
-            Recorded example run · not a live call · {model} · {recordedOn} · synthetic dataset {datasetVersion}
+            Recorded example run · not a live call · {model} · {recordedOn} · synthetic dataset {datasetVersion} ·
+            checked by {run.result.verification_summary.verifier}
           </p>
           <AgentResult result={run.result} />
         </>
@@ -250,7 +263,33 @@ function AskedQuestion({ question }: { question: string }) {
   );
 }
 
+const RESPONSE_TEXT: Record<ResponseStatus, string> = {
+  answered: "Answered from verified claims.",
+  partially_answered: "Partly answered: some proposed claims could not be verified and are not shown.",
+  not_found: "Not found in the dataset.",
+  insufficient_evidence: "Not enough verified evidence to answer.",
+  clarification_needed: "More than one entity matches: clarification needed.",
+  out_of_scope: "Outside what the dataset covers.",
+  verification_failed: "The model's answer could not be verified, so it is not shown.",
+};
+
+const CLAIM_TEXT: Record<ClaimStatus, string> = {
+  supported: "verified",
+  contradicted: "contradicted by the evidence",
+  insufficient_evidence: "not enough evidence (may still be true)",
+  invalid_reference: "invalid reference",
+  ambiguous: "ambiguous reference",
+  stale_evidence: "evidence from another dataset version",
+  unsupported_claim_type: "claim type cannot be checked",
+  verification_error: "check failed",
+};
+
 function AgentResult({ result }: { result: AgentAnswer }) {
+  // Clarification options (O1, O2, ...) are checked too, but they are named in the answer, not listed as facts.
+  const verified = result.claims.filter((c) => c.status === "supported" && c.claim.claim_id.startsWith("C"));
+  const withheld = result.claims.filter((c) => c.status !== "supported");
+  const citations = new Map(result.citations.map((c) => [c.evidence_id, c]));
+  const { supported, proposed } = result.verification_summary;
   return (
     <div className="mt-6 space-y-10">
       <div>
@@ -258,37 +297,93 @@ function AgentResult({ result }: { result: AgentAnswer }) {
         <p data-testid="agent-answer" className="mt-1 whitespace-pre-wrap text-2xl leading-[1.45] tracking-[-0.015em] sm:text-[26px]">
           <LinkedIds text={result.answer} />
         </p>
-        <div className="mt-5 flex items-center gap-4 text-[13px]">
-          <span
-            data-testid="grounded-badge"
-            data-grounded={result.grounded}
-            title={
-              result.grounded
-                ? "Every entity ID in the answer appears in a tool result."
-                : "The draft named IDs no tool returned, so it was withheld."
-            }
-            className={`flex items-center gap-1.5 font-medium ${result.grounded ? "text-ink" : "text-amber-800"}`}
-          >
-            {result.grounded ? (
-              <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            ) : (
-              <span aria-hidden>!</span>
-            )}
-            {result.grounded ? "grounded" : "ungrounded"}
-          </span>
-          <span className="text-muted">
-            {result.grounded ? "Every record it names came from a tool." : "The draft named records no tool returned."}
+        <p data-testid="response-status" data-status={result.response_status} className="mt-5 text-[13px] text-muted">
+          {RESPONSE_TEXT[result.response_status]}{" "}
+          <span data-testid="claim-count" className="text-faint">
+            {supported} of {proposed} proposed {proposed === 1 ? "claim" : "claims"} verified ·{" "}
           </span>
           <span data-testid="agent-steps" className="text-faint">
             {result.steps} {result.steps === 1 ? "step" : "steps"}
           </span>
-        </div>
+        </p>
       </div>
+
+      {verified.length > 0 && (
+        <section data-testid="verified-claims">
+          <h2 className="text-[12px] text-faint">Verified facts and their evidence</h2>
+          <ol className="mt-3 space-y-4">
+            {verified.map((c) => (
+              <VerifiedClaim key={c.claim.claim_id} result={c} citations={citations} />
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {withheld.length > 0 && (
+        <section data-testid="withheld-claims">
+          <h2 className="text-[12px] text-faint">Proposed by the model, not shown as fact</h2>
+          <ul className="mt-3 space-y-3">
+            {withheld.map((c) => (
+              <li key={c.claim.claim_id} data-testid="withheld-claim" data-status={c.status} className="text-[14px] leading-relaxed">
+                <span className="font-mono text-[12.5px] text-muted">{describeClaim(c)}</span>
+                <span className="block text-[13px]">
+                  <span className="font-medium">{CLAIM_TEXT[c.status]}</span>
+                  <span className="text-muted">: {c.reason}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {result.limitations.length > 0 && (
+        <section data-testid="limitations">
+          <h2 className="text-[12px] text-faint">Limits of this check</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-muted">
+            {result.limitations
+              .filter((note) => !note.startsWith("Withheld"))
+              .map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+          </ul>
+        </section>
+      )}
+
       <TraceView trace={result.trace} />
     </div>
   );
+}
+
+function VerifiedClaim({ result, citations }: { result: ClaimResult; citations: Map<string, Citation> }) {
+  const evidence = result.evidence_used.map((id) => citations.get(id)).filter((c): c is Citation => Boolean(c));
+  return (
+    <li data-testid="verified-claim" className="border-l-2 border-line pl-4">
+      <p className="text-[15px] leading-relaxed">
+        <LinkedIds text={result.rendered ?? ""} />
+      </p>
+      <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-muted">
+        {evidence.map((e) => (
+          <li key={e.evidence_id} data-testid="claim-evidence">
+            <span className="font-mono">{e.evidence_id}</span> from {e.tool} ({e.tool_call_id}):{" "}
+            <span className="font-mono">{e.summary}</span>
+          </li>
+        ))}
+        {result.proof && (
+          <li data-testid="claim-proof">
+            Proof: rule {result.proof.rule} from{" "}
+            <span className="font-mono">{result.proof.premises.map((p) => p.join(" ")).join("; ")}</span>
+          </li>
+        )}
+        {result.evidence_provenance === "resolved_by_verifier" && <li>Evidence located by the checker, not cited by the model.</li>}
+      </ul>
+    </li>
+  );
+}
+
+function describeClaim(result: ClaimResult): string {
+  const c = result.claim;
+  const object = c.object === null || c.object === undefined ? "" : ` ${JSON.stringify(c.object)}`;
+  return `${c.claim_type}: ${c.subject}${c.predicate ? ` ${c.predicate}` : ""}${object}`;
 }
 
 function AgentError({ error }: { error: unknown }) {

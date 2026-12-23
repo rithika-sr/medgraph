@@ -58,3 +58,43 @@ def test_recorded_agent_runs_name_the_verified_dataset_they_came_from():
     assert record["model"] and record["tools"] == sorted(TOOLS)
     assert [r["question"] for r in record["runs"]] == list(AGENT_EXAMPLES)
     assert all(r["result"]["grounded"] for r in record["runs"])
+
+
+def test_recorded_agent_runs_use_the_verified_claims_contract():
+    """Mission 04: recorded runs carry the claim-level contract; legacy runs are not shown as verified."""
+    from medgraph.snapshot import AGENT_CONTRACT
+    from medgraph.verification.contracts import AgentResponse
+
+    record = json.loads((DEFAULT_OUT / "agent-examples.json").read_text(encoding="utf-8"))
+    assert record["contract"] == AGENT_CONTRACT
+    for run in record["runs"]:
+        AgentResponse(**run["result"])  # the full public contract, nothing more
+        assert "model_draft" not in run["result"] and "withheld_draft" not in run["result"]
+
+
+def test_recorded_claims_still_verify_the_same_way_today():
+    """Rebuild each run's evidence ledger from its recorded trace and re-run the verifier.
+
+    The model is not called. Statuses and rendered text must match the recording,
+    so a recorded answer is never shown with a verification that no longer holds.
+    """
+    from medgraph.snapshot import snapshot_api
+    from medgraph.verification.contracts import Claim
+    from medgraph.verification.ledger import EvidenceLedger
+    from medgraph.verification.render import render_claim
+    from medgraph.verification.trusted import dataset_view
+    from medgraph.verification.verifier import verify_claim
+
+    record = json.loads((DEFAULT_OUT / "agent-examples.json").read_text(encoding="utf-8"))
+    with snapshot_api(42):
+        view = dataset_view()
+        for run in record["runs"]:
+            ledger = EvidenceLedger(view.identity)
+            for step in run["result"]["trace"]:
+                if "result" in step:
+                    ledger.register(step["tool_call_id"], step["tool"], step["args"], step["result"])
+            for recorded in run["result"]["claims"]:
+                again = verify_claim(Claim(**recorded["claim"]), ledger, view)
+                assert again.status == recorded["status"], (run["question"], recorded["claim"])
+                if again.status == "supported" and recorded["claim"]["claim_id"].startswith("C"):
+                    assert render_claim(again, view, ledger) == recorded["rendered"]

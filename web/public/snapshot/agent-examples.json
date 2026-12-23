@@ -1,4 +1,5 @@
 {
+ "contract": "agent-response/2",
  "recorded_on": "2026-12-23",
  "model": "qwen2.5:7b",
  "source": "offline",
@@ -18,12 +19,128 @@
   "reason_about",
   "search_entities"
  ],
- "note": "Recorded from the local agent. Not a live call. Each recorded tool result is checked against the current dataset by a test.",
+ "note": "Recorded from the local agent. Not a live call. A test replays each recorded tool call and re-runs the claim verifier on the recorded claims against the current dataset.",
  "runs": [
   {
    "question": "What does PART-0004 depend on?",
    "result": {
-    "answer": "Part PART-0004 depends on Part PART-0005 and Part PART-0001.",
+    "response_status": "answered",
+    "answer": "Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "relationship",
+       "subject": "PART-0004",
+       "predicate": "med:dependsOn",
+       "object": "PART-0005",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E2"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "stated in the dataset",
+      "evidence_used": [
+       "E2"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005)."
+     },
+     {
+      "claim": {
+       "claim_id": "C2",
+       "claim_type": "relationship",
+       "subject": "PART-0004",
+       "predicate": "med:dependsOn",
+       "object": "PART-0001",
+       "basis": "inferred",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E3"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "inferred, re-derived under R1 from asserted premises",
+      "evidence_used": [
+       "E3"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": {
+       "rule": "R1",
+       "premises": [
+        [
+         "PART-0004",
+         "med:dependsOn",
+         "PART-0005"
+        ],
+        [
+         "PART-0005",
+         "med:dependsOn",
+         "PART-0001"
+        ]
+       ],
+       "axioms": [
+        [
+         "med:dependsOn",
+         "rdf:type",
+         "owl:TransitiveProperty"
+        ]
+       ]
+      },
+      "rendered": "Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001."
+     }
+    ],
+    "citations": [
+     {
+      "evidence_id": "E2",
+      "evidence_type": "fact",
+      "source_entity": "PART-0004",
+      "summary": "PART-0004 med:dependsOn PART-0005 (asserted)",
+      "tool": "get_relationship",
+      "tool_call_id": "call-1",
+      "location": "result.outgoing[0]"
+     },
+     {
+      "evidence_id": "E3",
+      "evidence_type": "fact",
+      "source_entity": "PART-0004",
+      "summary": "PART-0004 med:dependsOn PART-0001 (inferred by R1)",
+      "tool": "get_relationship",
+      "tool_call_id": "call-1",
+      "location": "result.outgoing[1]"
+     }
+    ],
+    "verification_summary": {
+     "proposed": 2,
+     "supported": 2,
+     "withheld": 0,
+     "by_status": {
+      "supported": 2
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
     "trace": [
      {
       "tool": "get_relationship",
@@ -54,17 +171,442 @@
         }
        ],
        "how_to_read": "outgoing: 'id:Part/PART-0004 med:dependsOn X'"
-      }
+      },
+      "tool_call_id": "call-1",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3"
+      ]
      }
     ],
-    "grounded": true,
-    "steps": 2
+    "steps": 2,
+    "grounded": true
    }
   },
   {
    "question": "Is FSE-001 a Person?",
    "result": {
-    "answer": "Yes, FSE-001 is a Person. The entity ID FSE-001 has the class med:Person inferred from its class med:FieldServiceEngineer.",
+    "response_status": "insufficient_evidence",
+    "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "classification",
+       "subject": "FSE-001",
+       "predicate": null,
+       "object": "med:Person",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E1"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "contradicted",
+      "reason": "the dataset does not state this fact; it is inferred (R3)",
+      "evidence_used": [
+       "E36"
+      ],
+      "evidence_provenance": "resolved_by_verifier",
+      "world": "closed",
+      "proof": {
+       "rule": "R3",
+       "premises": [
+        [
+         "FSE-001",
+         "rdf:type",
+         "med:FieldServiceEngineer"
+        ]
+       ],
+       "axioms": [
+        [
+         "med:FieldServiceEngineer",
+         "rdfs:subClassOf",
+         "med:Person"
+        ]
+       ]
+      },
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C2",
+       "claim_type": "collection",
+       "subject": "FSE-001",
+       "predicate": "med:assignedTo",
+       "object": [
+        "WO-0001",
+        "WO-0002",
+        "WO-0017",
+        "WO-0018",
+        "WO-0027",
+        "WO-0028",
+        "WO-0058",
+        "WO-0061",
+        "WO-0062",
+        "WO-0063",
+        "WO-0066"
+       ],
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": "complete",
+       "evidence_refs": [
+        "E2"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "contradicted",
+      "reason": "not the complete outgoing med:assignedTo list of FSE-001: the listing does not have WO-0001, WO-0002, WO-0017, WO-0018, WO-0027, WO-0028, WO-0058, WO-0061, WO-0062, WO-0063, WO-0066",
+      "evidence_used": [
+       "E1"
+      ],
+      "evidence_provenance": "resolved_by_verifier",
+      "world": "closed",
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C3",
+       "claim_type": "relationship",
+       "subject": "FSE-001",
+       "predicate": "med:employs",
+       "object": "DEPT-001",
+       "basis": "inferred",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E3"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "contradicted",
+      "reason": "med:employs links a med:Department, but FSE-001 is a med:FieldServiceEngineer",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": "closed",
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C4",
+       "claim_type": "relationship",
+       "subject": "WO-0001",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E4"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E4) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C5",
+       "claim_type": "relationship",
+       "subject": "WO-0002",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E5"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E5) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C6",
+       "claim_type": "relationship",
+       "subject": "WO-0017",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E6"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E6) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C7",
+       "claim_type": "relationship",
+       "subject": "WO-0018",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E7"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E7) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C8",
+       "claim_type": "relationship",
+       "subject": "WO-0027",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E8"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E8) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C9",
+       "claim_type": "relationship",
+       "subject": "WO-0028",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E9"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E9) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C10",
+       "claim_type": "relationship",
+       "subject": "WO-0058",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E10"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E10) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C11",
+       "claim_type": "relationship",
+       "subject": "WO-0061",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E11"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E11) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C12",
+       "claim_type": "relationship",
+       "subject": "WO-0062",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E12"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E12) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C13",
+       "claim_type": "relationship",
+       "subject": "WO-0063",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E13"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E13) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C14",
+       "claim_type": "relationship",
+       "subject": "WO-0066",
+       "predicate": "med:assignedTo",
+       "object": "FSE-001",
+       "basis": "stated",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E14"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E14) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     },
+     {
+      "claim": {
+       "claim_id": "C15",
+       "claim_type": "relationship",
+       "subject": "DEPT-001",
+       "predicate": "med:employs",
+       "object": "FSE-001",
+       "basis": "inferred",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E3"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "invalid_reference",
+      "reason": "the cited evidence (E3) does not support this claim",
+      "evidence_used": [],
+      "evidence_provenance": "none",
+      "world": null,
+      "proof": null,
+      "rendered": null
+     }
+    ],
+    "citations": [],
+    "verification_summary": {
+     "proposed": 15,
+     "supported": 0,
+     "withheld": 15,
+     "by_status": {
+      "contradicted": 3,
+      "invalid_reference": 12
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "Withheld classification claim C1 about FSE-001: contradicted (the dataset does not state this fact; it is inferred (R3)).",
+     "Withheld collection claim C2 about FSE-001: contradicted (not the complete outgoing med:assignedTo list of FSE-001: the listing does not have WO-0001, WO-0002, WO-0017, WO-0018, WO-0027, WO-0028, WO-0058, WO-0061, WO-0062, WO-0063, WO-0066).",
+     "Withheld relationship claim C3 about FSE-001: contradicted (med:employs links a med:Department, but FSE-001 is a med:FieldServiceEngineer).",
+     "Withheld relationship claim C4 about WO-0001: invalid_reference (the cited evidence (E4) does not support this claim).",
+     "Withheld relationship claim C5 about WO-0002: invalid_reference (the cited evidence (E5) does not support this claim).",
+     "Withheld relationship claim C6 about WO-0017: invalid_reference (the cited evidence (E6) does not support this claim).",
+     "Withheld relationship claim C7 about WO-0018: invalid_reference (the cited evidence (E7) does not support this claim).",
+     "Withheld relationship claim C8 about WO-0027: invalid_reference (the cited evidence (E8) does not support this claim).",
+     "Withheld relationship claim C9 about WO-0028: invalid_reference (the cited evidence (E9) does not support this claim).",
+     "Withheld relationship claim C10 about WO-0058: invalid_reference (the cited evidence (E10) does not support this claim).",
+     "Withheld relationship claim C11 about WO-0061: invalid_reference (the cited evidence (E11) does not support this claim).",
+     "Withheld relationship claim C12 about WO-0062: invalid_reference (the cited evidence (E12) does not support this claim).",
+     "Withheld relationship claim C13 about WO-0063: invalid_reference (the cited evidence (E13) does not support this claim).",
+     "Withheld relationship claim C14 about WO-0066: invalid_reference (the cited evidence (E14) does not support this claim).",
+     "Withheld relationship claim C15 about DEPT-001: invalid_reference (the cited evidence (E3) does not support this claim).",
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
     "trace": [
      {
       "tool": "reason_about",
@@ -277,17 +819,139 @@
          ]
         }
        }
-      }
+      },
+      "tool_call_id": "call-1",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3",
+       "E4",
+       "E5",
+       "E6",
+       "E7",
+       "E8",
+       "E9",
+       "E10",
+       "E11",
+       "E12",
+       "E13",
+       "E14",
+       "E15",
+       "E16",
+       "E17",
+       "E18",
+       "E19",
+       "E20",
+       "E21",
+       "E22",
+       "E23",
+       "E24",
+       "E25",
+       "E26",
+       "E27",
+       "E28",
+       "E29",
+       "E30",
+       "E31",
+       "E32",
+       "E33",
+       "E34",
+       "E35",
+       "E36",
+       "E37",
+       "E38",
+       "E39",
+       "E40",
+       "E41",
+       "E42",
+       "E43",
+       "E44",
+       "E45",
+       "E46",
+       "E47",
+       "E48",
+       "E49",
+       "E50",
+       "E51",
+       "E52",
+       "E53",
+       "E54",
+       "E55",
+       "E56",
+       "E57",
+       "E58",
+       "E59",
+       "E60"
+      ]
      }
     ],
-    "grounded": true,
-    "steps": 2
+    "steps": 3,
+    "grounded": true
    }
   },
   {
    "question": "Tell me about SYS-999",
    "result": {
-    "answer": "I don't know about SYS-999. It was not found in the dataset.",
+    "response_status": "not_found",
+    "answer": "I don't know. SYS-999 was not found in the dataset.",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "nonexistence",
+       "subject": "SYS-999",
+       "predicate": null,
+       "object": null,
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "a tool reported SYS-999 not found, and the dataset has no such ID",
+      "evidence_used": [
+       "E1"
+      ],
+      "evidence_provenance": "resolved_by_verifier",
+      "world": "closed",
+      "proof": null,
+      "rendered": "SYS-999 was not found in the dataset."
+     }
+    ],
+    "citations": [
+     {
+      "evidence_id": "E1",
+      "evidence_type": "absence",
+      "source_entity": "SYS-999",
+      "summary": "SYS-999 not found as ProductSystem",
+      "tool": "get_entity",
+      "tool_call_id": "call-1",
+      "location": "result.found"
+     }
+    ],
+    "verification_summary": {
+     "proposed": 1,
+     "supported": 1,
+     "withheld": 0,
+     "by_status": {
+      "supported": 1
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
     "trace": [
      {
       "tool": "get_entity",
@@ -299,11 +963,15 @@
        "found": false,
        "class_name": "ProductSystem",
        "entity_id": "SYS-999"
-      }
+      },
+      "tool_call_id": "call-1",
+      "evidence_ids": [
+       "E1"
+      ]
      }
     ],
-    "grounded": true,
-    "steps": 2
+    "steps": 2,
+    "grounded": true
    }
   }
  ]
