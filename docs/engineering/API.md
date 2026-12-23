@@ -187,33 +187,29 @@ curl -X POST http://localhost:8000/agent \
   -d '{"question": "What does PART-0004 depend on?"}'
 ```
 
-Response shape (`agent-response/2`), abridged from a recorded run:
+Response shape (`agent-response/3`, Mission 05A), abridged from a real
+response to the question above:
 
 ```json
 {
   "response_status": "answered",
-  "answer": "Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
+  "answer": "The complete list: Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005), Detector array (PART-0001). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
   "claims": [
     {
-      "claim": {"claim_id": "C2", "claim_type": "relationship", "subject": "PART-0004",
-                "predicate": "med:dependsOn", "object": "PART-0001", "basis": "inferred",
-                "direction": "outgoing", "evidence_refs": ["E3"], "...": "..."},
+      "claim": {"claim_id": "C1", "claim_type": "collection", "subject": "PART-0004",
+                "predicate": "med:dependsOn", "object": ["PART-0005", "PART-0001"], "basis": "any",
+                "direction": "outgoing", "scope": "complete", "evidence_refs": ["E1"], "...": "..."},
       "status": "supported",
-      "reason": "inferred, re-derived under R1 from asserted premises",
-      "evidence_used": ["E3"],
+      "reason": "exactly the 2 outgoing med:dependsOn items of PART-0004",
+      "evidence_used": ["E1"],
       "evidence_provenance": "cited",
       "world": "closed",
-      "proof": {"rule": "R1",
-                "premises": [["PART-0004", "med:dependsOn", "PART-0005"], ["PART-0005", "med:dependsOn", "PART-0001"]],
-                "axioms": [["med:dependsOn", "rdf:type", "owl:TransitiveProperty"]]},
-      "rendered": "Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, ..."
+      "proof": null,
+      "rendered": "The complete list: Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005), Detector array (PART-0001).",
+      "citation_repair": null
     }
   ],
-  "citations": [
-    {"evidence_id": "E3", "evidence_type": "fact", "source_entity": "PART-0004",
-     "summary": "PART-0004 med:dependsOn PART-0001 (inferred by R1)",
-     "tool": "get_relationship", "tool_call_id": "call-1", "location": "result.outgoing[1]"}
-  ],
+  "citations": ["..."],
   "verification_summary": {"proposed": 2, "supported": 2, "withheld": 0,
                            "by_status": {"supported": 2}, "verifier": "claim-verifier/1"},
   "limitations": [
@@ -222,27 +218,61 @@ Response shape (`agent-response/2`), abridged from a recorded run:
   ],
   "dataset_identity": {"id": "medgraph-synthetic-field-service", "version": "v1", "fingerprint": "44b905ca...", "...": "..."},
   "trace": [
-    {"tool": "get_relationship", "tool_call_id": "call-1", "evidence_ids": ["E1", "E2", "E3", "..."],
+    {"tool": "get_relationship", "tool_call_id": "route-1", "origin": "route", "evidence_ids": ["E1", "E2", "E3"],
      "args": {"class_name": "Part", "entity_id": "PART-0004", "predicate": "med:dependsOn", "direction": "outgoing"},
      "result": {"found": true, "outgoing": ["..."]}}
   ],
-  "steps": 2,
-  "grounded": true
+  "steps": 0,
+  "grounded": true,
+  "route": {"name": "relationship", "kind": "deterministic", "reason": "one relationship in one direction"},
+  "question": {"version": "question-spec/1", "text": "What does PART-0004 depend on?",
+               "requested": {"intent": "relationship", "shape": "list", "predicate": "med:dependsOn",
+                             "direction": "outgoing", "...": "..."},
+               "references": [{"text": "PART-0004", "kind": "id", "status": "resolved", "entity_id": "PART-0004",
+                               "method": "exact_id", "candidates": [], "...": "..."}],
+               "ambiguities": []},
+  "relevance": {"version": "relevance/1", "status": "relevant",
+                "claims": {"C1": {"category": "core", "reason": "the relationship and direction asked"}, "...": "..."},
+                "off_question": [], "scope": "structural: entities, predicates, directions, classes and sections only"},
+  "completeness": {"status": "complete", "asked": ["outgoing med:dependsOn of PART-0004"], "missing": []},
+  "execution": {"total_ms": 66.6, "model_calls": 0, "tool_calls": 1, "cached_tool_calls": 0,
+                "source_queries": 10, "deadline_s": 55.0, "deadline_reached": false, "...": "..."}
 }
 ```
 
 - `answer` is rendered by templates from the `supported` claims only. Other
   claims are listed in `claims` with their status and reason and are never
-  part of `answer`.
+  part of `answer`. Supported claims that the relevance check marks
+  `off_question` stay in `claims` and are left out of `answer`.
+- `route.kind` is `deterministic` (answered by a fixed route, no model call)
+  or `model` (the model-assisted loop). Both go through the same verifier
+  and renderer. `steps` counts model calls, so it is 0 on a deterministic
+  route.
+- `question` is the QuestionSpec: what the wording asks and how each
+  reference resolved (`resolved`, `ambiguous`, `unresolved`, `not_found`).
+  The model never writes it.
+- `relevance.status`: relevant, partially_relevant, not_relevant,
+  not_checked. Structural only; see
+  [CLAIM_VERIFICATION.md](../architecture/CLAIM_VERIFICATION.md).
+- `completeness.status`: complete, partial, not_started (clarification),
+  none; `missing` names what was asked and not answered, `unavailable` what
+  the dataset does not have.
+- `execution` holds timings, model and tool call counts, source queries and
+  whether the 55 s request deadline was reached. On a timeout the API still
+  returns 504 after 60 s; the worker thread is not cancelled (F-08).
 - `response_status`: answered, partially_answered, not_found,
   insufficient_evidence, clarification_needed, out_of_scope,
-  verification_failed. Claim statuses and policies are in
-  [CLAIM_VERIFICATION.md](../architecture/CLAIM_VERIFICATION.md).
+  verification_failed.
 - `grounded` keeps its earlier meaning: every entity ID in `answer` came from
   a tool result. It is not a verification result.
 - The model's own draft is not returned.
 
-The model's choices can differ between runs.
+The web client refuses a response without `route`, `relevance`,
+`completeness` and `execution` with a message that the backend may be older
+than the page, instead of showing it.
+
+The model's choices can differ between runs; deterministic routes give the
+same answer for the same question and dataset.
 
 ## Errors
 

@@ -55,10 +55,12 @@ backend/
     graph/reasoner.py     rules R1, R2, R3 with proofs
     api/app.py            FastAPI routes
     api/repository.py     read-only Snowflake queries
-    agent/agent.py        tool-calling loop and answer plan
+    agent/agent.py        pipeline: understand, route or model loop, verify, render
+    agent/router.py       deterministic routes (Mission 05A)
+    understanding/        QuestionSpec, entity resolution, section retrieval, relevance
     verification/         evidence ledger, claim verifier, rendering
     evaluation/           verification benchmark, dev and live runs, review tool
-    agent/tools.py        five typed read-only tools
+    agent/tools.py        six typed read-only tools
   tests/                  pytest suite (offline plus opt-in live tests)
   Dockerfile              API image (local use)
 ontology/
@@ -307,13 +309,34 @@ MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.verification_benchm
 MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.dev_eval
 ```
 
-The live dev run needs Ollama with `qwen2.5:7b`; it reads dev questions only:
+The Mission 05A reliability evaluation (entity resolution, understanding,
+retrieval, routed answers on all dev questions) needs no model:
 
 ```bash
-MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.live_run
+MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.reliability --write
 ```
 
-Add `--write` to any of them to update `docs/evaluation/verification/`. The
+The live runs need Ollama with `qwen2.5:7b`; they read dev questions and the
+Mission 05A regression suite only. `--suite regression` picks the suite,
+`--tag NAME` names a repeat run, `--no-route` sends every question to the
+model-assisted path:
+
+```bash
+MEDGRAPH_SOURCE=offline uv run python -m medgraph.evaluation.live_run --suite dev --write --tag run1
+```
+
+Each report records the commit it started from, whether the source tree had
+uncommitted changes, the model, the step limit, the deadline and the dataset
+fingerprint. Do not edit `backend/src` while a run is going. The before and
+after table is built from the saved runs:
+
+```bash
+uv run python -m medgraph.evaluation.reliability --compare --write
+```
+
+Add `--write` to the benchmark and dev runs to update
+`docs/evaluation/verification/`; Mission 05A outputs go to
+`docs/evaluation/reliability/`. The
 human review tool is described in
 [HUMAN_REVIEW_WORKFLOW.md](evaluation/verification/HUMAN_REVIEW_WORKFLOW.md).
 
@@ -372,7 +395,9 @@ Ask a question from the command line, from `backend/`:
 uv run python -m medgraph.agent.agent "What does PART-0004 depend on?"
 ```
 
-It prints the answer, whether it is grounded, and each tool call.
+It prints the answer, whether it is grounded, and each tool call. A question
+a fixed route reads (Mission 05A, ADR 0008) is answered without a model
+call; the response's `route.kind` says which path answered.
 
 To use another OpenAI-compatible model, set `LLM_BASE_URL`, `LLM_MODEL` and
 `LLM_API_KEY`, then run the live agent tests against it before relying on it:
@@ -380,6 +405,13 @@ To use another OpenAI-compatible model, set `LLM_BASE_URL`, `LLM_MODEL` and
 ```bash
 MEDGRAPH_LLM_IT=1 uv run pytest -q tests/test_agent.py tests/test_agent_api.py
 ```
+
+To add a route: a pattern in `understanding/spec.py`, a route in
+`agent/router.py` that cites the evidence its claims need, and tests in
+`tests/test_router.py` that a routed question makes no model call. A
+question the patterns do not read must fall back to the model path, never
+get a nearby answer. New synonyms go in `understanding/resolve.py` with a
+reason.
 
 When changing tools, keep them read-only and typed: each tool has a pydantic
 argument model with `extra="forbid"`, and list results stay capped

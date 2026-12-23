@@ -198,3 +198,34 @@ answerability class and per wording form, with counts, not only rates.
 No significance tests are defined yet. With 152 held-out questions, small
 differences between systems will not be meaningful; Mission 05 should report
 bootstrap intervals over paraphrase groups, not over questions.
+
+## 8. Mission 05A reliability evaluation (implemented)
+
+Code: `backend/src/medgraph/evaluation/reliability.py` and `live_run.py`.
+Results: `docs/evaluation/reliability/`. Dev partition only; held-out and
+challenge rows are not read.
+
+| Metric | Definition | Denominator |
+| --- | --- | --- |
+| Component recall | annotated component and system IDs that the resolver returns, resolved or as an ambiguous candidate | annotated IDs over questions that have any |
+| Exact component set | resolved equipment set equals the annotated set | questions with annotated components |
+| Wrong resolved entity | a resolved equipment ID outside the annotated set | questions with annotated components |
+| Missing entity flagged | some reference is unresolved or not found; reported with a second count of questions where a part or record not written in the question was resolved | `unanswerable_missing_entity` questions |
+| Understanding read / agreement | a fixed pattern read the intent; read intent maps to the annotated intent | all dev questions / questions read |
+| Retrieval recall@1/3/5, MRR | first required document in the top k of `search_knowledge`, unscoped and scoped to the annotated system | eligible document questions (stated in the results file) |
+| Hard negative / older revision above first relevant | as in section 7 | the same |
+| Routed behaviour match | a deterministic route's response status is acceptable for `expected_response_behavior` | questions routed |
+| Answer-level relevance (rubric) | status acceptable and every named ID is the question's own (annotated IDs with relevance at least 1, or IDs in the question); `off_question` if any other ID is named; `no_answer` for abstentions | questions in the run |
+
+Rules:
+
+- Every live run records its configuration (`config`: commit at start,
+  uncommitted source changes, model, temperature, step limit, deadline,
+  citation policy, routing on or off, dataset fingerprints).
+- Repeat runs are reported, including failed or worse runs. A run that
+  straddled a code change is kept as evidence and not reported as a result.
+- Rules or synonyms changed after looking at dev results are named as such;
+  dev scores then overstate generalisation, and the pre-change results are
+  kept beside the final ones.
+- Labels are rule-derived and not human-reviewed (F-16). Every score says so.
+- nDCG and bootstrap intervals are not computed yet.

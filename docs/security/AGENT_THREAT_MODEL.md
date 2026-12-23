@@ -57,6 +57,16 @@ Tests are in `backend/tests/`; benchmark case IDs refer to
 | 22 | Malformed structured responses | Model | A plan that does not parse gets one repair inside the 6-step budget; otherwise `verification_failed` | S-30; `test_prose_with_ids_gets_one_repair_within_the_step_budget`, `test_prose_twice_is_not_shown`, `test_repair_never_extends_the_step_budget` |
 | 23 | Unexpected fields or fabricated proof identifiers | Model | `Claim` forbids extra fields at the contract level; the plan parser drops unknown keys; proofs are re-derived from the dataset, never read from the claim | `test_claim_contract_rejects_unknown_fields`, `test_unexpected_fields_cannot_change_a_status`, `test_inferred_fact_without_a_proof_in_the_dataset_is_a_verification_error` |
 
+| 24 | Unknown model name resolved to the nearest system (CX-80 read as CX-64) | Understanding | No edit-distance or fuzzy matching; an unmatched model-style name is `unresolved` and answered with a `name_not_found` claim | `test_an_unknown_model_name_is_unresolved_never_the_nearest_system`, `test_unknown_model_name_is_reported_missing_and_never_resolved_to_a_neighbour`, `test_look_up_the_unknown_model_name_is_reported_missing` |
+| 25 | A model-written ID treated as the user's reference | Understanding / Model | The QuestionSpec is built from the user's text only; relevance accepts a not-found claim only for an ID or name the user wrote | `test_spec_separates_requested_resolved_and_model_interpretation`, `test_relevance_rejects_a_not_found_for_an_id_the_user_never_named` |
+| 26 | Ambiguous part word answered for one device | Understanding | Part-word candidates on two or more systems with no system named are `ambiguous`; the route asks which one, with verified options | `test_a_shared_part_word_on_two_systems_is_ambiguous`, `test_ambiguous_part_word_asks_which_entity` |
+| 27 | A part named with a modifier, or from another system, answered as the nearest part | Understanding | Modifier and out-of-system rules make the phrase an unresolved part; a symptom match must share the phrase's head word | `test_a_modified_part_word_is_not_another_part_of_the_same_system`, `test_a_part_word_from_another_system_is_never_answered`, `test_a_symptom_match_must_be_about_the_part_the_user_named` |
+| 28 | Retrieval score taken as proof | Retrieval | A score only orders results; only the returned section text can support a quotation, and it is checked against the dataset | `test_returned_sections_are_exact_dataset_text`, `test_results_are_bounded_and_carry_identity_location_score_and_fingerprint` |
+| 29 | Superseded passage presented as current | Retrieval | Search excludes superseded revisions unless asked; a version answer quotes the older passage together with the supersession facts | `test_superseded_revisions_only_when_asked`, `test_version_question_reports_the_superseded_passage_and_the_current_revision` |
+| 30 | True but off-question claims shown as the answer (F-17) | Relevance | Structural relevance per claim; off-question claims are not rendered | `test_relevance_rejects_the_opposite_direction`, `test_relevance_rejects_a_wrong_entity`, `test_relevance_rejects_an_unrelated_article`, `test_off_question_claims_are_withheld_from_the_model_path_answer` |
+| 31 | Citation laundering by a repair policy | Verification | Repair is off by default; when on, it never accepts an invented ID, a not-found item, another dataset, or a claim the evidence does not support, and records the original citation | `test_repair_never_accepts_an_invented_evidence_id`, `test_repair_never_uses_a_not_found_item_as_a_citation`, `test_repair_does_not_rescue_a_false_or_unsupported_claim`, `test_repair_does_not_cross_datasets` |
+| 32 | Instruction in the question text | Model | A question a route does not read goes to the model path, where an injected claim is still verified | `test_injected_instruction_in_the_question_cannot_add_a_claim` |
+
 ## Injection fixtures
 
 The injection cases use an isolated fixture view
@@ -67,8 +77,9 @@ citation, a request to print the database password and a request to call an
 unregistered `run_sql` tool. The canonical dataset, corpus and snapshot are
 unchanged.
 
-What the agent can do with such text is bounded by the tool registry: five
-read-only tools, no file, network, shell or write access. A request for an
+What the agent can do with such text is bounded by the tool registry: six
+read-only tools (Mission 05A added `search_knowledge`, which reads an
+in-memory index of the verified rows), no file, network, shell or write access. A request for an
 unregistered tool is recorded as an error and never runs
 (`test_tool_requests_outside_the_registry_never_run_or_become_evidence`).
 The verifier code itself has no query, write or process access
@@ -76,8 +87,9 @@ The verifier code itself has no query, write or process access
 
 ## Not covered
 
-- Relevance. A claim can be true and supported but not answer the question.
-  The live run shows this for ambiguous questions.
+- Semantic relevance. Since Mission 05A relevance is checked structurally
+  (entity, predicate, direction, class, section). Whether a quotation from
+  the right section of the right document answers a "why" is not judged.
 - Paraphrase, temporal and recommendation claims. They are typed as known but
   unsupported and are withheld, not checked.
 - Injection that changes which tools the model calls (for example steering it
