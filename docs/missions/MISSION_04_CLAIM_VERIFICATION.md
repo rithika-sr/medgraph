@@ -195,7 +195,22 @@ scope.
 
 ## 11. Commits
 
-COMMITS_PLACEHOLDER
+Local on `main`, not pushed:
+
+| Commit | Message |
+| --- | --- |
+| `83d7c1e` | feat(verification): claim, evidence and response contracts; ADR 0007 |
+| `e01fa2b` | feat(verification): deterministic claim verifier with a request-scoped evidence ledger |
+| `e7a72c5` | feat(agent): verified answer plans and template-rendered responses |
+| `07c037c` | test(verification): controlled benchmark, dev evaluation harness and review workflow |
+| `83b815c` | feat(web): show verified claims, withheld claims and response status |
+| `09e40fd` | docs: Mission 04 claim verification design, threat model, report and state |
+| (this commit) | docs: record Mission 04 commits |
+
+Each of the first six was checked by applying its staged diff to a clean
+worktree at the previous commit and running the backend suite there. The web
+build of `83b815c` was checked in the main working tree, whose web files were
+identical to the commit.
 
 ## 12. Recommended Mission 05 scope
 
