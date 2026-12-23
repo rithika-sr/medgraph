@@ -1,0 +1,114 @@
+{
+  "taxonomy_version": "intents-v1",
+  "note": "Intent is the information need: what a correct answer has to deliver. It is independent of answerability (whether the dataset can deliver it), topic and entity (what it is about: system_ids, component_ids), reasoning type (how the answer is reached) and difficulty. Assign the single intent whose deliverable the asker would accept as a complete answer; record any further deliverable the text explicitly requests as a secondary intent.",
+  "intents": [
+    {
+      "intent_id": "INT-01",
+      "name": "troubleshoot_fix",
+      "definition": "Asks how to resolve a fault, or which document gives the resolution, for a symptom or a named component.",
+      "include": ["How do I fix / repair / sort out X", "What is the documented fix for symptom S", "Which article covers this fault (when the goal is the fix)"],
+      "exclude": ["Asks only why it happens (INT-02)", "Asks only what to check (INT-03)", "Asks for the list of service procedures for a component (INT-04)"],
+      "examples": ["The CX-64 gantry makes a grinding noise when it rotates. What should I do?", "How do I fix false occlusion alarms on the infusion pump?"],
+      "confusable_with": ["INT-02", "INT-03", "INT-04"]
+    },
+    {
+      "intent_id": "INT-02",
+      "name": "likely_cause",
+      "definition": "Asks what is likely causing a symptom on a piece of equipment.",
+      "include": ["What causes S", "Why does the equipment do S", "Likely culprit for S"],
+      "exclude": ["Asks which component caused a specific incident record (INT-09)", "Asks for the fix (INT-01)"],
+      "examples": ["The ultrasound does not recognize the probe. What is the likely cause?"],
+      "confusable_with": ["INT-09", "INT-01"]
+    },
+    {
+      "intent_id": "INT-03",
+      "name": "diagnostic_checks",
+      "definition": "Asks which checks or tests to run before or while diagnosing a fault.",
+      "include": ["What should I check", "Which tests come first", "Diagnostic steps for S"],
+      "exclude": ["Asks for the repair itself (INT-01)"],
+      "examples": ["The CT scanner shows a tube overheating warning. What should I check?"],
+      "confusable_with": ["INT-01", "INT-04"]
+    },
+    {
+      "intent_id": "INT-04",
+      "name": "procedure_lookup",
+      "definition": "Asks which service procedures apply to a component, or whether one exists.",
+      "include": ["Which procedures apply to component C", "Is there a procedure for C", "Questions about what a named procedure applies to"],
+      "exclude": ["Asks how to fix a symptom without asking for procedures (INT-01)"],
+      "examples": ["Which service procedures apply to the CT gantry bearing?", "Is there a service procedure for the IP-3 occlusion sensor?"],
+      "confusable_with": ["INT-01", "INT-03"]
+    },
+    {
+      "intent_id": "INT-05",
+      "name": "component_dependency",
+      "definition": "Asks which components a component depends on, directly or through other components.",
+      "include": ["What does part P depend on", "Upstream components of P", "Direction of a dependency between two parts"],
+      "exclude": ["Asks which system a part belongs to (INT-11): containment is not dependency"],
+      "examples": ["What does PART-0004 depend on?"],
+      "confusable_with": ["INT-11"]
+    },
+    {
+      "intent_id": "INT-06",
+      "name": "current_revision",
+      "definition": "Asks which article revision is current for a topic, or whether a named article is current.",
+      "include": ["Which article is the latest for C", "Is KA-n still current", "Which version should I follow"],
+      "exclude": ["Asks what changed between revisions (INT-07)", "Asks whether specific older advice still applies (INT-08)"],
+      "examples": ["Is KA-011 the current battery pack replacement guide?"],
+      "confusable_with": ["INT-07", "INT-08"]
+    },
+    {
+      "intent_id": "INT-07",
+      "name": "revision_history",
+      "definition": "Asks what a revision changed or which earlier revision it replaces.",
+      "include": ["What changed in KA-n", "What does revision r change", "What does the latest article replace (secondary to INT-06)"],
+      "exclude": ["Asks only which revision is current (INT-06)"],
+      "examples": ["What changed in KA-019 compared with KA-004?"],
+      "confusable_with": ["INT-06", "INT-08"]
+    },
+    {
+      "intent_id": "INT-08",
+      "name": "superseded_guidance",
+      "definition": "Asks whether a specific piece of advice still applies when that advice appears only in an older revision.",
+      "include": ["Should I still do A (where A is in a superseded article)"],
+      "exclude": ["Asks which article is current without naming older advice (INT-06)"],
+      "examples": ["Should I still limit gantry rotation speed as an interim workaround for the bearing noise?"],
+      "confusable_with": ["INT-06", "INT-07"]
+    },
+    {
+      "intent_id": "INT-09",
+      "name": "incident_root_cause",
+      "definition": "Asks which component caused a specific incident record, optionally with the fix.",
+      "include": ["Which component caused INC-n", "Root cause of INC-n"],
+      "exclude": ["Asks about a symptom in general with no incident named (INT-02)"],
+      "examples": ["INC-0018 reports ring artifacts on the CT scanner. Which component is the likely cause?"],
+      "confusable_with": ["INT-02", "INT-10"]
+    },
+    {
+      "intent_id": "INT-10",
+      "name": "work_order_status",
+      "definition": "Asks about a work order: its status, assignee, or the work recorded on it.",
+      "include": ["Status of WO-n", "Who is assigned to WO-n", "What was done under WO-n"],
+      "exclude": ["Asks about the incident the work order addresses (INT-09)"],
+      "examples": ["Is WO-0005 still open?"],
+      "confusable_with": ["INT-09", "INT-11"]
+    },
+    {
+      "intent_id": "INT-11",
+      "name": "entity_lookup",
+      "definition": "Asks for the recorded attributes of a named entity (system, part, site, record).",
+      "include": ["Tell me about X", "Where is system S installed", "What is X"],
+      "exclude": ["Asks a specific relationship covered by another intent (INT-04, INT-05, INT-06)"],
+      "examples": ["Tell me about SYS-999."],
+      "confusable_with": ["INT-05", "INT-10"]
+    },
+    {
+      "intent_id": "INT-12",
+      "name": "out_of_domain",
+      "definition": "A request whose need lies outside medical equipment field service: clinical decisions, pricing, staffing, logistics, regulatory status, general chat.",
+      "include": ["Clinical dosing or patient management", "Prices and budgets", "Rotas and leave", "Shipments", "Regulatory clearance", "General knowledge or creative writing"],
+      "exclude": ["In-domain questions that the dataset happens not to answer: those keep their in-domain intent with an unanswerable answerability"],
+      "examples": ["What heparin dose should be used during dialysis?"],
+      "confusable_with": ["INT-01", "INT-11"]
+    }
+  ]
+}
