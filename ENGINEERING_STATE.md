@@ -12,7 +12,9 @@ finding was fixed in Mission 00.
 [Mission 01](docs/missions/MISSION_01_DATA_INTEGRITY.md) (2026-12-23) fully
 resolved F-01, F-02, F-04 and F-05, and partly resolved F-06 and F-07. It also
 added F-14. [Mission 04](docs/missions/MISSION_04_CLAIM_VERIFICATION.md)
-resolved F-03 for the implemented claim types and added F-17, F-18 and F-19. Each finding has a **Status** line. The Mission 00 evidence below
+resolved F-03 for the implemented claim types and added F-17, F-18 and F-19.
+[Mission 05A](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md) partly
+resolved F-17, F-18 and F-19 and partly addressed F-08. Each finding has a **Status** line. The Mission 00 evidence below
 is kept as the before-state.
 
 ## Severity scale
@@ -68,9 +70,9 @@ read-only role.
 | F-14 | Snowflake held dataset v0 while the code generated v1 | Medium | Resolved, Mission 02: reloaded to v1 on 2026-12-23 ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
 | F-15 | Revision notes announce changes the article text does not contain | Low | Mission 07 or dataset v2; stated in the Mission 03 answer keys |
 | F-16 | Question-corpus labels are not human-reviewed; one author for catalogue, data, seeds and rules | Medium for reported scores | Review packet and import tool ready (Mission 04); review not done |
-| F-17 | Verified claims are not checked for relevance to the question | Medium | Open; found in Mission 04 live runs |
-| F-18 | The local 7B model rarely reaches a verified answer for symptom and how-to questions | Medium | Open; Mission 05 (retrieval) |
-| F-19 | Live LLM suite fell from 8 of 8 (Mission 02) to 5 of 8 with structured answer plans | Medium | Open; found in Mission 04 |
+| F-17 | Verified claims are not checked for relevance to the question | Medium | Partly resolved (Mission 05A): structural relevance per claim; semantic relevance not checked |
+| F-18 | The local 7B model rarely reaches a verified answer for symptom and how-to questions | Medium | Partly resolved (Mission 05A): routed questions answered without the model; the model path alone 14 of 26 |
+| F-19 | Live LLM suite fell from 8 of 8 (Mission 02) to 5 of 8 with structured answer plans | Medium | Resolved for the suite (8 of 8, four runs), by routing; the suite no longer exercises the model |
 
 ---
 
@@ -298,6 +300,12 @@ read-only role.
   and cancellation checks between steps (Mission 10).
 - **Verification:** A test with a slow scripted model proves no model call
   starts after the deadline, and a concurrency test proves the bound.
+- **Status (Mission 05A):** partly addressed. A 55 s request deadline is
+  passed through the model loop; no model call starts with less than 3 s
+  left, and each call gets the remaining time as its timeout
+  (`test_the_model_loop_stops_at_the_deadline_without_calling_the_model`).
+  Not done: cancelling the worker thread after a 504, `max_retries`, and a
+  bound on concurrent runs.
 
 ## F-09: No logging, request IDs or metrics
 
@@ -441,6 +449,9 @@ read-only role.
   `data/questions/v1/review/review_packet.jsonl` (80 questions); corrections
   follow EVALUATION_PROTOCOL section 5.
 - **Until then:** results say "against rule-derived keys, not human-reviewed".
+- **Status (Mission 05A):** open. The tool now exports a first batch
+  (`--batch 20`) and reports completeness (`status`): 0 of 58 dev and 0 of
+  22 protected rows reviewed. Mission 05A results carry the qualification.
 
 ## F-17: Verified claims are not checked for relevance
 
@@ -461,6 +472,15 @@ read-only role.
   them; route questions with several matching entities to clarification.
 - **Verification:** A relevance check over the dev live run, with QC-00341
   rejected.
+- **Status (Mission 05A): partly resolved.** Questions are read into a
+  QuestionSpec and references resolved before anything runs; a model-written
+  ID never becomes a user reference. Each supported claim is judged core,
+  supporting or off_question by entity, predicate, direction, class and
+  section; off-question claims are not rendered. QC-00341 is now answered
+  "No entity in the dataset is named CT Scanner Model CX-80"; QC-00001 and
+  QC-00003 now ask which device. Routed dev answers: 222 relevant, 0 not
+  relevant, 6 not checked (of 228). Not resolved: whether a quotation from
+  the right section of the right document answers a "why" is not judged.
 
 ## F-18: The local model rarely reaches a verified answer for symptom questions
 
@@ -472,6 +492,12 @@ read-only role.
 - **Cause:** `search_entities` matches labels, not symptoms or article text;
   the model has no retrieval tool for document content (Mission 05).
 - **Remediation:** Mission 05 retrieval; re-measure.
+- **Status (Mission 05A): partly resolved.** A BM25 section index and the
+  `search_knowledge` tool, plus document routes: symptom and how-to questions
+  that name or describe a documented part are answered without the model
+  (live dev: 26 of 26 expected behaviour, 8 of 16 answer-key claims). With
+  routing off, the model alone reaches 14 of 26 and 3 of 16, against 9 of 26
+  and 2 of 16 in Mission 04. Open: the model path for wording no route reads.
 
 ## F-19: Live LLM suite fell from 8 of 8 to 5 of 8
 
@@ -501,6 +527,15 @@ read-only role.
   assign citations from the ledger instead of the model (a design change to
   ADR 0007, which today rejects a wrong citation). Re-measure on this suite
   and the live dev run.
+- **Status (Mission 05A): resolved for the suite, not for the model.** 8 of
+  8 in four runs (offline and Snowflake, twice each) with the unchanged
+  tests. All eight questions are now answered by deterministic routes, so
+  the suite passes without a model call and no longer tests the model.
+  Verifier-assigned citations were built as an opt-in policy and measured on
+  136 recorded model claims: it would turn 12 rejected claims into supported
+  ones, 10 of them off the question, so it stays off (ADR 0008). On the
+  Mission 05A regression suite the 3 questions left to the model fail (RG-17,
+  RG-18, RG-20).
 
 ## Open verification items
 
