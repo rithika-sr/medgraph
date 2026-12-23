@@ -7,6 +7,10 @@ Rules:
   only by this code.
 - SELECT only: every statement goes through ``_select``, which refuses
   anything else.
+- The source is chosen once by MEDGRAPH_SOURCE (see medgraph.reconcile):
+  ``snowflake`` (default) or ``offline``, an in-memory SQLite copy of the
+  seed-42 rows behind the same SQL. There is no automatic fallback between
+  them.
 - Values are always bound with qmark ``?`` placeholders. The only text
   interpolated into SQL is table/column identifiers taken from the constant
   ``CLASSES`` mapping below, after the class name has been validated.
@@ -129,13 +133,30 @@ def _clamp(limit: int) -> int:
     return max(1, min(int(limit), MAX_LIMIT))
 
 
+_offline_connection = None
+
+
+def open_source_connection():
+    """A connection to the configured source: read-only Snowflake, or the shared offline copy."""
+    global _offline_connection
+    from medgraph.reconcile import configured_source
+
+    if configured_source() == "snowflake":
+        return open_api_connection()
+    if _offline_connection is None:
+        from medgraph.offline_db import SnapshotConnection
+
+        _offline_connection = SnapshotConnection(42)
+    return _offline_connection  # close() is a no-op
+
+
 def _with_conn(func):
     """Open a read-only-role connection for the call unless ``conn`` is passed."""
 
     def wrapper(*args, conn: SnowflakeConnection | None = None, **kwargs):
         if conn is not None:
             return func(*args, conn=conn, **kwargs)
-        own = open_api_connection()
+        own = open_source_connection()
         try:
             return func(*args, conn=own, **kwargs)
         finally:

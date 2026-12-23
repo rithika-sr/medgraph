@@ -39,16 +39,32 @@ SEED = 42
 
 @contextmanager
 def snapshot_api(seed: int = SEED) -> Iterator[TestClient]:
-    """A TestClient for the real API, with the repository reading the snapshot DB."""
-    from medgraph.api.app import app
+    """A TestClient for the real API in offline mode, verified like any other start.
 
-    conn = SnapshotConnection(seed)
-    original = repository.open_api_connection
-    repository.open_api_connection = lambda: conn
+    The offline source is the seed-42 data, the only seed with an expected manifest.
+    """
+    import os
+
+    from medgraph.api.app import app
+    from medgraph.api.readiness import STATE
+    from medgraph.reconcile import SOURCE_ENV
+
+    if seed != SEED:
+        raise ValueError(f"the offline source and expected manifest exist for seed {SEED} only")
+    previous = os.environ.get(SOURCE_ENV)
+    os.environ[SOURCE_ENV] = "offline"
+    STATE.reset()
     try:
+        result = STATE.check(force=True)
+        if not result.ready:
+            raise RuntimeError(f"offline source is {result.status}: {'; '.join(result.reasons)}")
         yield TestClient(app)
     finally:
-        repository.open_api_connection = original
+        if previous is None:
+            os.environ.pop(SOURCE_ENV, None)
+        else:
+            os.environ[SOURCE_ENV] = previous
+        STATE.reset()
 
 
 def _get(client: TestClient, path: str, **params: Any) -> Any:

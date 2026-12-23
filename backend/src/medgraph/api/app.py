@@ -2,37 +2,58 @@
 
     uv run uvicorn medgraph.api.app:app --port 8000
 
-Entity and search endpoints read Snowflake (SELECT only, bound parameters).
-The reasoning endpoint builds the RDF graph from the deterministic synthetic
-dataset and runs the bounded reasoner locally. POST /agent wraps the existing
+One source, chosen by MEDGRAPH_SOURCE: ``snowflake`` (default; SELECT only
+through the read-only role) or ``offline`` (an in-memory SQLite copy of the
+seed-42 rows). At startup the API reads every table of that source, compares
+it with the committed expected manifest and builds the RDF graph from those
+same rows (medgraph.reconcile). Entity, search, reasoning and agent endpoints
+serve only while that verification is ready; otherwise they answer 503 and
+GET /ready reports why. There is no automatic fallback to another source.
+
+GET /health is liveness only and touches nothing. POST /agent wraps the
 grounded agent (medgraph.agent.agent.answer), which needs a local LLM (Ollama).
 """
 
 from __future__ import annotations
 
 import asyncio
-from functools import lru_cache
+import logging
+import urllib.request
+from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
 import openai
-from fastapi import FastAPI, HTTPException, Path, Query
+from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
 from rdflib.term import Node
 
 from medgraph.api import repository
-from medgraph.graph.build_graph import ID_BASE, MED, build_asserted_graph, instance_iri
-from medgraph.graph.reasoner import Proof, load_ontology, reason
-from medgraph.synthetic_data import generate_dataset
+from medgraph.api.readiness import STATE, NotReady
+from medgraph.graph.build_graph import ID_BASE, MED, instance_iri
+from medgraph.graph.reasoner import Proof
 
 ENTITY_ID_PATTERN = r"^[A-Z]+-[0-9]+$"
+log = logging.getLogger("medgraph.api")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Verify the source once before serving. A failure does not stop the process: it closes the
+    knowledge endpoints, and /ready explains."""
+    result = await asyncio.to_thread(STATE.check, force=True)
+    log.info("source verification: %s (%s)", result.status, result.source)
+    yield
+
 
 app = FastAPI(
     title="MedGraph API",
-    version="0.1.0",
+    version="0.2.0",
     description="Read-only access to the synthetic MedGraph field-service data and reasoner.",
+    lifespan=lifespan,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -51,6 +72,24 @@ class Health(BaseModel):
     """Liveness response."""
 
     status: str
+
+
+class Readiness(BaseModel):
+    """GET /ready: whether the knowledge endpoints serve, and the identity they serve.
+
+    Safe metadata only: no host, account, user, role, connection string or stack trace.
+    """
+
+    status: str  # ready | mismatch | unavailable | unverified
+    mode: str  # the configured source: snowflake | offline
+    checked_at: str
+    source_available: bool
+    dataset: dict[str, Any] | None  # identity the API expects (from the committed manifest)
+    found: dict[str, Any] | None  # content fingerprint read from the source, if it was read
+    graph: dict[str, Any]
+    validation: dict[str, Any] | None
+    agent_runtime: dict[str, Any]
+    reasons: list[str]
 
 
 class AgentQuestion(BaseModel):
@@ -111,12 +150,82 @@ def require_class(class_name: str) -> repository.ClassInfo:
         raise HTTPException(status_code=400, detail=str(exc)) from None
 
 
-@lru_cache(maxsize=1)
 def knowledge_graph() -> tuple[Graph, Graph, list[Proof]]:
-    """Asserted graph, inferred graph and proofs; built once (deterministic)."""
-    asserted = build_asserted_graph(generate_dataset(seed=42))
-    inferred, proofs = reason(asserted, load_ontology())
-    return asserted, inferred, proofs
+    """Asserted graph, inferred graph and proofs, built from the verified source rows.
+
+    Raises NotReady (HTTP 503) unless the source matches the expected manifest.
+    """
+    return STATE.graph()
+
+
+def require_ready() -> None:
+    """Dependency for the knowledge endpoints: 503 unless the source is verified."""
+    result = STATE.check()
+    if not result.ready:
+        raise NotReady(result)
+
+
+Ready = Depends(require_ready)
+
+
+@app.exception_handler(NotReady)
+async def not_ready_handler(_request: Request, exc: NotReady) -> JSONResponse:
+    status = exc.verification.status
+    return JSONResponse(
+        status_code=503,
+        content={"detail": f"knowledge service not ready: source {status}. See GET /ready.",
+                 "readiness": status},
+    )
+
+
+AGENT_PROBE_TIMEOUT_S = 1.0
+
+
+def agent_runtime() -> dict[str, Any]:
+    """Configured model and whether its endpoint answers. The endpoint address is not shown."""
+    from medgraph.agent.agent import LLMConfig
+
+    config = LLMConfig.from_env()
+    try:
+        with urllib.request.urlopen(config.base_url.rstrip("/") + "/models", timeout=AGENT_PROBE_TIMEOUT_S):
+            reachable = True
+    except Exception:  # noqa: BLE001 - any failure means not reachable; details are not exposed
+        reachable = False
+    return {"provider": "openai-compatible", "model": config.model,
+            "status": "reachable" if reachable else "unreachable"}
+
+
+def readiness_report() -> tuple[int, dict]:
+    from medgraph import manifest as mf
+
+    result = STATE.check()
+    public = result.public()
+    expected = None
+    try:
+        expected = mf.load_expected_manifest()
+    except mf.ManifestError:
+        pass
+    graph = {"ready": result.ready}
+    if result.ready:
+        asserted, inferred, proofs = result.graph
+        graph |= {"asserted": len(asserted), "inferred": len(inferred),
+                  "fingerprint": public["dataset"]["graph_fingerprint"]}
+    body = {
+        "status": result.status,
+        "mode": result.source,
+        "checked_at": result.checked_at,
+        "source_available": public["found"] is not None,
+        "dataset": public["dataset"],
+        "found": public["found"],
+        "graph": graph,
+        "validation": None if expected is None else {
+            "status": expected["validation"]["status"],
+            "scope": "expected dataset, checked when the manifest was written",
+        },
+        "agent_runtime": agent_runtime(),
+        "reasons": public["reasons"],
+    }
+    return (200 if result.ready else 503), body
 
 
 # --- Endpoints ------------------------------------------------------------------
@@ -124,14 +233,21 @@ def knowledge_graph() -> tuple[Graph, Graph, list[Proof]]:
 
 @app.get("/health", response_model=Health)
 def health() -> dict:
-    """Liveness check. Touches neither Snowflake nor the LLM."""
+    """Liveness check. Touches neither the data source nor the LLM. Readiness is GET /ready."""
     return {"status": "ok"}
+
+
+@app.get("/ready", response_model=Readiness, responses={503: {"model": Readiness}})
+def ready() -> JSONResponse:
+    """Readiness: 200 when the source is verified as the expected dataset, 503 otherwise."""
+    code, body = readiness_report()
+    return JSONResponse(status_code=code, content=Readiness(**body).model_dump())
 
 
 AGENT_TIMEOUT_S = 60.0
 
 
-@app.post("/agent", response_model=AgentAnswer)
+@app.post("/agent", response_model=AgentAnswer, dependencies=[Ready])
 async def ask_agent(body: AgentQuestion) -> dict:
     """Ask the grounded agent. 503 if the LLM is unreachable, 504 on timeout."""
     # Imported here: the agent's tools import this module (entity_reasoning).
@@ -156,7 +272,7 @@ async def ask_agent(body: AgentQuestion) -> dict:
         raise HTTPException(status_code=503, detail=f"agent unavailable: {exc}") from None
 
 
-@app.get("/entities/{class_name}")
+@app.get("/entities/{class_name}", dependencies=[Ready])
 def list_entities(
     class_name: str,
     limit: Annotated[int, Query(ge=1, le=repository.MAX_LIMIT)] = 50,
@@ -166,7 +282,7 @@ def list_entities(
     return repository.list_entities(class_name, limit)
 
 
-@app.get("/entities/{class_name}/{entity_id}")
+@app.get("/entities/{class_name}/{entity_id}", dependencies=[Ready])
 def get_entity(class_name: str, entity_id: EntityId) -> dict:
     """One entity with its attributes and its relationships in both directions; 404 if absent."""
     require_class(class_name)
@@ -176,7 +292,7 @@ def get_entity(class_name: str, entity_id: EntityId) -> dict:
     return result
 
 
-@app.get("/search")
+@app.get("/search", dependencies=[Ready])
 def search(
     q: Annotated[str, Query(min_length=1, max_length=100)],
     limit: Annotated[int, Query(ge=1, le=repository.MAX_LIMIT)] = 25,
@@ -185,7 +301,7 @@ def search(
     return repository.search(q, limit)
 
 
-@app.get("/reason/{class_name}/{entity_id}")
+@app.get("/reason/{class_name}/{entity_id}", dependencies=[Ready])
 def reason_about(class_name: str, entity_id: EntityId) -> dict:
     """Asserted and inferred facts where the entity is subject or object."""
     require_class(class_name)

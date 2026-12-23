@@ -1,6 +1,12 @@
 """Shared pytest hooks for the MedGraph backend tests."""
 
+import os
 from collections import Counter
+
+# Offline tests read the in-memory SQLite copy of the seed-42 rows through the same
+# SQL as Snowflake. The live suite (MEDGRAPH_SNOWFLAKE_IT=1) reads Snowflake.
+if os.environ.get("MEDGRAPH_SNOWFLAKE_IT") != "1":
+    os.environ.setdefault("MEDGRAPH_SOURCE", "offline")
 
 
 def pytest_terminal_summary(terminalreporter):

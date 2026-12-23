@@ -41,7 +41,37 @@ export const ENTITY_ID_PATTERN = /^[A-Z]+-[0-9]+$/;
 
 // --- Response types (match backend/src/medgraph/api) -----------------------------
 
+/** GET /health: liveness only. Says nothing about the data. */
 export type Health = { status: string };
+
+/** Identity of a dataset, as GET /ready and the static snapshot report it. */
+export type DatasetIdentity = {
+  id: string;
+  version: string;
+  seed: number;
+  fingerprint: string;
+  graph_fingerprint: string;
+  ontology_fingerprint: string;
+  reasoner_profile: string;
+};
+
+/**
+ * GET /ready: whether the knowledge routes serve (HTTP 200 when "ready", 503 otherwise).
+ * "mismatch": the source holds other data than expected. "unavailable": it could not be
+ * read. "unverified": there was nothing to check it against.
+ */
+export type Readiness = {
+  status: "ready" | "mismatch" | "unavailable" | "unverified";
+  mode: string;
+  checked_at: string;
+  source_available: boolean;
+  dataset: DatasetIdentity | null;
+  found: { fingerprint: string; known_as: string | null } | null;
+  graph: { ready: boolean; asserted?: number; inferred?: number; fingerprint?: string };
+  validation: { status: string; scope: string } | null;
+  agent_runtime: { provider: string; model: string; status: string };
+  reasons: string[];
+};
 
 /** Row from GET /entities/{class} and GET /search. */
 export type EntitySummary = { id: string; class: ClassName; label: string };
@@ -148,6 +178,22 @@ const segment = encodeURIComponent;
 export function health(): Promise<Health> {
   if (DATA_MODE === "static") return Promise.resolve({ status: "static" });
   return request<Health>("/health");
+}
+
+/** GET /ready. A 503 still carries a readiness report, so it resolves rather than throws. */
+export async function readiness(): Promise<Readiness> {
+  const url = API_BASE_URL + "/ready";
+  let response: Response;
+  try {
+    response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+  } catch (error) {
+    throw new ApiError(0, error instanceof Error ? error.message : String(error), url);
+  }
+  const body: unknown = await response.json().catch(() => null);
+  if ((response.ok || response.status === 503) && body && typeof body === "object" && "status" in body) {
+    return body as Readiness;
+  }
+  throw new ApiError(response.status, describeDetail(body, response.statusText), url);
 }
 
 export function listEntities(className: ClassName, limit = 50): Promise<EntitySummary[]> {
