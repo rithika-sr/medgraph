@@ -45,6 +45,9 @@ What you need depends on what you are working on:
 backend/
   src/medgraph/
     synthetic_data.py     seeded generator for all records
+    scenarios.py          authored scenario catalog (failure modes, article series)
+    validation.py         independent dataset validator (rules S, C, G, I)
+    manifest.py           dataset version, seed and fingerprint
     snowflake_client.py   connection helper and connection check CLI
     load_snowflake.py     runs the DDL and reloads every table
     snapshot.py           writes web/public/snapshot
@@ -197,8 +200,10 @@ afterwards to return to live mode.
 
 ## 8. Data workflow
 
-The data is generated, never hand-edited. To change it, change
-`backend/src/medgraph/synthetic_data.py`.
+The data is generated, never hand-edited. Its content comes from the
+authored catalog in `backend/src/medgraph/scenarios.py`. The generation
+mechanics are in `synthetic_data.py`. The answer key in
+`data/ground_truth/v1/` is written by hand and must not be generated.
 
 **One-time Snowflake setup.** Run these in order as `ACCOUNTADMIN`, for
 example in a Snowsight worksheet. Each is idempotent.
@@ -223,10 +228,35 @@ inserts every table:
 uv run python -m medgraph.load_snowflake
 ```
 
-**After changing the generator:**
+**Validate, fingerprint and dry-run**, from `backend/`:
 
-1. Run `uv run pytest` (counts and SHACL validation are tested).
-2. Reload Snowflake.
+```bash
+uv run python -m medgraph.validation --seed 42
+```
+
+```bash
+uv run python -m medgraph.manifest
+```
+
+```bash
+uv run python -m medgraph.load_snowflake --dry-run
+```
+
+```bash
+uv run python -m medgraph.manifest --compare-snowflake
+```
+
+The last one is read-only and exits 0 only when Snowflake holds exactly the
+generated dataset.
+
+**After changing the generator or the catalog:**
+
+1. Run `uv run pytest` (counts, SHACL, the validator and its invalid
+   fixtures, stability and determinism are tested). Update the pinned
+   fingerprint in `test_manifest.py` deliberately.
+2. Reload Snowflake (see
+   [SNOWFLAKE_RELOAD_PLAN.md](engineering/SNOWFLAKE_RELOAD_PLAN.md) for the
+   checks around it).
 3. Regenerate the snapshot (section 13), because `test_snapshot.py` compares
    it with the generator output.
 4. Update any counts quoted in the docs. `uv run pytest` prints the current

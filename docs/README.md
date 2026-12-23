@@ -17,8 +17,10 @@ Project state lives at the repository root:
 | [Security and data governance](security/SECURITY.md) | Trust boundaries, secrets, Snowflake access, known gaps |
 | [Hosted live agent requirements](security/HOSTED_LIVE_AGENT.md) | What a public live agent would need |
 | [Evaluation](evaluation/README.md) | Evidence scripts, reasoner profile, planned evaluation sets |
-| [Missions](missions/README.md) | Mission process, the baseline record, the Mission 01 specification |
+| [Missions](missions/README.md) | Mission process, the baseline record, the Mission 01 specification and record |
 | [Deploying to Vercel](engineering/DEPLOY_VERCEL.md) | The static demo deployment |
+| [Snowflake reload plan](engineering/SNOWFLAKE_RELOAD_PLAN.md) | Moving Snowflake from dataset v0 to v1 (not executed) |
+| [Ground truth v1](../data/ground_truth/v1/README.md) | Authored answer key and seed questions |
 | [Screenshots](engineering/SCREENSHOTS.md) | How the README images are captured |
 | [Architecture decisions](#architecture-decision-records) | Why the main design choices were made |
 

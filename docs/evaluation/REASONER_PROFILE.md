@@ -8,11 +8,11 @@ from `backend/`.
 
 | Rule | Reads | Produces | Count | Premises per proof |
 | --- | --- | --- | --- | --- |
-| R1 transitivity | asserted edges of `owl:TransitiveProperty` properties | start and end of each shortest asserted chain of length 2 or more | 24 (`supersedes` 16, `dependsOn` 8) | 2 to 4 |
+| R1 transitivity | asserted edges of `owl:TransitiveProperty` properties | start and end of each shortest asserted chain of length 2 or more | 11 (`supersedes` 3, `dependsOn` 8) | 2 to 3 |
 | R2 inverse | asserted object-property edges with an `owl:inverseOf` partner | the reversed edge | 281 | 1 |
-| R3 subclass type | asserted `rdf:type` triples | each superclass type | 508 (62% of all inferences) | 1 |
+| R3 subclass type | asserted `rdf:type` triples | each superclass type | 508 (64% of all inferences) | 1 |
 
-Total: 865 asserted, 813 inferred, one proof each.
+Total: 854 asserted, 800 inferred, one proof each.
 
 ## Completeness
 

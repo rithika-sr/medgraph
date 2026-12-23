@@ -2,7 +2,7 @@
 
 Run from backend/:  uv run python ../docs/evaluation/baseline/consistency.py
 """
-import collections, sys
+import collections, re, sys
 from medgraph.synthetic_data import generate_dataset
 d = generate_dataset(seed=int(sys.argv[1]) if len(sys.argv) > 1 else 42)
 systems = {s["system_id"]: s for s in d["PRODUCT_SYSTEMS"]}
@@ -11,6 +11,7 @@ model_sys = {s["model_name"]: sid for sid, s in systems.items()}
 
 def subject(title):
     """(system_id, part_id) an article title is about; part resolved by name within that system."""
+    title = re.sub(r", revision \d+$", "", title)  # Mission 01 revision suffix
     model = title[title.rindex("(") + 1:-1]
     sid = model_sys[model]
     name = title[:title.rindex("(")].strip().lower()
@@ -64,16 +65,21 @@ print("== INCIDENTS")
 c = collections.Counter()
 for i in d["INCIDENTS"]:
     c[i["affects_equipment_class"]] += 1
-print("  by target class:", dict(c), "(symptom drawn from the system's pool, not the part's)")
+print("  by target class:", dict(c))
 
 print("== SERVICE_PROCEDURES")
 print(f"  procedures: {len(d['SERVICE_PROCEDURES'])}; relationships touching a procedure: "
       f"{sum(1 for r in rels if 'PROC' in r['source_id'] or 'PROC' in r['target_id'])}")
+procs = {p["procedure_id"]: p for p in d["SERVICE_PROCEDURES"]}
+named = sum(1 for r in rels if r["relationship_code"] == "APPLIES_TO"
+            and procs[r["source_id"]]["title"].lower().endswith(
+                f'{parts[r["target_id"]]["name"].lower()} on {systems[parts[r["target_id"]]["part_of_system_id"]]["model_name"].lower()}'))
+print(f"  APPLIES_TO edges whose target is the part and system named in the title: {named}")
 
 print("== WORK ORDERS vs departments")
 eng_dept = {e["engineer_id"]: e["employed_by_department_id"] for e in d["FIELD_SERVICE_ENGINEERS"]}
 depts = collections.Counter(eng_dept[w["assigned_to_engineer_id"]] for w in d["WORK_ORDERS"])
-print("  work orders per engineer department:", dict(sorted(depts.items())), "(departments are not linked to system types)")
+print("  work orders per engineer department:", dict(sorted(depts.items())))
 
 print("== DEPENDS_ON")
 c = collections.Counter(parts[r["source_id"]]["part_of_system_id"] == parts[r["target_id"]]["part_of_system_id"] for r in rels if r["relationship_code"] == "DEPENDS_ON")

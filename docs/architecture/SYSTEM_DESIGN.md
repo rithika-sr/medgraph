@@ -69,16 +69,26 @@ In live mode the browser calls the API directly, so the API allows CORS from
 `generate_dataset(seed=42)` in `synthetic_data.py` is the single source of
 data. It produces 254 entities across 9 tables (6 departments, 10 hospital
 sites, 18 field service engineers, 8 product systems, 45 parts, 12 service
-procedures, 25 knowledge articles, 50 incidents, 80 work orders) plus the
-relationship rows. Three paths consume it:
+procedures, 25 knowledge articles, 50 incidents, 80 work orders) plus 74
+relationship rows (30 `DEPENDS_ON`, 7 `SUPERSEDES`, 25 `DOCUMENTS`, 12
+`APPLIES_TO`).
+
+Text, article series and documentation links come from the authored scenario
+catalog in `scenarios.py` (dataset v1, Mission 01): each article series
+covers one component and one fictional failure mode, revisions supersede only
+their predecessor, and procedures apply to the part named in their title.
+`medgraph.validation` checks emitted data against that catalog and against
+the hand-authored answer key in `data/ground_truth/v1/` without calling the
+generator's own logic. `medgraph.manifest` fingerprints the dataset so that
+Snowflake and the snapshot can be compared with it. Three paths consume it:
 
 - **Warehouse path.** `python -m medgraph.load_snowflake` runs
   `snowflake/setup/002_core_schema.sql`, then truncates and reloads every
   table, so each run leaves the same contents. The API reads these tables
   through the repository.
-- **Graph path.** `build_asserted_graph()` turns the same rows into 865 RDF
-  triples. The reasoner adds 813 inferred triples, each with a proof, using
-  axioms from `ontology/medgraph.ttl`. `ontology/shapes.ttl` (4 SHACL node
+- **Graph path.** `build_asserted_graph()` turns the same rows into 854 RDF
+  triples. The reasoner adds 800 inferred triples, each with a proof, using
+  axioms from `ontology/medgraph.ttl`. `ontology/shapes.ttl` (6 SHACL node
   shapes) validates the generated data in the test suite; it is not run at
   request time.
 - **Snapshot path.** `python -m medgraph.snapshot` loads the same rows into an
@@ -96,7 +106,7 @@ reasoner. [ADR 0004](../adr/0004-two-read-paths-from-one-seed.md) records why.
 ![Ontology and domain model](diagrams/04-ontology-model.svg)
 
 The ontology (`ontology/medgraph.ttl`) has 15 classes under
-`med:BusinessEntity`, 15 object properties and 6 datatype properties. The
+`med:BusinessEntity`, 16 object properties and 6 datatype properties. The
 reasoner uses three kinds of axiom from it:
 
 - `owl:TransitiveProperty` on `dependsOn` (Part to Part) and `supersedes`
@@ -107,7 +117,7 @@ reasoner uses three kinds of axiom from it:
 Domains and ranges are documentation and test inputs. The reasoner does not
 infer types from them.
 
-The SHACL shapes constrain four classes:
+The SHACL shapes constrain six classes:
 
 | Shape | Constraints |
 | --- | --- |
@@ -115,6 +125,12 @@ The SHACL shapes constrain four classes:
 | Part | exactly one `partOf` a ProductSystem; at most one `criticality` in {low, medium, high, critical} |
 | ProductSystem | exactly one `serialNumber` matching `^SN-[0-9]{6}$`; at least one `installedAt` a HospitalSite |
 | Incident | exactly one `severity` in {minor, major, critical} |
+| KnowledgeArticle | exactly one `documents`, a Part |
+| ServiceProcedure | exactly one `appliesTo`, a Part |
+
+`documents` (an article describes a component) and `appliesTo` (a procedure
+is performed on a component) are separate properties so that "what is
+written about X" and "what can be done to X" stay distinct questions.
 
 ## 5. Reasoning and proof flow
 
@@ -125,7 +141,7 @@ fixed order and returns a new graph plus one proof per inferred triple:
 
 | Rule | Input | Output | Count (seed 42) |
 | --- | --- | --- | --- |
-| R1 transitivity | asserted edges of a transitive property | the start and end of each shortest asserted chain of length 2 or more | 24 |
+| R1 transitivity | asserted edges of a transitive property | the start and end of each shortest asserted chain of length 2 or more | 11 |
 | R2 inverse | asserted `a P b` where `P owl:inverseOf Q` | `b Q a` | 281 |
 | R3 subclass type | asserted `x rdf:type C` | `x rdf:type` each superclass of `C` | 508 |
 
@@ -182,7 +198,7 @@ The five tools are:
 | `get_entity` | repository (Snowflake) | `class_name`, `entity_id` |
 | `list_entities` | repository (Snowflake) | `class_name`, `limit` up to 20 |
 | `reason_about` | knowledge graph | `class_name`, `entity_id` |
-| `get_relationship` | knowledge graph | `class_name`, `entity_id`, `predicate` (enum of the 15 object properties), `direction` (outgoing, incoming or both) |
+| `get_relationship` | knowledge graph | `class_name`, `entity_id`, `predicate` (enum of the 16 object properties), `direction` (outgoing, incoming or both) |
 
 [ADR 0002](../adr/0002-grounding-check-in-code.md) records the reasoning
 behind the grounding check and the tool design.

@@ -8,7 +8,7 @@
 <rect x="40" y="110" width="220" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <line x1="40" y1="120" x2="260" y2="120" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="56.0" y="144.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Asserted graph</text>
-<text x="56.0" y="163.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">865 triples</text>
+<text x="56.0" y="163.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">854 triples</text>
 <rect x="310" y="110" width="200" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="326.0" y="138.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">R1 transitivity</text>
 <text x="326.0" y="157.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">shortest asserted chain</text>
@@ -21,7 +21,7 @@
 <rect x="1060" y="110" width="300" height="90" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
 <line x1="1060" y1="120" x2="1360" y2="120" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="1076.0" y="144.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Inferred graph + proofs</text>
-<text x="1076.0" y="163.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">813 triples: R1 24, R2 281, R3 508</text>
+<text x="1076.0" y="163.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">800 triples: R1 11, R2 281, R3 508</text>
 <path d="M260.0,155.0 L310.0,155.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
 <path d="M510.0,155.0 L560.0,155.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
 <path d="M760.0,155.0 L810.0,155.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>

@@ -7,7 +7,12 @@ planned work is in [ROADMAP.md](ROADMAP.md).
 
 Every finding lists its sources, the evidence that reproduces it, its impact,
 a severity, the intended remediation and how the fix will be verified. No
-finding has been fixed in Mission 00.
+finding was fixed in Mission 00.
+
+[Mission 01](docs/missions/MISSION_01_DATA_INTEGRITY.md) (2026-12-23) fully
+resolved F-01, F-02, F-04 and F-05, and partly resolved F-06 and F-07. It also
+added F-14. Each finding has a **Status** line. The Mission 00 evidence below
+is kept as the before-state.
 
 ## Severity scale
 
@@ -46,19 +51,20 @@ read-only role.
 
 | ID | Finding | Severity | Remediation |
 | --- | --- | --- | --- |
-| F-01 | `DOCUMENTS` edges ignore what an article is about | High | Mission 01 |
-| F-02 | `SUPERSEDES` edges ignore article subject; most R1 output rests on them | High | Mission 01 |
+| F-01 | `DOCUMENTS` edges ignore what an article is about | High | Resolved, Mission 01 |
+| F-02 | `SUPERSEDES` edges ignore article subject; most R1 output rests on them | High | Resolved, Mission 01 |
 | F-03 | The agent's "grounded" label rests on an ID-only check | High | Mission 04 |
-| F-04 | Service procedures are isolated from the graph | Medium | Mission 01 |
-| F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Mission 01 |
-| F-06 | Article and procedure text is sampled generic sentences | Medium | Mission 01 |
-| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Mission 02 |
+| F-04 | Service procedures are isolated from the graph | Medium | Resolved, Mission 01 |
+| F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Resolved, Mission 01 |
+| F-06 | Article and procedure text is sampled generic sentences | Medium | Text resolved, Mission 01; per-record UI notice open, Mission 02 |
+| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Fingerprint and read-only check, Mission 01; startup check open, Mission 02 |
 | F-08 | The agent timeout does not stop the work; no concurrency bound | Medium (High if hosted) | Mission 10 |
 | F-09 | No logging, request IDs or metrics | Medium | Mission 10 |
 | F-10 | Frontend and contract quality gates are missing | Medium | Mission 10 |
 | F-11 | Hosted live agent prerequisites are absent | High for hosting | Mission 11 |
 | F-12 | Reasoner profile and headline count need precise wording | Low | Mission 00 (docs) |
 | F-13 | pytest emits one benign warning | Low | Mission 10 |
+| F-14 | Snowflake holds dataset v0 while the code generates v1 | Medium until reloaded | Authorized reload ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
 
 ---
 
@@ -98,6 +104,12 @@ read-only role.
   `DOCUMENTS` from each article's subject (Mission 01, section 3).
 - **Verification:** Validator rule V-DOC-1 holds for every edge on seeds 1 to
   50, and the deliberately invalid fixture for it is rejected.
+- **Status (Mission 01): resolved.** Each article belongs to an authored
+  article series about one part. `DOCUMENTS` is derived from that series: 25
+  edges, 25 of 25 to the article's own subject. Validator rules C-01, C-12
+  and G-01 hold on seed 42 and C-01 on seeds 0 to 49. The `cross_subject_article`
+  fixture (the v0 defect) is rejected. PART-0004 is now documented only by
+  KA-022 "Known issue with collimator assembly (CT Scanner Model CX-64)".
 
 ## F-02: `SUPERSEDES` edges ignore article subject
 
@@ -116,6 +128,10 @@ read-only role.
   part and same topic family, newer replaces older (Mission 01).
 - **Verification:** Validator rule V-SUP-1 and V-SUP-2; the R1 `supersedes`
   count is recomputed and every chain stays within one lineage.
+- **Status (Mission 01): resolved.** `SUPERSEDES` only links consecutive
+  revisions of one series: 7 edges, 7 of 7 on the same part, newer to older,
+  revision n+1 to n. R1 `supersedes` inferences went from 16 to 3, all within
+  one series (I-01). Rules C-03, C-04, C-05; four negative fixtures.
 
 ## F-03: The "grounded" label rests on an ID-only check
 
@@ -165,6 +181,11 @@ read-only role.
   see decision R-2.
 - **Verification:** V-PROC-1 (every procedure links to exactly one subject
   part), and the procedure record shows the link in the snapshot.
+- **Status (Mission 01): resolved.** New property `med:appliesTo`
+  (ServiceProcedure to Equipment), added to the ontology, SHACL (exactly one
+  Part), graph builder, API, agent tool enum and snapshot. 12 of 12 procedures
+  apply to the part and system named in their title (rule C-06). Failure-mode
+  links remain for Mission 07.
 
 ## F-05: Incident symptoms and work-order assignment ignore the domain
 
@@ -181,6 +202,10 @@ read-only role.
 - **Remediation:** Part-level failure modes with symptoms, and department
   responsibility per system type (Mission 01).
 - **Verification:** V-INC-1, V-WO-1.
+- **Status (Mission 01): resolved.** Part incidents now report their part's
+  own symptom (28 of 28, was 3 of 28; rule C-07). Work orders go to the
+  department responsible for the system type (80 of 80, was 17 of 80; rule
+  C-11). DEPT-003 is responsible for no system type and has no work orders.
 
 ## F-06: Article and procedure text is sampled generic sentences
 
@@ -199,6 +224,12 @@ read-only role.
   per-record synthetic notice in the UI (Mission 01).
 - **Verification:** V-TXT-1 to V-TXT-3; a UI check that article and
   procedure pages show the notice.
+- **Status (Mission 01): partly resolved.** Bodies are rendered from the
+  failure mode: applicability, symptom, likely cause, checks, resolution and
+  revision notes, all fictional and without numeric limits or dosages. Rule
+  C-14 rejects v0 template text and text naming another system. Not done: the
+  per-record synthetic notice on article and procedure pages (a UI change,
+  deferred to Mission 02; the site footer still marks all data synthetic).
 
 ## F-07: No version or fingerprint ties Snowflake to the graph
 
@@ -220,6 +251,11 @@ read-only role.
   compared in the roadmap.
 - **Verification:** A test that loads a mismatched manifest and expects the
   API to report the mismatch; `/health` returns the fingerprint.
+- **Status (Mission 01): partly resolved.** `medgraph.manifest` records
+  dataset version, catalog version, seed and a SHA-256 per table plus an
+  overall fingerprint. The snapshot manifest carries it, and
+  `--compare-snowflake` checks Snowflake read-only. Open for Mission 02: the
+  API startup check and the fingerprint on `/health`.
 
 ## F-08: The agent timeout does not stop the work
 
@@ -322,3 +358,33 @@ read-only role.
   collection. No test is affected.
 - **Remediation:** Filter it in pytest configuration with a comment (Mission
   10).
+
+## F-14: Snowflake holds dataset v0 while the code generates v1
+
+- **Severity:** Medium until the reload. It affects local live mode only.
+- **Sources:** Mission 01 generator change; `api/app.py` builds the graph from
+  the generator, while entity rows come from Snowflake.
+- **Evidence:** `medgraph.manifest` fingerprints on 2026-12-23. Snowflake was
+  `f44400d2...`, equal to the v0 generator; v1 is `44b905ca...`. Five tables
+  differ (see the reload plan).
+- **Impact:** A local live run mixes v1 graph facts with v0 titles and
+  assignments. Live API tests and live screenshots are not valid v1 evidence
+  until the reload. The static demo is built from v1 and is unaffected. The
+  hosted demo still serves the v0 snapshot because it has not been redeployed.
+- **Remediation:** Reload per
+  [SNOWFLAKE_RELOAD_PLAN.md](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md) after
+  explicit authorization.
+- **Verification:** `uv run python -m medgraph.manifest --compare-snowflake`
+  exits 0, then the live suite passes.
+
+## Open verification items
+
+Carried from Mission 00 and assigned to missions:
+
+| Item | Status | Assigned |
+| --- | --- | --- |
+| Live LLM suite (8 tests) | Blocked: Ollama not running on 2026-12-23. Agent changes in Mission 01 (one enum value, one prompt line) are covered by offline scripted-model tests only | Before Mission 02 work starts, after the Snowflake reload |
+| Docker image and `docker compose up` | Not built | Mission 10 |
+| Python dependency vulnerability scan | Not run (no audit tool installed) | Mission 10 |
+| Concurrency and agent timeout behaviour | Not tested (F-08) | Mission 10 |
+| Re-recording the FSE-001 agent example | Removed as stale in Mission 01; needs Ollama | With the live LLM suite |

@@ -32,7 +32,7 @@ sorted so output is deterministic.
 
 - Each proof is one step deep and can be read without following other proofs.
 - The output is reproducible and covered by `backend/tests/test_reasoner.py`.
-  On seed-42 data it is 813 inferred triples from 865 asserted.
+  On seed-42 data it is 800 inferred triples from 854 asserted.
 - Inference is deliberately incomplete. Domains and ranges, property chains,
   cardinality and disjointness are not used. Rules read asserted triples only;
   for the current ontology one pass still reaches the fixpoint of the three

@@ -24,11 +24,11 @@ labelled as such. The live agent runs locally against a local model (see
 
 - **Models a field-service domain as an ontology.** Hospital sites, product
   systems, parts, service procedures, knowledge articles, incidents, work
-  orders and engineers are 15 OWL classes with 15 object properties, plus
+  orders and engineers are 15 OWL classes with 16 object properties, plus
   SHACL shapes that the generated data is tested against.
 - **Derives facts it can explain.** A small reasoner applies three rules
-  (transitivity, inverses, subclass typing) to 865 asserted triples and adds
-  813 inferred ones. Each inferred triple keeps the asserted facts and the
+  (transitivity, inverses, subclass typing) to 854 asserted triples and adds
+  800 inferred ones. Each inferred triple keeps the asserted facts and the
   ontology axioms it came from.
 - **Serves the data read-only.** A FastAPI service reads entity records from
   Snowflake through a SELECT-only role and serves reasoning results from an
@@ -165,7 +165,7 @@ The full index is in [docs/README.md](docs/README.md).
 
 - **The reasoner is intentionally small.** It covers transitivity, inverses
   and subclass typing in one pass over asserted facts. It does not use domains
-  and ranges, property chains, cardinality or disjointness. Most of the 813
+  and ranges, property chains, cardinality or disjointness. Most of the 800
   inferred triples are type closure; see the
   [reasoner profile](docs/evaluation/REASONER_PROFILE.md).
 - **The grounding check verifies IDs, not claims.** It catches an entity no

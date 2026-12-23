@@ -36,8 +36,8 @@ data. It should answer four questions with evidence:
 | Phase | Mission | Outcome | Depends on | Addresses |
 | --- | --- | --- | --- | --- |
 | Foundation | 00 Baseline | Verified state, findings, this roadmap | none | done |
-| Foundation | 01 Scenario-driven data integrity | Coherent synthetic world with ground truth | 00 | F-01, F-02, F-04, F-05, F-06 |
-| Foundation | 02 Canonical source-to-graph | Dataset manifest, fingerprints, reconciliation | 01 | F-07 |
+| Foundation | 01 Scenario-driven data integrity | Coherent synthetic world with ground truth | 00 | done (local commits); F-01, F-02, F-04, F-05 resolved, F-06 and F-07 partly |
+| Foundation | 02 Canonical source-to-graph | API startup manifest check, `/health` fingerprint, reconciliation; F-06 UI notice | 01, Snowflake reload | F-07, F-14, F-06 remainder |
 | Evaluation | 03 Question corpus and frozen evaluation sets | Synthetic questions with judged answers | 01 | prerequisite for 04 to 06 |
 | Trust | 04 Claim-level verification and unanswerable handling | Answers checked claim by claim | 03 | F-03 |
 | Retrieval | 05 Lexical, dense, hybrid and graph-enhanced retrieval | Measured retrieval over articles and procedures | 03 | new |
@@ -58,6 +58,9 @@ need them. Mission 03 can start once Mission 01's ground truth exists.
 
 Specified in full in
 [docs/missions/MISSION_01_DATA_INTEGRITY.md](docs/missions/MISSION_01_DATA_INTEGRITY.md).
+Done on 2026-12-23. The dataset manifest and fingerprint from option A below
+were built in Mission 01 (`medgraph.manifest`). Mission 02 keeps the startup
+check and `/health`.
 
 ### 02 Canonical source-to-graph architecture
 
@@ -76,6 +79,9 @@ D is rejected for now.
 
 ### 03 Question corpus and frozen evaluation sets
 
+- Starts from the 24 authored questions in `data/ground_truth/v1/questions.json`
+  (stable ids, paraphrase families, answerability and evidence-case labels).
+  Splits must keep each `family_id` in one split.
 - Questions are generated from Mission 01's ground truth by templates (one
   per question intent: symptom lookup, part dependency, procedure lookup,
   supersession, unanswerable), then paraphrased.
@@ -163,9 +169,9 @@ the release criteria in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
 | ID | Decision | Recommendation | Needed by |
 | --- | --- | --- | --- |
-| R-1 | May Mission 01 change incident, article and procedure titles and text while keeping every entity ID? | Yes: keep all IDs and non-text attributes, regenerate text and relationships | Mission 01 start |
-| R-2 | How procedures connect to equipment: widen `med:documents` to `KnowledgeResource`, or add a new property | Widen `documents` now (smallest change); add failure-mode links in Mission 07 | Mission 01 start |
-| R-3 | Where ground truth lives: inside `generate_dataset()` output, or a separate function | Separate `generate_ground_truth(seed)`; Snowflake tables unchanged in shape | Mission 01 start |
+| R-1 | May Mission 01 change incident, article and procedure titles and text while keeping every entity ID? | **Approved 2026-12-23** and done: IDs, dates and DEPENDS_ON kept; text and relationships regenerated | done |
+| R-2 | How procedures connect to equipment: widen `med:documents` to `KnowledgeResource`, or add a new property | **Approved conditionally 2026-12-23.** Outcome: new `med:appliesTo`, because `documents` does not mean applicability (rationale in the Mission 01 spec) | done |
+| R-3 | Where ground truth lives: inside `generate_dataset()` output, or a separate function | **Approved with independence 2026-12-23.** Outcome: hand-authored answer key in `data/ground_truth/v1/`, checked by an independent validator; not produced by the generator | done |
 | R-4 | Source-to-graph option (A, B or C above) | A, then C if needed | Mission 02 |
 | R-5 | Local embedding model and whether dense retrieval is adopted | Decide from Mission 05 measurements | Mission 05 |
 | R-6 | Reword the agent's "grounded" label before Mission 04 lands | Yes: "Every ID it names came from a tool" | Any time |

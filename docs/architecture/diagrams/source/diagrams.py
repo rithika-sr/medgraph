@@ -153,10 +153,10 @@ def lifecycle() -> Svg:
 
     # graph
     s.box(330, 330, 220, 100, "build_asserted_graph", ["Rows become RDF triples", "(classes, properties)"])
-    s.box(610, 330, 240, 100, "Asserted graph", ["865 triples", "never modified by reasoning"],
+    s.box(610, 330, 240, 100, "Asserted graph", ["854 triples", "never modified by reasoning"],
           kind="store")
     s.box(910, 330, 210, 100, "Reasoner", ["R1 transitivity", "R2 inverses, R3 subclass"])
-    s.box(1180, 330, 200, 100, "Inferred + proofs", ["813 triples, one proof", "each; GET /reason"],
+    s.box(1180, 330, 200, 100, "Inferred + proofs", ["800 triples, one proof", "each; GET /reason"],
           kind="store", accent=True)
     s.arrow([(550, 380), (610, 380)])
     s.arrow([(850, 380), (910, 380)])
@@ -189,7 +189,7 @@ def ontology() -> Svg:
     s = Svg(1400, 800, "MedGraph ontology and domain model",
             "Class hierarchy under BusinessEntity, and the object properties between classes, "
             "including the transitive and inverse properties the reasoner uses.")
-    s.heading("Ontology and domain model", "ontology/medgraph.ttl: 15 classes, 15 object properties, 6 datatype properties.")
+    s.heading("Ontology and domain model", "ontology/medgraph.ttl: 15 classes, 16 object properties, 6 datatype properties.")
 
     s.text(40, 112, "CLASS HIERARCHY (rdfs:subClassOf)", size=10, fill=FAINT, weight=600)
     tree = [
@@ -224,6 +224,7 @@ def ontology() -> Svg:
     s.box(850, 360, w, h, "ProductSystem")
     s.box(850, 600, w, h, "HospitalSite")
     s.box(1140, 600, w, h, "KnowledgeArticle")
+    s.box(560, 600, w, h, "ServiceProcedure")
 
     s.arrow([(740, 163), (830, 163)], "employs", ly=-14)
     s.arrow([(1140, 163), (1030, 163)], "assignedTo", ly=-14)
@@ -232,6 +233,7 @@ def ontology() -> Svg:
     s.arrow([(760, 383), (850, 383)], "partOf", ly=-14)
     s.arrow([(950, 406), (950, 600)], "installedAt", at=0.62)
     s.arrow([(1140, 623), (1040, 623), (1040, 510)], "documents", at=0.3, ly=-14)
+    s.arrow([(660, 600), (660, 510)], "appliesTo")
     s.arrow([(620, 406), (620, 452), (700, 452), (700, 406)], accent=True)
     s.text(588, 476, "dependsOn (transitive)", size=11, fill=TEAL)
     s.arrow([(1340, 612), (1370, 612), (1370, 634), (1340, 634)], accent=True)
@@ -255,11 +257,11 @@ def reasoning() -> Svg:
             "listing the asserted triples and ontology axioms it came from. Example: PART-0004.")
     s.heading("Reasoning and proof flow", "reasoner.py applies three rules in order. Every inferred triple keeps its proof.")
 
-    s.box(40, 110, 220, 90, "Asserted graph", ["865 triples"], kind="store")
+    s.box(40, 110, 220, 90, "Asserted graph", ["854 triples"], kind="store")
     s.box(310, 110, 200, 90, "R1 transitivity", ["shortest asserted chain"])
     s.box(560, 110, 200, 90, "R2 inverses", ["owl:inverseOf pairs"])
     s.box(810, 110, 200, 90, "R3 subclass types", ["rdfs:subClassOf closure"])
-    s.box(1060, 110, 300, 90, "Inferred graph + proofs", ["813 triples: R1 24, R2 281, R3 508"],
+    s.box(1060, 110, 300, 90, "Inferred graph + proofs", ["800 triples: R1 11, R2 281, R3 508"],
           kind="store", accent=True)
     s.arrow([(260, 155), (310, 155)])
     s.arrow([(510, 155), (560, 155)])

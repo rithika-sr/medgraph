@@ -7,7 +7,7 @@ was actually done and verified.
 | Mission | Title | Status |
 | --- | --- | --- |
 | [00](MISSION_00_BASELINE.md) | Engineering baseline and product evolution | Complete (documentation only) |
-| [01](MISSION_01_DATA_INTEGRITY.md) | Scenario-driven synthetic data integrity | Specified, awaiting review |
+| [01](MISSION_01_DATA_INTEGRITY.md) | Scenario-driven synthetic data integrity | Implemented locally; Snowflake reload and push await approval |
 | 02 to 11 | See [ROADMAP.md](../../ROADMAP.md) | Planned |
 
 ## How a mission runs
