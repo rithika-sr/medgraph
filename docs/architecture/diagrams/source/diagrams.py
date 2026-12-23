@@ -482,7 +482,7 @@ def claim_verification() -> Svg:
             "the dataset; supported claims are rendered by template and everything else is withheld.")
     s.heading("Claim verification", "Mission 04: backend/src/medgraph/verification/, called from agent/agent.py.")
 
-    s.box(40, 110, 230, 96, "Tool results", ["five read-only tools", "one call ID each"])
+    s.box(40, 110, 230, 96, "Tool results", ["six read-only tools", "one call ID each"])
     s.box(330, 110, 290, 96, "Evidence ledger", ["ledger.py: typed items E1, E2 ...", "bound to dataset v1 fingerprint"],
           accent=True)
     s.box(680, 110, 300, 96, "Model (qwen2.5:7b)", ["sees results + evidence IDs", "final message: JSON answer plan"],
@@ -499,10 +499,10 @@ def claim_verification() -> Svg:
         "fails closed when the source is not verified.",
     ], kind="store")
     s.box(640, 270, 720, 150, "Deterministic verifier", [
-        "verifier.py: one rule per claim type (existence, nonexistence, classification,",
-        "attribute, relationship, no_relationship, collection, count, quotation).",
-        "Checks identity, cited IDs, rule, then that the citation supports the claim.",
-        "Proofs re-derived (R1, R2, R3). No model calls, no writes.",
+        "verifier.py: one rule per claim type (existence, nonexistence, classification, attribute,",
+        "relationship, no_relationship, collection, count, quotation, and since Mission 05A",
+        "name_not_found, non_membership, no_section).",
+        "Checks identity, cited IDs, rule, then the citation. Proofs re-derived. No model, no writes.",
     ], accent=True)
     s.arrow([(1200, 206), (1200, 266)], "claims")
     s.arrow([(475, 206), (475, 240), (760, 240), (760, 266)], "evidence", at=0.6)
@@ -531,8 +531,63 @@ def claim_verification() -> Svg:
     ])
     s.arrow([(125, 504), (125, 556)], accent=True)
     s.arrow([(900, 504), (900, 556)])
-    s.note(40, 720, ["Not checked: whether supported claims answer the question, paraphrase, causal, temporal and "
-                     "recommendation claims, and whether the dataset itself is right (F-15)."])
+    s.note(40, 720, ["Since Mission 05A the plan can also come from a deterministic route (diagram 10), and supported "
+                     "claims are checked for structural relevance.",
+                     "Not checked: paraphrase, causal, temporal and recommendation claims, and whether the dataset "
+                     "itself is right (F-15)."])
+    return s
+
+
+def routing() -> Svg:
+    s = Svg(1400, 760, "MedGraph deterministic-first routing",
+            "A question is read into a QuestionSpec and its references are resolved against the verified dataset. "
+            "A question a fixed route reads is answered by that route without a model call; anything else goes to "
+            "the model-assisted loop. Both paths use the same tools, evidence ledger, verifier, relevance check and "
+            "renderer.")
+    s.heading("Deterministic-first routing", "Mission 05A (ADR 0008): understanding/, agent/router.py, agent/runner.py.")
+
+    s.box(40, 110, 220, 96, "Question", ["user text only", "1 to 500 characters"], kind="person")
+    s.box(310, 110, 430, 96, "QuestionSpec and entity resolution", [
+        "spec.py, resolve.py: intent, predicate, direction, sections;",
+        "references resolved / ambiguous / unresolved / not_found",
+    ], accent=True)
+    s.box(790, 110, 570, 96, "Knowledge index (verified rows)", [
+        "knowledge.py: labels, aliases, part to system, documents;",
+        "retrieval.py: BM25 over article and procedure sections",
+    ], kind="store")
+    s.arrow([(260, 158), (306, 158)])
+    s.arrow([(790, 158), (744, 158)], "lookups", ly=-14)
+
+    s.box(40, 270, 640, 160, "Deterministic route (no model call)", [
+        "router.py: lookup, classification, relationship and direction,",
+        "collection and count, documents (section retrieval), versions,",
+        "clarification, not found, name not found, out of scope.",
+        "Builds the plan and cites the evidence each claim needs.",
+    ], tag="clearly supported questions", accent=True)
+    s.box(740, 270, 620, 160, "Model-assisted loop (qwen2.5:7b)", [
+        "agent.py: up to 6 model calls, 55 s request deadline;",
+        "gets the resolved references, never invents a user reference;",
+        "final message is a JSON answer plan.",
+        "Used for wording no route reads and for two-hop questions.",
+    ], tag="ambiguous or complex questions", kind="external")
+    s.arrow([(420, 206), (420, 240), (360, 240), (360, 266)], "a route reads it", at=0.35, accent=True)
+    s.arrow([(620, 206), (620, 240), (1050, 240), (1050, 266)], "no route reads it", at=0.6)
+
+    s.box(40, 490, 1320, 80, "Tool runner and evidence ledger", [
+        "runner.py: the six read-only tools, identical calls served once per request, call IDs route-N or call-N, "
+        "every result registered as typed evidence",
+    ])
+    s.arrow([(360, 430), (360, 486)])
+    s.arrow([(1050, 430), (1050, 486)])
+
+    s.box(40, 620, 420, 96, "Verifier", ["unchanged rules (diagram 09)", "strict citations by default"], accent=True)
+    s.box(500, 620, 420, 96, "Relevance and completeness", ["relevance.py: core / supporting / off_question",
+                                                            "asked, answered, missing, unavailable"], accent=True)
+    s.box(960, 620, 400, 96, "AgentResponse (agent-response/3)", ["answer from supported, on-question claims;",
+                                                                  "route, question, relevance, completeness, execution"])
+    s.arrow([(250, 570), (250, 616)])
+    s.arrow([(460, 668), (496, 668)])
+    s.arrow([(920, 668), (956, 668)])
     return s
 
 
@@ -546,6 +601,7 @@ DIAGRAMS = {
     "07-deployment": deployment,
     "08-trust-boundaries": trust_boundaries,
     "09-claim-verification": claim_verification,
+    "10-routing": routing,
 }
 
 if __name__ == "__main__":

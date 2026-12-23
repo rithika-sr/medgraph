@@ -11,6 +11,8 @@ Code: `backend/src/medgraph/verification/`.
 
 ![Verification flow](diagrams/09-claim-verification.svg)
 
+![Deterministic-first routing](diagrams/10-routing.svg)
+
 ## Flow
 
 0. **Understanding and routing** (Mission 05A, `understanding/` and
