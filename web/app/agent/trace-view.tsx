@@ -113,28 +113,63 @@ function ResultView({ tool, result }: { tool: string; result: Json }) {
 function PassageList({ results }: { results: unknown[] }) {
   if (!results.length) return <p className="text-muted">No passage matched.</p>;
   return (
-    <ol data-testid="passages" className="space-y-1.5">
-      {results.slice(0, 5).map((r, i) => {
-        const doc = r as Json;
-        const sections = asArray(doc.sections) as Json[];
-        return (
-          <li key={i} className="text-[13px]">
-            <span className="font-mono">
-              <LinkedIds text={String(doc.doc)} />
-            </span>
-            {(doc.version as Json | undefined)?.current === false && (
-              <span className="ml-1.5 text-xs text-amber-800">superseded</span>
-            )}
-            {sections[0] && (
-              <span className="text-muted">
-                {" "}
-                · {String(sections[0].section)}: {String(sections[0].text).slice(0, 140)}
+    <div>
+      <ol data-testid="passages" className="space-y-1.5">
+        {results.slice(0, 5).map((r, i) => {
+          const doc = r as Json;
+          const sections = asArray(doc.sections) as Json[];
+          return (
+            <li key={i} className="text-[13px]">
+              <span className="font-mono">
+                <LinkedIds text={String(doc.doc)} />
               </span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+              {(doc.version as Json | undefined)?.current === false && (
+                <span className="ml-1.5 text-xs text-amber-800">superseded</span>
+              )}
+              {sections[0] && (
+                <span className="text-muted">
+                  {" "}
+                  · {String(sections[0].section)}: {String(sections[0].text).slice(0, 140)}
+                </span>
+              )}
+              <PassageReasons sections={sections} graph={asArray(doc.graph) as Json[]} />
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-2 text-xs text-faint">
+        Order only: matched terms and graph reasons rank documents, they do not show that a passage answers the
+        question.
+      </p>
+    </div>
+  );
+}
+
+/** Why a document is in the list: shared words, graph reasons, or both. Neither is evidence. */
+function PassageReasons({ sections, graph }: { sections: Json[]; graph: Json[] }) {
+  const words = [...new Set(sections.flatMap((s) => asArray(s.matched_terms).map(String)))];
+  return (
+    <div data-testid="passage-reasons" className="mt-0.5 text-xs text-faint">
+      {words.length > 0 ? `matched index terms (stemmed): ${words.slice(0, 6).join(", ")}` : "no matched terms: reached through the graph"}
+      {graph.length > 0 && (
+        <details className="group mt-0.5">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="inline-block transition-transform duration-200 group-open:rotate-90">›</span>
+            graph {graph.length === 1 ? "reason" : "reasons"} for its rank
+          </summary>
+          <ul data-testid="graph-reasons" className="mt-1 space-y-0.5 pl-3">
+            {graph.map((g, j) => (
+              <li key={j}>
+                {String(g.detail)}
+                {asArray(g.path).length > 0 && (
+                  <span className="font-mono"> · {asArray(g.path).map(String).join(" → ")}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 
