@@ -266,6 +266,22 @@ response to the question above:
 - `grounded` keeps its earlier meaning: every entity ID in `answer` came from
   a tool result. It is not a verification result.
 - The model's own draft is not returned.
+- Since Mission 05, `question.requested.intent` can be `compose`: a typed
+  graph query (`question.requested.query`, `graph-query/1`) with one of
+  three operations: `traverse` (two hops), `compare_relations` (the same
+  relationship for two entities) or `compare_attribute` (one attribute for
+  two entities). The routes are named after the operation. A comparison of
+  an attribute the ontology types as plain text, such as part criticality or
+  incident severity, returns both values and a limitation saying the dataset
+  defines no order for it. The status is then `partially_answered`.
+- A `search_knowledge` result in `trace` lists documents with their best
+  sections, `matched_terms` (stemmed) and `score`, plus a `graph` list of
+  ranking reasons (`entity_association`, `document_lineage` or
+  `class_context`, with a detail and a path). The response also carries
+  `ranking` (`method`, and the evaluation it comes from) and a `note` that
+  scores and graph reasons only order documents. A document reached only
+  through the graph has score 0 and no matched terms. See
+  [ADR 0009](../adr/0009-graph-enhanced-lexical-retrieval.md).
 
 The web client refuses a response without `route`, `relevance`,
 `completeness` and `execution` with a message that the backend may be older

@@ -114,6 +114,8 @@ cp .env.example backend/.env
 | `LLM_BASE_URL` | agent | Default `http://localhost:11434/v1` (Ollama) |
 | `LLM_MODEL` | agent | Default `qwen2.5:7b` |
 | `LLM_API_KEY` | agent | Ollama ignores it, but the client needs a non-empty value |
+| `EMBED_BASE_URL` | `retrieval/embeddings.py` | Default `http://127.0.0.1:11434`; a host other than loopback is refused. Used only by the dense index and the retrieval experiment |
+| `EMBED_MODEL` | `retrieval/embeddings.py` | Default `nomic-embed-text:v1.5`; an untagged model name is refused |
 | `APP_ENV`, `API_PORT` | nothing yet | Present in the template, not read by the code |
 
 Real environment variables take precedence over `backend/.env`.
@@ -412,6 +414,35 @@ To add a route: a pattern in `understanding/spec.py`, a route in
 question the patterns do not read must fall back to the model path, never
 get a nearby answer. New synonyms go in `understanding/resolve.py` with a
 reason.
+
+### Retrieval experiments (Mission 05, ADR 0009)
+
+`search_knowledge` ranks with BM25 plus graph signals and needs no model.
+Dense retrieval exists for evaluation only. Its index is a committed file
+under `data/indexes/dense/`, bound to the dataset fingerprint, the passages
+and the embedding model's digest. To use it, start Ollama on loopback with
+`nomic-embed-text:v1.5` installed, then from `backend/`:
+
+```bash
+MEDGRAPH_SOURCE=offline uv run --offline python -m medgraph.retrieval.dense check
+```
+
+```bash
+MEDGRAPH_SOURCE=offline uv run --offline python -m medgraph.retrieval.dense build
+```
+
+`check` refuses an index whose dataset, passages, dimensions, model or digest
+differ; `build` rewrites it (the rebuild is byte-identical for the same
+inputs). The comparison runs with:
+
+```bash
+MEDGRAPH_SOURCE=offline uv run --offline python -m medgraph.evaluation.retrieval_experiment
+```
+
+It writes a new folder under `docs/evaluation/retrieval/runs/` each time and
+never reuses one; `--no-dense` skips Ollama. Tests use a fake embedder and
+never need Ollama. Results are in
+[docs/evaluation/retrieval/REPORT.md](evaluation/retrieval/REPORT.md).
 
 When changing tools, keep them read-only and typed: each tool has a pydantic
 argument model with `extra="forbid"`, and list results stay capped

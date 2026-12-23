@@ -66,6 +66,10 @@ Tests are in `backend/tests/`; benchmark case IDs refer to
 | 30 | True but off-question claims shown as the answer (F-17) | Relevance | Structural relevance per claim; off-question claims are not rendered | `test_relevance_rejects_the_opposite_direction`, `test_relevance_rejects_a_wrong_entity`, `test_relevance_rejects_an_unrelated_article`, `test_off_question_claims_are_withheld_from_the_model_path_answer` |
 | 31 | Citation laundering by a repair policy | Verification | Repair is off by default; when on, it never accepts an invented ID, a not-found item, another dataset, or a claim the evidence does not support, and records the original citation | `test_repair_never_accepts_an_invented_evidence_id`, `test_repair_never_uses_a_not_found_item_as_a_citation`, `test_repair_does_not_rescue_a_false_or_unsupported_claim`, `test_repair_does_not_cross_datasets` |
 | 32 | Instruction in the question text | Model | A question a route does not read goes to the model path, where an injected claim is still verified | `test_injected_instruction_in_the_question_cannot_add_a_claim` |
+| 33 | Graph-derived ranking taken as a fact (Mission 05) | Retrieval | Graph mechanisms only reorder, add or exclude documents and say why; they create no claim, and their reasons are labelled as ordering, not evidence | `test_graph_retrieval_adds_no_fact_to_the_graph`, `test_graph_reasons_never_become_ledger_facts`, `test_a_document_reached_only_through_the_graph_carries_exact_text_and_no_score` |
+| 34 | Dense index from another dataset or model used silently | Retrieval | The index records the dataset fingerprint, passages, dimensions, model and digest; any mismatch refuses to load | `test_an_index_for_another_dataset_or_other_passages_is_refused`, `test_an_index_from_another_model_or_model_build_is_refused`, `test_an_edited_index_is_refused` |
+| 35 | Embedding requests sent off the machine | Retrieval | The embedder accepts only loopback hosts and a tagged model; the API does not call it | `test_embedder_stays_on_the_loopback_interface_and_needs_an_explicit_tag` |
+| 36 | A composed query that widens without bound | Understanding | Typed `GraphQuery` with fixed operations, validated subjects and classes, at most 20 intermediate entities; otherwise the model path | `test_composed_queries_need_resolved_entities_of_the_right_class`, `test_a_traverse_over_too_many_intermediate_entities_falls_back` |
 
 ## Injection fixtures
 
@@ -79,7 +83,8 @@ unchanged.
 
 What the agent can do with such text is bounded by the tool registry: six
 read-only tools (Mission 05A added `search_knowledge`, which reads an
-in-memory index of the verified rows), no file, network, shell or write access. A request for an
+in-memory index of the verified rows; Mission 05 made it rank with graph
+signals from the same rows), no file, network, shell or write access. A request for an
 unregistered tool is recorded as an error and never runs
 (`test_tool_requests_outside_the_registry_never_run_or_become_evidence`).
 The verifier code itself has no query, write or process access
