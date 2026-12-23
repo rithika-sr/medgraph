@@ -25,7 +25,7 @@ Contents:
 8. [Known constraints](#8-known-constraints)
 
 Trust boundaries are covered in
-[`../engineering/SECURITY.md`](../engineering/SECURITY.md).
+[`../security/SECURITY.md`](../security/SECURITY.md).
 
 ## 1. System context
 
@@ -142,10 +142,12 @@ infers that PART-0004 depends on PART-0001 and cites both asserted edges and
 the transitivity axiom. The web app shows this as a sentence with the proof
 underneath.
 
-Rules do not feed each other. For example, R2 does not create the inverse of
-an R1 inference, and R3 does not type an entity from an inferred triple. This
-keeps every proof one step deep. [ADR 0001](../adr/0001-bounded-rule-reasoner.md)
-explains the choice.
+Rules read asserted triples only, so every proof is one step deep. For the
+current ontology this loses nothing: a second pass over asserted plus inferred
+triples adds no new triple. It would matter if, for example, a transitive
+property gained an inverse. [ADR 0001](../adr/0001-bounded-rule-reasoner.md)
+explains the choice, and
+[REASONER_PROFILE.md](../evaluation/REASONER_PROFILE.md) has the measurements.
 
 ## 6. Agent execution sequence
 

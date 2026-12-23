@@ -155,7 +155,7 @@ configuration, and what to do when something fails.
 | [Developer guide](docs/DEVELOPER_GUIDE.md) | Setup, configuration, workflows, testing, troubleshooting |
 | [System design](docs/architecture/SYSTEM_DESIGN.md) | Architecture and diagrams |
 | [API reference](docs/engineering/API.md) | Routes with real responses |
-| [Security and data governance](docs/engineering/SECURITY.md) | Trust boundaries, controls, known gaps |
+| [Security and data governance](docs/security/SECURITY.md) | Trust boundaries, controls, known gaps |
 | [Architecture decisions](docs/README.md#architecture-decision-records) | Four ADRs |
 | [Deploying to Vercel](docs/engineering/DEPLOY_VERCEL.md) | The static demo |
 
@@ -165,8 +165,9 @@ The full index is in [docs/README.md](docs/README.md).
 
 - **The reasoner is intentionally small.** It covers transitivity, inverses
   and subclass typing in one pass over asserted facts. It does not use domains
-  and ranges, property chains, cardinality or disjointness, and rules do not
-  feed each other.
+  and ranges, property chains, cardinality or disjointness. Most of the 813
+  inferred triples are type closure; see the
+  [reasoner profile](docs/evaluation/REASONER_PROFILE.md).
 - **The grounding check verifies IDs, not claims.** It catches an entity no
   tool returned. It cannot catch a wrong statement about an entity a tool did
   return.

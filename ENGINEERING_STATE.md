@@ -1,0 +1,324 @@
+# Engineering state
+
+The register of verified engineering findings. Established in
+[Mission 00](docs/missions/MISSION_00_BASELINE.md) on 2026-12-23 against
+commit `d7634b9`. Capability status is in [PROJECT_STATE.md](PROJECT_STATE.md);
+planned work is in [ROADMAP.md](ROADMAP.md).
+
+Every finding lists its sources, the evidence that reproduces it, its impact,
+a severity, the intended remediation and how the fix will be verified. No
+finding has been fixed in Mission 00.
+
+## Severity scale
+
+| Severity | Meaning |
+| --- | --- |
+| High | Makes a visible claim of the project untrue, or blocks a planned capability |
+| Medium | Weakens correctness or maintainability; no visible claim is false today |
+| Low | Accuracy, hygiene or presentation issue with a small blast radius |
+
+## Reproducing the evidence
+
+The scripts in [docs/evaluation/baseline/](docs/evaluation/baseline/) produce
+the numbers below. Run them from `backend/`:
+
+```bash
+uv run python ../docs/evaluation/baseline/consistency.py
+```
+
+```bash
+uv run python ../docs/evaluation/baseline/reasoner_profile.py
+```
+
+```bash
+uv run python ../docs/evaluation/baseline/grounding.py
+```
+
+```bash
+uv run python ../docs/evaluation/baseline/drift.py
+```
+
+`consistency.py` and `reasoner_profile.py` are offline. `grounding.py` runs
+real tools, one of which reads Snowflake. `drift.py` reads Snowflake with the
+read-only role.
+
+## Summary
+
+| ID | Finding | Severity | Remediation |
+| --- | --- | --- | --- |
+| F-01 | `DOCUMENTS` edges ignore what an article is about | High | Mission 01 |
+| F-02 | `SUPERSEDES` edges ignore article subject; most R1 output rests on them | High | Mission 01 |
+| F-03 | The agent's "grounded" label rests on an ID-only check | High | Mission 04 |
+| F-04 | Service procedures are isolated from the graph | Medium | Mission 01 |
+| F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Mission 01 |
+| F-06 | Article and procedure text is sampled generic sentences | Medium | Mission 01 |
+| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Mission 02 |
+| F-08 | The agent timeout does not stop the work; no concurrency bound | Medium (High if hosted) | Mission 10 |
+| F-09 | No logging, request IDs or metrics | Medium | Mission 10 |
+| F-10 | Frontend and contract quality gates are missing | Medium | Mission 10 |
+| F-11 | Hosted live agent prerequisites are absent | High for hosting | Mission 11 |
+| F-12 | Reasoner profile and headline count need precise wording | Low | Mission 00 (docs) |
+| F-13 | pytest emits one benign warning | Low | Mission 10 |
+
+---
+
+## F-01: `DOCUMENTS` edges ignore what an article is about
+
+- **Severity:** High. The PART-0004 record, which the README, landing page and
+  screenshots feature, lists two articles about unrelated equipment.
+- **Sources:** `backend/src/medgraph/synthetic_data.py` (the `DOCUMENTS` loop
+  at the end of `generate_dataset`).
+- **Cause:** Each article's title is built from one part and its system's
+  model, but that subject is kept only as text. The `DOCUMENTS` loop then picks
+  a random article and, independently, a random system (40%) or part (60%).
+- **Evidence** (`consistency.py`, seed 42):
+
+  | Measure | Result |
+  | --- | --- |
+  | Edges to the article's own subject part or its system | 1 of 40 |
+  | Edges to another part of the same system | 1 of 40 |
+  | Edges into a different product system | 38 of 40 |
+  | Edges whose article title names the target's product model | 2 of 40 |
+  | Articles with no edge to their own subject | 24 of 25 |
+  | Articles with no `DOCUMENTS` edge at all | 6 of 25 |
+
+  Seeds 1, 7 and 2026 give 35, 33 and 35 of 40 cross-system edges, so this is
+  structural, not a property of seed 42. The external audit reported 39 of 40
+  failures; that matches the "own subject" rule (39 of 40 not to the subject
+  part or its system). Under the looser "same system" rule it is 38 of 40.
+
+  Visible example: PART-0004 (Collimator assembly, CT Scanner Model CX-64) is
+  documented by KA-006 "Field fix for receive coil (MRI System Model MR-15)"
+  and KA-025 "Diagnostic checklist for reagent pump (Lab Analyzer Model LA-9)".
+- **Impact:** Entity pages, the static snapshot, the `get_entity` and
+  `reason_about` tools, and R2's `documents` inverses all present unrelated
+  articles as documentation. Any retrieval or coverage evaluation built on
+  these edges would measure noise.
+- **Remediation:** Generate articles from explicit scenarios and derive
+  `DOCUMENTS` from each article's subject (Mission 01, section 3).
+- **Verification:** Validator rule V-DOC-1 holds for every edge on seeds 1 to
+  50, and the deliberately invalid fixture for it is rejected.
+
+## F-02: `SUPERSEDES` edges ignore article subject
+
+- **Severity:** High. Two thirds of the transitive inferences shown as
+  reasoning output are built on these edges.
+- **Sources:** `synthetic_data.py` (`SUPERSEDES` via `_forward_edges`).
+- **Cause:** Candidate pairs are every (newer, older) article pair. Only the
+  date order is enforced.
+- **Evidence:** 14 of 15 edges link articles about different product systems;
+  1 of 15 links articles about the same system; none link articles about the
+  same part. All 15 respect publication order. `reasoner_profile.py` shows 16
+  of the 24 R1 inferences are `supersedes` chains over these edges.
+- **Impact:** Statements like "a CT scanner bearing note supersedes a monitor
+  battery note" are presented as knowledge, and the reasoner amplifies them.
+- **Remediation:** Supersession only within an article lineage: same subject
+  part and same topic family, newer replaces older (Mission 01).
+- **Verification:** Validator rule V-SUP-1 and V-SUP-2; the R1 `supersedes`
+  count is recomputed and every chain stays within one lineage.
+
+## F-03: The "grounded" label rests on an ID-only check
+
+- **Severity:** High. The web app shows "grounded: Every record it names came
+  from a tool" next to answers that state unsupported facts.
+- **Sources:** `backend/src/medgraph/agent/agent.py` (`_grounding`,
+  `ENTITY_ID_RE`), `web/app/agent/page.tsx`.
+- **Cause:** The check only requires every substring matching
+  `\b[A-Z]{2,5}-\d{3,4}\b` to occur somewhere in the JSON of the tool results.
+  It does not check relationships, direction, attributes, numbers, or claims
+  without IDs.
+- **Evidence** (`grounding.py`, real tool results, crafted answers):
+
+  | Answer | Check |
+  | --- | --- |
+  | "PART-0002 is a dependency of PART-0004." (reversed) | accepted |
+  | "PART-0004 is part of PART-0005." (wrong predicate) | accepted |
+  | "PART-0004 has critical criticality and was replaced in 2025." | accepted |
+  | "The collimator assembly depends on the X-ray tube and is installed in Quillbrook." | accepted |
+  | "SYS-999 is a CT scanner installed at a regional hospital." (after a not-found lookup) | accepted |
+  | "PART-0004 has 7 dependencies." | accepted |
+  | "PART-0004 depends on PART-0042." | rejected |
+
+  The SYS-999 case passes because the not-found result echoes the requested
+  ID: `{"found": false, "class_name": "ProductSystem", "entity_id": "SYS-999"}`.
+- **Impact:** The guard prevents invented IDs only. ADR 0002 and the docs say
+  so, but the UI label overstates it.
+- **Remediation:** Claim-level verification: the model returns structured
+  claims, each tied to the facts it cites, and code checks each claim against
+  those facts; unanswerable questions get a typed refusal. IDs from not-found
+  results do not count as evidence (Mission 04). Until then, consider rewording
+  the UI label (decision R-6 in the roadmap).
+- **Verification:** Every crafted case above is a regression test that must be
+  rejected, plus a frozen evaluation set with a reported unsupported-claim rate.
+
+## F-04: Service procedures are isolated from the graph
+
+- **Severity:** Medium.
+- **Sources:** `synthetic_data.py` (procedures), `ontology/medgraph.ttl`
+  (`ServiceProcedure` has only the datatype property `title`).
+- **Evidence:** 12 procedures, 0 relationships touching any of them
+  (`consistency.py`). Each procedure's subject part exists only in its title.
+- **Impact:** Procedures cannot be reached by graph traversal, tools or
+  retrieval evaluation; their records show no connections.
+- **Remediation:** Link procedures to their subject equipment and to the
+  failure modes they resolve (Mission 01). This needs an ontology change;
+  see decision R-2.
+- **Verification:** V-PROC-1 (every procedure links to exactly one subject
+  part), and the procedure record shows the link in the snapshot.
+
+## F-05: Incident symptoms and work-order assignment ignore the domain
+
+- **Severity:** Medium.
+- **Sources:** `synthetic_data.py` (incidents, work orders).
+- **Evidence:** The symptom is drawn from the system's pool even when the
+  incident targets one part, giving titles such as "NIBP readings
+  inconsistent: Display panel" (INC-0005) and "Helium level dropping: Chiller
+  valve" (INC-0001). Work orders go to a random engineer; departments have no
+  link to system types, so "Laboratory Diagnostics Service" engineers handle
+  CT and ventilator work.
+- **Impact:** Investigation scenarios (incident to part to fix) have no
+  ground truth to recover.
+- **Remediation:** Part-level failure modes with symptoms, and department
+  responsibility per system type (Mission 01).
+- **Verification:** V-INC-1, V-WO-1.
+
+## F-06: Article and procedure text is sampled generic sentences
+
+- **Severity:** Medium.
+- **Sources:** `synthetic_data.py` (`GUIDANCE_SENTENCES`, `_sentences`).
+- **Evidence:** Bodies are 3 (articles) or 4 (procedures) sentences sampled
+  from 12 templates, independent of the topic ("Troubleshooting",
+  "Replacement guide for", ...) and of the part. No body states a symptom,
+  cause or resolution.
+- **Impact:** The text cannot support retrieval or question answering
+  evaluation. Some sentences read like real safety instructions for
+  life-support device types (ventilators, infusion pumps); the site footer
+  marks all data as synthetic, but article pages have no notice of their own.
+- **Remediation:** Structured bodies generated from the scenario (symptom,
+  likely cause, checks, resolution, safety note marked as fictional), and a
+  per-record synthetic notice in the UI (Mission 01).
+- **Verification:** V-TXT-1 to V-TXT-3; a UI check that article and
+  procedure pages show the notice.
+
+## F-07: No version or fingerprint ties Snowflake to the graph
+
+- **Severity:** Medium.
+- **Sources:** `api/app.py` (`knowledge_graph()` hard-codes
+  `generate_dataset(seed=42)`), `load_snowflake.py` (`load_all(seed)` accepts
+  any seed), [ADR 0004](docs/adr/0004-two-read-paths-from-one-seed.md),
+  `tests/test_api.py` (live tests compare row counts only).
+- **Evidence:** `drift.py` on 2026-12-23: relationships 85 and 85, articles 25
+  and 25, with identical SHA-256 fingerprints in Snowflake and the generator.
+  The two agree today. Nothing records which seed or generator version was
+  loaded, and nothing checks it: loading seed 7 would change every entity
+  page while the reasoner kept serving seed 42.
+- **Impact:** Silent divergence after any generator change that is not
+  followed by a reload, or a reload with another seed.
+- **Remediation:** A dataset manifest (generator version, seed, content
+  fingerprint per table) written by the loader and the snapshot, checked by
+  the API at startup and exposed on `/health` (Mission 02). Alternatives are
+  compared in the roadmap.
+- **Verification:** A test that loads a mismatched manifest and expects the
+  API to report the mismatch; `/health` returns the fingerprint.
+
+## F-08: The agent timeout does not stop the work
+
+- **Severity:** Medium locally; High before any hosted live agent.
+- **Sources:** `api/app.py` (`asyncio.wait_for(asyncio.to_thread(answer, ...),
+  timeout=60)`), `agent/agent.py` (`OpenAI(..., timeout=120)`, `MAX_STEPS = 6`).
+- **Evidence:** `asyncio.wait_for` cancels the awaiting coroutine, not the
+  worker thread. After a 504 the thread keeps calling the model. Each call can
+  take 120 seconds and the OpenAI SDK retries twice by default, for up to six
+  steps. Concurrency is bounded only by the default thread pool.
+- **Impact:** Under load, abandoned requests keep consuming the model and
+  threads. With a paid model this is also unbounded cost.
+- **Remediation:** One deadline passed through the loop and to every model
+  call, `max_retries` set explicitly, a semaphore on concurrent agent runs,
+  and cancellation checks between steps (Mission 10).
+- **Verification:** A test with a slow scripted model proves no model call
+  starts after the deadline, and a concurrency test proves the bound.
+
+## F-09: No logging, request IDs or metrics
+
+- **Severity:** Medium.
+- **Sources:** `backend/src/medgraph` (no `logging` usage anywhere).
+- **Evidence:** `grep -rn "logging\|logger" backend/src/medgraph` returns
+  nothing.
+- **Impact:** Agent runs, tool errors, timeouts and Snowflake failures leave
+  no trace outside the HTTP response.
+- **Remediation:** Structured logs with a request ID, per-run agent records
+  (steps, tools, grounded, duration), no secrets or full prompts by default
+  (Mission 10).
+- **Verification:** A test asserts one structured record per agent run with
+  the documented fields and no credential values.
+
+## F-10: Frontend and contract quality gates are missing
+
+- **Severity:** Medium.
+- **Sources:** `web/` (no test files), `.github/workflows/ci.yml`,
+  `web/lib/api.ts`, `backend/pyproject.toml`.
+- **Evidence:**
+  - No unit, component or browser tests in `web/`. The screenshot script
+    drives Chrome but asserts nothing.
+  - Accessibility is covered only by the rules in `eslint-config-next`; no
+    automated checks run against rendered pages.
+  - TypeScript response types in `web/lib/api.ts` are written by hand; nothing
+    checks them against the API's OpenAPI schema. `test_snapshot.py` protects
+    the snapshot files, not the types.
+  - CI has no dependency scanning. `npm audit` run locally on 2026-12-23
+    reported 0 vulnerabilities; no Python audit was run (it would need a new
+    tool).
+  - No Python linter or type checker is configured.
+- **Remediation:** A small browser acceptance suite over the static build, an
+  axe check on each page, a contract test comparing the OpenAPI schema with
+  the TypeScript types, dependency audit in CI, and ruff (Mission 10).
+- **Verification:** The gates run in CI and fail on a seeded violation.
+
+## F-11: Hosted live agent prerequisites are absent
+
+- **Severity:** High for hosting; not a defect of the local project.
+- **Sources:** `api/app.py`, [DEPLOYMENT.md](DEPLOYMENT.md),
+  [docs/security/HOSTED_LIVE_AGENT.md](docs/security/HOSTED_LIVE_AGENT.md).
+- **Evidence:** No authentication, no rate limiting, a hard-coded CORS origin,
+  password authentication to Snowflake, no deadline propagation (F-08), no
+  observability (F-09), and tool results passed to the model unfiltered.
+- **Remediation:** The requirements in `HOSTED_LIVE_AGENT.md` (Mission 11).
+  Any paid hosting or model service needs explicit approval first.
+- **Verification:** The release acceptance criteria in
+  [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
+
+## F-12: Reasoner profile and headline count need precise wording
+
+- **Severity:** Low.
+- **Sources:** `graph/reasoner.py`, README, `SYSTEM_DESIGN.md`, ADR 0001.
+- **Evidence** (`reasoner_profile.py`):
+  - 813 inferred triples: R3 508 (62%), R2 281, R1 24 (supersedes 16,
+    dependsOn 8). Every R2 and R3 proof has one premise; R1 proofs have 2 to
+    4.
+  - A second pass over asserted plus inferred triples adds 0 triples, so for
+    the current ontology one pass already reaches the fixpoint of the three
+    rules.
+  - The single pass is a real limit for other ontologies: giving `dependsOn`
+    an inverse would leave 8 inverses of R1 output underived.
+  - Domains and ranges, property chains, `owl:sameAs`, symmetric properties,
+    cardinality and disjointness are not used. There is no consistency
+    checking.
+- **Impact:** The docs said rules do not feed each other "for example, R2
+  does not create the inverse of an R1 inference", which is true of the code
+  but has no effect today. "813 inferred facts" reads larger than the
+  substantive part of the output.
+- **Remediation:** Corrected in Mission 00: `SYSTEM_DESIGN.md` and ADR 0001
+  now state the fixpoint result. The reasoner profile is documented in
+  [docs/evaluation/REASONER_PROFILE.md](docs/evaluation/REASONER_PROFILE.md).
+  Future rules must add a fixpoint test.
+- **Verification:** `reasoner_profile.py` output matches the documented
+  numbers.
+
+## F-13: pytest emits one benign warning
+
+- **Severity:** Low.
+- **Evidence:** `UserWarning: Code: _mock_name is not defined in namespace
+  XSD`, raised when pytest inspects rdflib's `XSD` namespace object during
+  collection. No test is affected.
+- **Remediation:** Filter it in pytest configuration with a comment (Mission
+  10).

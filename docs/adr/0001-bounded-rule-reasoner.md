@@ -31,11 +31,13 @@ sorted so output is deterministic.
 ## Consequences
 
 - Each proof is one step deep and can be read without following other proofs.
-- The output is reproducible and fully tested (`backend/tests/test_reasoner.py`).
+- The output is reproducible and covered by `backend/tests/test_reasoner.py`.
   On seed-42 data it is 813 inferred triples from 865 asserted.
 - Inference is deliberately incomplete. Domains and ranges, property chains,
-  cardinality and disjointness are not used, and rules do not feed each other.
-  For example, the inverse of an R1 inference is not produced.
+  cardinality and disjointness are not used. Rules read asserted triples only;
+  for the current ontology one pass still reaches the fixpoint of the three
+  rules, but that would stop holding if a transitive property gained an
+  inverse (see `docs/evaluation/REASONER_PROFILE.md`).
 - Adding a rule means adding code and tests, not only ontology axioms.
 
 ## Alternatives considered

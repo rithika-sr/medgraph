@@ -3,12 +3,21 @@
 Start with the [project README](../README.md) for what MedGraph is and how to
 run it. The documents below go deeper.
 
+Project state lives at the repository root:
+[PROJECT_STATE.md](../PROJECT_STATE.md) (what works and how it was verified),
+[ENGINEERING_STATE.md](../ENGINEERING_STATE.md) (findings with evidence),
+[ROADMAP.md](../ROADMAP.md) (MedGraph 2.0, not yet built) and
+[ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md).
+
 | Document | Read it for |
 | --- | --- |
 | [Developer guide](DEVELOPER_GUIDE.md) | Setup, configuration, every workflow, testing, troubleshooting |
 | [System design](architecture/SYSTEM_DESIGN.md) | Architecture, data lifecycle, ontology, reasoning, agent, deployment, with diagrams |
 | [API reference](engineering/API.md) | Routes, parameters, real example responses, errors |
-| [Security and data governance](engineering/SECURITY.md) | Trust boundaries, secrets, Snowflake access, known gaps |
+| [Security and data governance](security/SECURITY.md) | Trust boundaries, secrets, Snowflake access, known gaps |
+| [Hosted live agent requirements](security/HOSTED_LIVE_AGENT.md) | What a public live agent would need |
+| [Evaluation](evaluation/README.md) | Evidence scripts, reasoner profile, planned evaluation sets |
+| [Missions](missions/README.md) | Mission process, the baseline record, the Mission 01 specification |
 | [Deploying to Vercel](engineering/DEPLOY_VERCEL.md) | The static demo deployment |
 | [Screenshots](engineering/SCREENSHOTS.md) | How the README images are captured |
 | [Architecture decisions](#architecture-decision-records) | Why the main design choices were made |
