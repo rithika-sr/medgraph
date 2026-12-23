@@ -1,0 +1,478 @@
+"""Generate the MedGraph architecture diagrams as SVG.
+
+    python3 docs/architecture/diagrams/source/diagrams.py
+
+Writes one .svg per diagram into docs/architecture/diagrams/. Standard library
+only. Every label in these diagrams was checked against the source code; if
+the code changes, change the label here and regenerate.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from svg import FAINT, MUTED, TEAL, Svg
+
+OUT = Path(__file__).resolve().parent.parent
+
+
+# 1. System context (C4 level 1) ---------------------------------------------
+def system_context() -> Svg:
+    s = Svg(1220, 640, "MedGraph system context",
+            "A reviewer uses MedGraph in a browser. MedGraph reads synthetic data from Snowflake, "
+            "calls a local LLM endpoint, and its static build is hosted on Vercel.")
+    s.heading("System context", "Who uses MedGraph and which external systems it depends on. C4 level 1.")
+
+    s.box(40, 170, 230, 72, "Reviewer", ["Uses a web browser"], kind="person")
+    s.box(40, 430, 230, 72, "Developer", ["Runs the stack locally"], kind="person")
+    s.box(440, 200, 340, 210, "MedGraph", [
+        "Web app, API, RDF knowledge graph",
+        "with a rule reasoner, and an agent",
+        "that answers only from tool results.",
+        "",
+        "All data is synthetic (seed 42).",
+    ], tag="Software system")
+    s.box(950, 110, 240, 120, "Snowflake", [
+        "Warehouse holding the 9 entity",
+        "tables and the relationship table.",
+        "Loaded by the developer.",
+    ], tag="External system", kind="external")
+    s.box(950, 290, 240, 110, "LLM endpoint", [
+        "Ollama serving qwen2.5:7b",
+        "through an OpenAI-compatible API.",
+    ], tag="External, local", kind="external")
+    s.box(950, 460, 240, 110, "Vercel", [
+        "Hosts the static build:",
+        "pages plus snapshot JSON.",
+    ], tag="External system", kind="external")
+
+    s.arrow([(270, 206), (440, 262)], "Explores, searches,\nasks questions")
+    s.arrow([(270, 466), (440, 360)], "Runs locally and\nregenerates the snapshot")
+    s.arrow([(780, 250), (950, 172)], "Reads with SQL\n(MEDGRAPH_READER)")
+    s.arrow([(780, 320), (950, 345)], "Chat completions\nwith tool schemas")
+    s.arrow([(780, 385), (950, 515)], "Static build\nhosted on", dash=True)
+    s.note(40, 606, ["Solid arrows are runtime calls. The dashed arrow is a deployment relationship: the hosted "
+                     "demo has no API, database, or model behind it."])
+    return s
+
+
+# 2. Containers (C4 level 2) ---------------------------------------------------
+def containers() -> Svg:
+    s = Svg(1360, 760, "MedGraph containers",
+            "Inside MedGraph: a Next.js web app, a FastAPI service with an agent, a repository and an "
+            "in-memory knowledge graph, plus a snapshot generator that writes static JSON.")
+    s.heading("Containers and components", "The deployable parts and the main components inside the API process.")
+
+    s.box(40, 330, 200, 64, "Browser", [], kind="person")
+    s.boundary(290, 100, 760, 590, "MedGraph", "web/ and backend/ in one repository")
+    s.boundary(310, 300, 720, 360, "API process", "Python 3.14")
+
+    s.box(330, 150, 300, 120, "Web app", [
+        "Next.js 16, React 19, Tailwind 4",
+        "Explore, search, entity, agent,",
+        "and how-it-works pages",
+    ], tag="Container")
+    s.box(710, 150, 300, 120, "Static snapshot", [
+        "web/public/snapshot, 519 JSON files",
+        "Seed-42 data, graph totals, and",
+        "3 recorded agent runs",
+    ], tag="Data store", kind="store")
+    s.box(330, 340, 300, 110, "FastAPI service", [
+        "/entities  /search  /reason",
+        "/agent  /health   (port 8000)",
+    ], tag="Container")
+    s.box(710, 340, 300, 110, "Agent", [
+        "OpenAI SDK, at most 6 steps",
+        "5 typed read-only tools",
+        "Grounding check on the answer",
+    ], tag="Component")
+    s.box(330, 510, 300, 130, "Knowledge graph + reasoner", [
+        "rdflib, built once in memory from",
+        "generate_dataset(seed=42) and the",
+        "ontology. Serves /reason and 2 tools.",
+    ], tag="Component")
+    s.box(710, 510, 300, 130, "Repository", [
+        "repository.py: bound-parameter",
+        "SQL, secondary roles disabled.",
+        "Serves /entities, /search, 3 tools.",
+    ], tag="Component")
+    s.box(1110, 150, 210, 120, "Snapshot generator", [
+        "python -m medgraph.snapshot",
+        "Runs the real GET routes",
+        "on an SQLite copy, locally",
+    ], tag="Build-time CLI")
+    s.box(1110, 300, 210, 110, "LLM endpoint", ["Ollama, qwen2.5:7b", "OpenAI-compatible"],
+          tag="External", kind="external")
+    s.box(1110, 510, 210, 120, "Snowflake", ["MEDGRAPH_DB", "CORE and ONTOLOGY", "schemas"],
+          tag="External", kind="external")
+
+    s.arrow([(240, 350), (330, 220)], "HTTPS", at=0.45)
+    s.arrow([(240, 372), (330, 395)], "JSON\n(live)", at=0.5)
+    s.arrow([(630, 210), (710, 210)], "static\nmode", dash=True)
+    s.arrow([(630, 395), (710, 395)], "POST\n/agent")
+    s.arrow([(430, 450), (430, 510)])
+    s.arrow([(920, 450), (920, 510)])
+    s.arrow([(600, 450), (600, 480), (680, 480), (680, 600), (710, 600)])
+    s.arrow([(740, 450), (740, 470), (660, 470), (660, 560), (630, 560)])
+    s.arrow([(1010, 380), (1110, 355)], "chat\ncompletions")
+    s.arrow([(1010, 575), (1110, 570)], "SQL\nSELECT")
+    s.arrow([(1110, 210), (1010, 210)], "writes,\ncommitted")
+    s.note(40, 730, ["Live mode: the browser calls the API directly (CORS allows http://localhost:3000 only). "
+                     "Static mode: the browser reads the snapshot files and no API exists."])
+    return s
+
+
+# 3. Data and knowledge lifecycle ----------------------------------------------
+def lifecycle() -> Svg:
+    s = Svg(1420, 780, "MedGraph data and knowledge lifecycle",
+            "One seeded generator feeds three paths: a Snowflake load for live entity reads, an "
+            "in-memory RDF graph that the reasoner extends with proofs, and a static snapshot.")
+    s.heading("Data and knowledge lifecycle", "One seeded generator, three paths. Every ID is shared across all three.")
+
+    s.box(40, 320, 230, 130, "generate_dataset(42)", [
+        "synthetic_data.py",
+        "254 entities in 9 tables",
+        "plus relationship rows",
+    ], tag="Source")
+
+    lanes = [(120, "Warehouse path: live entity reads and search"),
+             (330, "Graph path: reasoning, inside the API process"),
+             (620, "Snapshot path: input to the static build")]
+    for y, label in lanes:
+        s.text(330, y - 14, label.upper(), size=10, fill=FAINT, weight=600)
+
+    # warehouse
+    s.box(330, 120, 220, 100, "load_snowflake", ["Runs 002 DDL, then", "TRUNCATE and INSERT"])
+    s.box(610, 120, 240, 100, "Snowflake tables", ["CORE: 9 entity tables", "ONTOLOGY.ENTITY_RELATIONSHIPS"],
+          kind="store")
+    s.box(910, 120, 210, 100, "repository.py", ["SELECT with bound", "parameters, limit 500"])
+    s.box(1180, 120, 200, 100, "API and tools", ["/entities, /search", "3 agent tools"])
+    s.arrow([(550, 170), (610, 170)])
+    s.arrow([(850, 170), (910, 170)])
+    s.arrow([(1120, 170), (1180, 170)])
+
+    # graph
+    s.box(330, 330, 220, 100, "build_asserted_graph", ["Rows become RDF triples", "(classes, properties)"])
+    s.box(610, 330, 240, 100, "Asserted graph", ["865 triples", "never modified by reasoning"],
+          kind="store")
+    s.box(910, 330, 210, 100, "Reasoner", ["R1 transitivity", "R2 inverses, R3 subclass"])
+    s.box(1180, 330, 200, 100, "Inferred + proofs", ["813 triples, one proof", "each; GET /reason"],
+          kind="store", accent=True)
+    s.arrow([(550, 380), (610, 380)])
+    s.arrow([(850, 380), (910, 380)])
+    s.arrow([(1120, 380), (1180, 380)], accent=True)
+    s.box(610, 470, 240, 76, "ontology/shapes.ttl", ["SHACL, 4 node shapes"], kind="store")
+    s.box(910, 470, 210, 76, "ontology/medgraph.ttl", ["Classes, properties, axioms"], kind="store")
+    s.arrow([(730, 470), (730, 430)], "validated in tests", dash=True, lx=62, ly=2)
+    s.arrow([(1015, 470), (1015, 430)], "axioms", lx=30, ly=2)
+
+    # snapshot
+    s.box(330, 620, 220, 100, "medgraph.snapshot", ["CLI, run by hand", "deterministic output"])
+    s.box(610, 620, 240, 100, "SQLite in memory", ["Same 002 DDL, same rows", "ILIKE rewritten to LIKE"],
+          kind="store")
+    s.box(910, 620, 210, 100, "Real API routes", ["FastAPI TestClient", "GET only"])
+    s.box(1180, 620, 200, 100, "Snapshot JSON", ["519 files under", "web/public/snapshot"], kind="store")
+    s.arrow([(550, 670), (610, 670)])
+    s.arrow([(850, 670), (910, 670)])
+    s.arrow([(1120, 670), (1180, 670)])
+
+    s.arrow([(270, 355), (300, 355), (300, 170), (330, 170)])
+    s.arrow([(270, 385), (330, 385)])
+    s.arrow([(270, 415), (300, 415), (300, 670), (330, 670)])
+    s.note(40, 758, ["The graph is built from the generator, not read back from Snowflake. Both use seed 42, "
+                     "so a Snowflake row and a graph node with the same ID describe the same record."])
+    return s
+
+
+# 4. Ontology and domain model -------------------------------------------------
+def ontology() -> Svg:
+    s = Svg(1400, 800, "MedGraph ontology and domain model",
+            "Class hierarchy under BusinessEntity, and the object properties between classes, "
+            "including the transitive and inverse properties the reasoner uses.")
+    s.heading("Ontology and domain model", "ontology/medgraph.ttl: 15 classes, 15 object properties, 6 datatype properties.")
+
+    s.text(40, 112, "CLASS HIERARCHY (rdfs:subClassOf)", size=10, fill=FAINT, weight=600)
+    tree = [
+        (0, "BusinessEntity", ""),
+        (1, "OrganizationUnit", ""), (2, "Department", ""), (2, "HospitalSite", ""),
+        (1, "Person", ""), (2, "FieldServiceEngineer", ""),
+        (1, "Equipment", ""), (2, "ProductSystem", "serialNumber"), (2, "Part", "criticality"),
+        (1, "KnowledgeResource", "title"), (2, "ServiceProcedure", ""), (2, "KnowledgeArticle", "publishedOn"),
+        (1, "Event", ""), (2, "WorkOrder", "status"), (2, "Incident", "severity"),
+    ]
+    last_at_level: dict[int, float] = {}
+    for i, (lvl, name, attr) in enumerate(tree):
+        x, y = 40 + lvl * 34, 128 + i * 42
+        if lvl:
+            px = 40 + (lvl - 1) * 34 + 16
+            py = last_at_level[lvl - 1]
+            s.raw(f'<path d="M{px},{py} L{px},{y + 16} L{x},{y + 16}" fill="none" stroke="#d4d4d4" stroke-width="1.2"/>')
+        s.rect(x, y, 196, 32, rx=8)
+        s.text(x + 12, y + 21, name, size=12.5, weight=600 if lvl < 2 else 500)
+        if attr:
+            s.text(x + 206, y + 21, attr, size=11, fill=FAINT, mono=True)
+        last_at_level[lvl] = y + 32
+
+    s.text(520, 112, "OBJECT PROPERTIES (domain to range)", size=10, fill=FAINT, weight=600)
+    w, h = 200, 46
+    s.box(540, 140, w, h, "Department")
+    s.box(830, 140, w, h, "FieldServiceEngineer")
+    s.box(1140, 140, w, h, "WorkOrder")
+    s.box(1140, 320, w, h, "Incident")
+    s.boundary(520, 290, 560, 220, "Equipment")
+    s.box(560, 360, w, h, "Part")
+    s.box(850, 360, w, h, "ProductSystem")
+    s.box(850, 600, w, h, "HospitalSite")
+    s.box(1140, 600, w, h, "KnowledgeArticle")
+
+    s.arrow([(740, 163), (830, 163)], "employs", ly=-14)
+    s.arrow([(1140, 163), (1030, 163)], "assignedTo", ly=-14)
+    s.arrow([(1240, 186), (1240, 320)], "addresses")
+    s.arrow([(1140, 343), (1080, 343)], "affects", ly=-14)
+    s.arrow([(760, 383), (850, 383)], "partOf", ly=-14)
+    s.arrow([(950, 406), (950, 600)], "installedAt", at=0.62)
+    s.arrow([(1140, 623), (1040, 623), (1040, 510)], "documents", at=0.3, ly=-14)
+    s.arrow([(620, 406), (620, 452), (700, 452), (700, 406)], accent=True)
+    s.text(588, 476, "dependsOn (transitive)", size=11, fill=TEAL)
+    s.arrow([(1340, 612), (1370, 612), (1370, 634), (1340, 634)], accent=True)
+    s.text(1170, 672, "supersedes (transitive)", size=11, fill=TEAL)
+
+    s.lines(520, 712, [
+        "Inverse pairs used by R2:  partOf / hasPart,  employs / employedBy,  assignedTo / hasAssignee,",
+        "installedAt / hostsSystem,  addresses / addressedBy,  affects / affectedBy.",
+        "Teal edges are transitive (R1). R3 gives each instance the types of its superclasses.",
+    ], size=11.5, fill=MUTED)
+    return s
+
+
+RULE_NAMES = {"R1": "transitivity", "R2": "inverse", "R3": "subclass type"}
+
+
+# 5. Reasoning and proof flow --------------------------------------------------
+def reasoning() -> Svg:
+    s = Svg(1400, 880, "MedGraph reasoning and proof flow",
+            "Asserted triples pass through rules R1, R2 and R3. Each inferred triple keeps a proof "
+            "listing the asserted triples and ontology axioms it came from. Example: PART-0004.")
+    s.heading("Reasoning and proof flow", "reasoner.py applies three rules in order. Every inferred triple keeps its proof.")
+
+    s.box(40, 110, 220, 90, "Asserted graph", ["865 triples"], kind="store")
+    s.box(310, 110, 200, 90, "R1 transitivity", ["shortest asserted chain"])
+    s.box(560, 110, 200, 90, "R2 inverses", ["owl:inverseOf pairs"])
+    s.box(810, 110, 200, 90, "R3 subclass types", ["rdfs:subClassOf closure"])
+    s.box(1060, 110, 300, 90, "Inferred graph + proofs", ["813 triples: R1 24, R2 281, R3 508"],
+          kind="store", accent=True)
+    s.arrow([(260, 155), (310, 155)])
+    s.arrow([(510, 155), (560, 155)])
+    s.arrow([(760, 155), (810, 155)])
+    s.arrow([(1010, 155), (1060, 155)], accent=True)
+    s.note(40, 230, ["A triple that is already asserted, or already has a proof, is skipped. Proofs cite asserted "
+                     "triples only. The asserted graph is not modified."])
+
+    s.text(40, 284, "WORKED EXAMPLE: PART-0004, COLLIMATOR ASSEMBLY (from GET /reason/Part/PART-0004)",
+           size=10, fill=FAINT, weight=600)
+    cols = (40, 450, 640, 1030)  # premises, rule, inferred, proof
+
+    def premise(x, y, triple, gloss, axiom=False):
+        s.rect(x, y, 360, 52 if gloss else 40, fill="#f7f7f7" if axiom else "#ffffff", rx=8)
+        s.text(x + 14, y + 22 if gloss else y + 25, triple, size=12, mono=True, fill=MUTED if axiom else "#171717")
+        if gloss:
+            s.text(x + 14, y + 41, gloss, size=11, fill=FAINT)
+
+    def row(y, rule, premises, inferred, proof, rule_y):
+        for i, (t, g, ax) in enumerate(premises):
+            premise(cols[0], y + i * 62, t, g, ax)
+            py = y + i * 62 + (26 if g else 20)
+            s.arrow([(400, py), (425, py), (425, rule_y + 30), (450, rule_y + 30)])
+        s.box(cols[1], rule_y, 150, 60, rule, [RULE_NAMES[rule]])
+        for j, (t, g) in enumerate(inferred):
+            iy = rule_y - 6 + j * 66 - (33 if len(inferred) > 1 else 0)
+            s.rect(cols[2], iy, 340, 56, fill="#f0fdfa", stroke=TEAL, rx=8)
+            s.text(cols[2] + 14, iy + 23, t, size=12, mono=True, fill=TEAL)
+            s.text(cols[2] + 14, iy + 42, g, size=11, fill=MUTED)
+            s.arrow([(600, rule_y + 30), (615, rule_y + 30), (615, iy + 28), (640, iy + 28)], accent=True)
+            s.arrow([(980, iy + 28), (1030, rule_y + 30)], dash=True)
+        s.rect(cols[3], rule_y - 18, 330, 96, fill="#f7f7f7", rx=10)
+        s.lines(cols[3] + 16, rule_y + 4, proof, size=11.5, mono=True, fill=MUTED, gap=19)
+
+    row(306, "R1", [
+        ("PART-0004 dependsOn PART-0005", "Collimator assembly to Gantry bearing", False),
+        ("PART-0005 dependsOn PART-0001", "Gantry bearing to Detector array", False),
+        ("dependsOn a owl:TransitiveProperty", None, True),
+    ], [("PART-0004 dependsOn PART-0001", "Collimator assembly depends on Detector array")],
+        ['"rule": "R1"', '"from": [2 asserted triples]', '"axioms": [1 axiom]', "shown under the inferred fact"],
+        rule_y=356)
+    row(530, "R2", [
+        ("PART-0004 partOf SYS-001", None, False),
+        ("partOf owl:inverseOf hasPart", None, True),
+    ], [("SYS-001 hasPart PART-0004", "The system lists the part")],
+        ['"rule": "R2"', '"from": [1 asserted triple]', '"axioms": [1 axiom]'], rule_y=548)
+    row(680, "R3", [
+        ("PART-0004 a Part", None, False),
+        ("Part subClassOf Equipment", None, True),
+        ("Equipment subClassOf BusinessEntity", None, True),
+    ], [("PART-0004 a Equipment", "1 axiom in its proof"),
+        ("PART-0004 a BusinessEntity", "2 axioms in its proof")],
+        ['"rule": "R3"', '"from": [1 asserted triple]', '"axioms": [the subclass path]'], rule_y=720)
+    return s
+
+
+# 6. Agent execution sequence --------------------------------------------------
+def agent_sequence() -> Svg:
+    s = Svg(1400, 900, "MedGraph agent execution sequence",
+            "POST /agent runs the agent loop: the model proposes tool calls, typed read-only tools run "
+            "them, and a final answer is returned only if every entity ID in it came from a tool result.")
+    s.heading("Agent execution sequence", "POST /agent, as implemented in api/app.py, agent/agent.py and agent/tools.py.")
+
+    lanes = [("Web app", "agent page", 130), ("API", "POST /agent", 360), ("Agent loop", "agent.answer()", 600),
+             ("LLM endpoint", "Ollama", 840), ("Tool registry", "tools.py", 1060), ("Data", "repository or graph", 1270)]
+    for name, sub, x in lanes:
+        s.rect(x - 90, 100, 180, 52, rx=10)
+        s.text(x, 122, name, size=13.5, weight=600, anchor="middle")
+        s.text(x, 140, sub, size=11, fill=FAINT, anchor="middle")
+        s.raw(f'<line x1="{x}" y1="152" x2="{x}" y2="850" stroke="#d4d4d4" stroke-width="1.2" stroke-dasharray="4 5"/>')
+    X = {n: x for n, _, x in lanes}
+
+    def msg(a, b, y, label, ret=False, accent=False):
+        s.arrow([(X[a], y), (X[b] - 4 if X[b] > X[a] else X[b] + 4, y)], label, dash=ret, accent=accent, ly=-11)
+
+    msg("Web app", "API", 190, "{question}  1 to 500 chars")
+    msg("API", "Agent loop", 230, "answer() in a worker thread, 60 s limit")
+
+    s.rect(470, 258, 910, 470, fill="none", stroke="#a3a3a3", rx=8, dash=True)
+    s.text(486, 278, "loop  up to 6 steps", size=11.5, fill=MUTED, weight=600)
+    msg("Agent loop", "LLM endpoint", 310, "messages + 5 tool schemas, temperature 0")
+    msg("LLM endpoint", "Agent loop", 350, "tool calls, or a final answer", ret=True)
+
+    s.rect(490, 374, 870, 196, fill="none", stroke="#c4c4c4", rx=6, dash=True)
+    s.text(504, 393, "alt  [tool calls]", size=11, fill=MUTED, weight=600)
+    msg("Agent loop", "Tool registry", 420, "parse arguments (pydantic, extra fields rejected)")
+    msg("Tool registry", "Data", 460, "run: SQL read or graph lookup")
+    msg("Data", "Tool registry", 495, "rows or facts", ret=True)
+    msg("Tool registry", "Agent loop", 535, "result, lists capped at 40; recorded in the trace", ret=True)
+    s.text(504, 560, "Invalid arguments: an error goes back to the model and nothing runs. A second invalid request "
+           "ends the run with \"I don't know.\"", size=10.5, fill=FAINT)
+
+    s.rect(490, 584, 870, 130, fill="none", stroke="#c4c4c4", rx=6, dash=True)
+    s.text(504, 603, "alt  [final answer]", size=11, fill=MUTED, weight=600)
+    s.rect(620, 618, 720, 84, fill="#f7f7f7", rx=8)
+    s.text(636, 642, "Grounding check (code, not the model)", size=12.5, weight=600)
+    s.lines(636, 662, [
+        "Every entity ID in the answer must appear in a tool result.",
+        "If one does not, the answer becomes \"I don't know.\" and grounded is false.",
+    ], size=11.5)
+    s.raw('<line x1="600" y1="618" x2="620" y2="640" stroke="#737373" stroke-width="1.2"/>')
+
+    msg("Agent loop", "API", 770, "{answer, trace, grounded, steps}", ret=True)
+    msg("API", "Web app", 812, "200 JSON  (504 on timeout, 503 if the model is unreachable)", ret=True)
+    s.note(40, 878, ["Six steps without a final answer also returns \"I don't know.\" A tool that raises is reported "
+                     "in the trace as an error; the agent never fills in a value itself."])
+    return s
+
+
+# 7. Deployment: live and static -----------------------------------------------
+def deployment() -> Svg:
+    s = Svg(1400, 760, "MedGraph deployment: live and static modes",
+            "Live mode runs the web app, API and model locally against Snowflake. Static mode builds the "
+            "web app on Vercel from committed snapshot JSON, with no API, database or model.")
+    s.heading("Deployment", "The data mode is fixed at build time by NEXT_PUBLIC_DATA_MODE. There is no runtime fallback.")
+
+    s.boundary(40, 100, 640, 600, "Live mode", "a developer machine")
+    s.box(80, 150, 240, 60, "Browser", [], kind="person")
+    s.box(80, 270, 240, 100, "Next.js server", ["next dev or next start, :3000", "DATA_MODE=live (default)"])
+    s.box(80, 440, 240, 110, "FastAPI service", ["uvicorn :8000, or Docker", "Compose on 127.0.0.1:8000"])
+    s.box(400, 440, 240, 110, "Ollama", ["qwen2.5:7b, :11434", "OLLAMA_CONTEXT_LENGTH", "8192"])
+    s.box(400, 600, 240, 80, "backend/.env", ["Snowflake credentials", "git-ignored, server side"],
+          kind="store")
+    s.box(80, 600, 240, 80, "Snowflake", ["cloud warehouse"], kind="external")
+    s.arrow([(160, 210), (160, 270)], "pages", ly=0, lx=28)
+    s.arrow([(260, 210), (260, 240), (360, 240), (360, 480), (320, 480)], "JSON from\nthe browser", at=0.5)
+    s.arrow([(320, 520), (400, 520)], "chat", ly=-11)
+    s.arrow([(430, 600), (430, 575), (290, 575), (290, 550)], "credentials", dash=True, at=0.45)
+    s.arrow([(200, 550), (200, 600)], "SQL", lx=22, ly=0)
+
+    s.boundary(720, 100, 640, 600, "Static mode", "Vercel")
+    s.box(760, 150, 260, 100, "Snapshot JSON", ["web/public/snapshot", "committed to git"], kind="store")
+    s.box(1060, 150, 260, 100, "next build on Vercel", ["VERCEL=1 sets", "DATA_MODE=static"])
+    s.box(1060, 320, 260, 90, "Vercel edge", ["static pages + JSON"])
+    s.box(1060, 480, 260, 60, "Browser", [], kind="person")
+    s.box(760, 320, 260, 230, "Not deployed", [
+        "FastAPI service",
+        "Snowflake connection",
+        "LLM endpoint",
+        "",
+        "The agent page shows 3",
+        "recorded runs, labelled as",
+        "recorded, not a live call.",
+    ], kind="external")
+    s.arrow([(1020, 200), (1060, 200)], "bundled", ly=-11)
+    s.arrow([(1190, 250), (1190, 320)], "deploy", lx=30, ly=0)
+    s.arrow([(1190, 410), (1190, 480)], "HTTPS", lx=30, ly=0)
+    s.note(760, 640, ["The snapshot is regenerated locally with", "python -m medgraph.snapshot and committed."])
+    s.note(40, 735, ["A static build reads lib/snapshot.ts instead of the API. Search, entity pages and proofs "
+                     "behave the same; only the agent changes."])
+    return s
+
+
+# 8. Trust boundaries ----------------------------------------------------------
+def trust_boundaries() -> Svg:
+    s = Svg(1340, 720, "MedGraph trust boundaries",
+            "Browser input crosses into the local API, which validates it. Secrets stay in backend/.env. "
+            "Snowflake access uses a read-only role. Model output is checked before it is returned.")
+    s.heading("Trust boundaries", "Where input is validated, where secrets live, and what each part is allowed to do.")
+
+    s.boundary(40, 100, 250, 560, "Browser", "untrusted input")
+    s.box(70, 160, 190, 60, "User", [], kind="person")
+    s.boundary(330, 100, 680, 560, "Local machine", "the live stack")
+    s.box(370, 150, 280, 100, "Web app", ["Renders API data as text;", "no secrets in the bundle"])
+    s.boundary(352, 278, 646, 192, "API process", "repository.py holds all SQL")
+    s.box(370, 312, 280, 146, "FastAPI service", [
+        "CORS: http://localhost:3000",
+        "pydantic models, extra fields",
+        "rejected, ID pattern checked",
+        "limits capped at 500",
+    ])
+    s.box(700, 312, 280, 146, "Agent", [
+        "5 read-only tools, typed args",
+        "no write or SQL tool exists",
+        "grounding check on output",
+        "60 s timeout per request",
+    ])
+    s.box(370, 500, 280, 110, "backend/.env", ["Snowflake credentials", "git-ignored, read server side"],
+          kind="store")
+    s.box(700, 500, 280, 110, "Ollama", ["Local model. Its output", "is treated as untrusted."], kind="external")
+    s.boundary(1050, 100, 260, 560, "Snowflake", "cloud account")
+    s.box(1080, 300, 200, 150, "MEDGRAPH_READER", [
+        "USAGE and SELECT only",
+        "on CORE and ONTOLOGY",
+        "secondary roles off",
+        "bound parameters",
+    ])
+    s.box(1080, 500, 200, 110, "Tables", ["Synthetic data,", "loaded with an", "admin role"], kind="store")
+
+    s.arrow([(260, 190), (370, 200)], "pages")
+    s.arrow([(260, 205), (310, 205), (310, 385), (370, 385)], "JSON requests", at=0.6)
+    s.arrow([(650, 385), (700, 385)])
+    s.arrow([(840, 458), (840, 500)], "prompts", lx=34, ly=0)
+    s.arrow([(510, 500), (510, 458)], "env", lx=-22, ly=0, dash=True)
+    s.arrow([(998, 360), (1080, 360)], "SELECT", ly=-11)
+    s.arrow([(1180, 450), (1180, 500)])
+    s.note(40, 696, ["The static demo has none of the right two zones: it serves files only. All data is "
+                     "synthetic, so no zone holds personal or patient data."])
+    return s
+
+
+DIAGRAMS = {
+    "01-system-context": system_context,
+    "02-containers": containers,
+    "03-data-lifecycle": lifecycle,
+    "04-ontology-model": ontology,
+    "05-reasoning-proof": reasoning,
+    "06-agent-sequence": agent_sequence,
+    "07-deployment": deployment,
+    "08-trust-boundaries": trust_boundaries,
+}
+
+if __name__ == "__main__":
+    for name, build in DIAGRAMS.items():
+        (OUT / f"{name}.svg").write_text(build().render(), encoding="utf-8")
+        print(f"wrote {name}.svg")

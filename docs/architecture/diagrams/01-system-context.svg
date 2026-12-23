@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 640" width="1220" height="640" role="img" aria-labelledby="t d">
+<title id="t">MedGraph system context</title>
+<desc id="d">A reviewer uses MedGraph in a browser. MedGraph reads synthetic data from Snowflake, calls a local LLM endpoint, and its static build is hosted on Vercel.</desc>
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="grey-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="teal-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
+<rect width="1220" height="640" fill="#ffffff"/>
+<text x="40.0" y="46.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="650" fill="#171717" text-anchor="start">System context</text>
+<text x="40.0" y="70.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#525252" text-anchor="start">Who uses MedGraph and which external systems it depends on. C4 level 1.</text>
+<rect x="40" y="170" width="230" height="72" rx="36.0" fill="#ffffff" stroke="#171717" stroke-width="1.2"/>
+<text x="155.0" y="202.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="middle">Reviewer</text>
+<text x="155.0" y="220.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">Uses a web browser</text>
+<rect x="40" y="430" width="230" height="72" rx="36.0" fill="#ffffff" stroke="#171717" stroke-width="1.2"/>
+<text x="155.0" y="462.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="middle">Developer</text>
+<text x="155.0" y="480.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="middle">Runs the stack locally</text>
+<rect x="440" y="200" width="340" height="210" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="456.0" y="226.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">SOFTWARE SYSTEM</text>
+<text x="456.0" y="244.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">MedGraph</text>
+<text x="456.0" y="263.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Web app, API, RDF knowledge graph</text>
+<text x="456.0" y="279.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">with a rule reasoner, and an agent</text>
+<text x="456.0" y="296.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">that answers only from tool results.</text>
+<text x="456.0" y="313.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start"></text>
+<text x="456.0" y="329.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">All data is synthetic (seed 42).</text>
+<rect x="950" y="110" width="240" height="120" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="966.0" y="136.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">EXTERNAL SYSTEM</text>
+<text x="966.0" y="154.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snowflake</text>
+<text x="966.0" y="173.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Warehouse holding the 9 entity</text>
+<text x="966.0" y="189.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">tables and the relationship table.</text>
+<text x="966.0" y="206.3" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Loaded by the developer.</text>
+<rect x="950" y="290" width="240" height="110" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="966.0" y="316.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">EXTERNAL, LOCAL</text>
+<text x="966.0" y="334.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">LLM endpoint</text>
+<text x="966.0" y="353.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Ollama serving qwen2.5:7b</text>
+<text x="966.0" y="369.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">through an OpenAI-compatible API.</text>
+<rect x="950" y="460" width="240" height="110" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="966.0" y="486.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">EXTERNAL SYSTEM</text>
+<text x="966.0" y="504.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Vercel</text>
+<text x="966.0" y="523.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Hosts the static build:</text>
+<text x="966.0" y="539.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">pages plus snapshot JSON.</text>
+<path d="M270.0,206.0 L440.0,262.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="293.615" y="216.15" width="122.77000000000001" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="355.0" y="230.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">Explores, searches,</text>
+<text x="355.0" y="245.6" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">asks questions</text>
+<path d="M270.0,466.0 L440.0,360.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="279.03999999999996" y="395.15" width="151.92000000000002" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="355.0" y="409.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">Runs locally and</text>
+<text x="355.0" y="424.6" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">regenerates the snapshot</text>
+<path d="M780.0,250.0 L950.0,172.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="809.445" y="193.15" width="111.11" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="865.0" y="207.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">Reads with SQL</text>
+<text x="865.0" y="222.6" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">(MEDGRAPH_READER)</text>
+<path d="M780.0,320.0 L950.0,345.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="809.445" y="314.65" width="111.11" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="865.0" y="329.2" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">Chat completions</text>
+<text x="865.0" y="344.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">with tool schemas</text>
+<path d="M780.0,385.0 L950.0,515.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
+<rect x="824.02" y="432.15" width="81.96000000000001" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="865.0" y="446.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">Static build</text>
+<text x="865.0" y="461.6" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">hosted on</text>
+<text x="40.0" y="606.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">Solid arrows are runtime calls. The dashed arrow is a deployment relationship: the hosted demo has no API, database, or model behind it.</text>
+</svg>

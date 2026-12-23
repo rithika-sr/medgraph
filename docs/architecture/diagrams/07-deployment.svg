@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" role="img" aria-labelledby="t d">
+<title id="t">MedGraph deployment: live and static modes</title>
+<desc id="d">Live mode runs the web app, API and model locally against Snowflake. Static mode builds the web app on Vercel from committed snapshot JSON, with no API, database or model.</desc>
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="grey-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="teal-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
+<rect width="1400" height="760" fill="#ffffff"/>
+<text x="40.0" y="46.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="650" fill="#171717" text-anchor="start">Deployment</text>
+<text x="40.0" y="70.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#525252" text-anchor="start">The data mode is fixed at build time by NEXT_PUBLIC_DATA_MODE. There is no runtime fallback.</text>
+<rect x="40" y="100" width="640" height="600" rx="16" fill="none" stroke="#a3a3a3" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="58.0" y="124.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#525252" text-anchor="start">Live mode</text>
+<text x="129.2" y="124.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#737373" text-anchor="start">a developer machine</text>
+<rect x="80" y="150" width="240" height="60" rx="30.0" fill="#ffffff" stroke="#171717" stroke-width="1.2"/>
+<text x="200.0" y="185.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="middle">Browser</text>
+<rect x="80" y="270" width="240" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="96.0" y="298.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Next.js server</text>
+<text x="96.0" y="317.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">next dev or next start, :3000</text>
+<text x="96.0" y="333.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">DATA_MODE=live (default)</text>
+<rect x="80" y="440" width="240" height="110" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="96.0" y="468.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">FastAPI service</text>
+<text x="96.0" y="487.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">uvicorn :8000, or Docker</text>
+<text x="96.0" y="503.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Compose on 127.0.0.1:8000</text>
+<rect x="400" y="440" width="240" height="110" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="416.0" y="468.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Ollama</text>
+<text x="416.0" y="487.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">qwen2.5:7b, :11434</text>
+<text x="416.0" y="503.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">OLLAMA_CONTEXT_LENGTH</text>
+<text x="416.0" y="520.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">8192</text>
+<rect x="400" y="600" width="240" height="80" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<line x1="400" y1="610" x2="640" y2="610" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="416.0" y="634.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">backend/.env</text>
+<text x="416.0" y="653.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Snowflake credentials</text>
+<text x="416.0" y="669.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">git-ignored, server side</text>
+<rect x="80" y="600" width="240" height="80" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="96.0" y="628.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snowflake</text>
+<text x="96.0" y="647.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">cloud warehouse</text>
+<path d="M160.0,210.0 L160.0,270.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="167.425" y="229.575" width="41.150000000000006" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="188.0" y="244.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">pages</text>
+<path d="M260.0,210.0 L260.0,240.0 L360.0,240.0 L360.0,480.0 L320.0,480.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="321.935" y="297.15" width="76.13000000000001" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="360.0" y="311.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">JSON from</text>
+<text x="360.0" y="326.6" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">the browser</text>
+<path d="M320.0,520.0 L400.0,520.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="342.34" y="498.575" width="35.32" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="360.0" y="513.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">chat</text>
+<path d="M430.0,600.0 L430.0,575.0 L290.0,575.0 L290.0,550.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
+<rect x="331.435" y="564.575" width="76.13000000000001" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="369.5" y="579.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">credentials</text>
+<path d="M200.0,550.0 L200.0,600.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="207.255" y="564.575" width="29.490000000000002" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="222.0" y="579.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">SQL</text>
+<rect x="720" y="100" width="640" height="600" rx="16" fill="none" stroke="#a3a3a3" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="738.0" y="124.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#525252" text-anchor="start">Static mode</text>
+<text x="822.0" y="124.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#737373" text-anchor="start">Vercel</text>
+<rect x="760" y="150" width="260" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<line x1="760" y1="160" x2="1020" y2="160" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="776.0" y="184.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snapshot JSON</text>
+<text x="776.0" y="203.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">web/public/snapshot</text>
+<text x="776.0" y="219.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">committed to git</text>
+<rect x="1060" y="150" width="260" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="1076.0" y="178.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">next build on Vercel</text>
+<text x="1076.0" y="197.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">VERCEL=1 sets</text>
+<text x="1076.0" y="213.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">DATA_MODE=static</text>
+<rect x="1060" y="320" width="260" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="1076.0" y="348.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Vercel edge</text>
+<text x="1076.0" y="367.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">static pages + JSON</text>
+<rect x="1060" y="480" width="260" height="60" rx="30.0" fill="#ffffff" stroke="#171717" stroke-width="1.2"/>
+<text x="1190.0" y="515.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="middle">Browser</text>
+<rect x="760" y="320" width="260" height="230" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="776.0" y="348.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Not deployed</text>
+<text x="776.0" y="367.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">FastAPI service</text>
+<text x="776.0" y="383.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Snowflake connection</text>
+<text x="776.0" y="400.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">LLM endpoint</text>
+<text x="776.0" y="417.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start"></text>
+<text x="776.0" y="433.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">The agent page shows 3</text>
+<text x="776.0" y="450.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">recorded runs, labelled as</text>
+<text x="776.0" y="467.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">recorded, not a live call.</text>
+<path d="M1020.0,200.0 L1060.0,200.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="1013.595" y="178.575" width="52.81" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="1040.0" y="193.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">bundled</text>
+<path d="M1190.0,250.0 L1190.0,320.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="1196.51" y="274.575" width="46.980000000000004" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="1220.0" y="289.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">deploy</text>
+<path d="M1190.0,410.0 L1190.0,480.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="1199.425" y="434.575" width="41.150000000000006" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="1220.0" y="449.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">HTTPS</text>
+<text x="760.0" y="640.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">The snapshot is regenerated locally with</text>
+<text x="760.0" y="656.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">python -m medgraph.snapshot and committed.</text>
+<text x="40.0" y="735.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">A static build reads lib/snapshot.ts instead of the API. Search, entity pages and proofs behave the same; only the agent changes.</text>
+</svg>
