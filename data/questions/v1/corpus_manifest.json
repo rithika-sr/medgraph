@@ -1,0 +1,76 @@
+{
+  "benchmark_version": "bench-v1",
+  "canonicalization": "medgraph-canon/1",
+  "corpus_version": "qc-v1",
+  "counts": {
+    "by_partition": {
+      "challenge": 55,
+      "demand": 480,
+      "dev": 506,
+      "heldout": 152
+    },
+    "leakage_groups_by_side": {
+      "open": 73,
+      "test": 24
+    },
+    "paraphrase_groups": 323,
+    "questions": 1193,
+    "seed_questions": 24,
+    "unique_texts": 1003
+  },
+  "dataset": {
+    "content_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+    "dataset_id": "medgraph-synthetic-field-service",
+    "dataset_version": "v1",
+    "expected_manifest": "data/manifests/medgraph-v1-seed42.json",
+    "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+    "seed": 42
+  },
+  "emerging_paraphrase_groups": [
+    "PG-CAUSE-PART-0045",
+    "PG-CHECKS-PART-0045",
+    "PG-CURRENT-PART-0045",
+    "PG-DEP-PART-0019",
+    "PG-FIX-PART-0019",
+    "PG-FIX-PART-0031",
+    "PG-FIX-PART-0045",
+    "PG-INC-INC-0039",
+    "PG-INC-INC-0044",
+    "PG-INC-INC-0047",
+    "PG-INC-INC-0049",
+    "PG-INCFIX-INC-0044",
+    "PG-INCFIX-INC-0047",
+    "PG-INCFIX-INC-0049",
+    "PG-PROC-PART-0019",
+    "PG-PROC-PART-0031",
+    "PG-PROC-PART-0045",
+    "PG-WO-WO-0072",
+    "PG-WO-WO-0076"
+  ],
+  "fingerprints": {
+    "annotations": "f044384a7abb605336c0792e06d5db7df08d5852ef83ea03c1aa7c1624367de4",
+    "benchmark": "58d30afa617fa96a74f5ce17473bd6b032929e06c993caf2e5feeca7035d2eeb",
+    "config": "33bfa58261e71e89d554101e4d93e9288f188f6519f5957e9fa0ae1a727ea7df",
+    "partitions": {
+      "challenge": "c762fad83bf6fd38cbf7524884e4715d9fed1f7bcc778da733028f4dd1fbc5f7",
+      "demand": "af6278fdf795e2f99527ed28d857072297b9335b03a5c6096006501d663bf562",
+      "dev": "71666b33c5b8b0685064b1f159d368e85045ffa3ebb3a88fcefe9f3b5b710fab",
+      "heldout": "db55ff061bbb0f99596c03001d8f625e1f2800203176386e169f0e22d892aea0"
+    },
+    "questions": "ef5c79145c4e6367160d631d8dc094dd15d080574ec7de98fe6b317dc181ebe9",
+    "splits": "87f54dc2f8770b0de536286284bb0088de8c20edc20d3aa9852a4c848383b123",
+    "taxonomy": "55d398b73c41c53d4134e48743aa53eb28b1e4a8ddd7b82ba9af7f79da4b1f38"
+  },
+  "frozen_partitions": [
+    "dev",
+    "heldout",
+    "challenge"
+  ],
+  "generation": {
+    "clock_reads": 0,
+    "generator": "medgraph.corpus.build",
+    "model_calls": 0
+  },
+  "protocol_version": "medgraph-eval-protocol/1",
+  "taxonomy_version": "intents-v1"
+}

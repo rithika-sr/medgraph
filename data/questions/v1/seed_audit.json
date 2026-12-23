@@ -1,0 +1,192 @@
+[
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-022",
+      "KA-010"
+    ],
+    "need_id": "PG-FIX-PART-0005",
+    "seed_id": "Q-001"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-001",
+      "KA-008",
+      "KA-014"
+    ],
+    "need_id": "PG-FIX-PART-0005",
+    "seed_id": "Q-002"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-SUP-KA-001",
+    "seed_id": "Q-003"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-LINEAGE-PART-0005",
+    "seed_id": "Q-004"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-020",
+      "KA-012"
+    ],
+    "need_id": "PG-CHECKS-PART-0002",
+    "seed_id": "Q-005"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-010",
+      "KA-005"
+    ],
+    "need_id": "PG-FIX-PART-0011",
+    "seed_id": "Q-006"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-005",
+      "PROC-003"
+    ],
+    "need_id": "PG-CAUSE-PART-0033",
+    "seed_id": "Q-007"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-013"
+    ],
+    "need_id": "PG-FIX-PART-0044",
+    "seed_id": "Q-008"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-013"
+    ],
+    "need_id": "PG-CHECKS-PART-0044",
+    "seed_id": "Q-009"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-016",
+      "KA-007"
+    ],
+    "need_id": "PG-FIX-PART-0038",
+    "seed_id": "Q-010"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "PROC-004",
+      "PROC-012"
+    ],
+    "need_id": "PG-PROC-PART-0005",
+    "seed_id": "Q-011"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "PROC-007"
+    ],
+    "need_id": "PG-PROC-PART-0022",
+    "seed_id": "Q-012"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-007",
+      "KA-020"
+    ],
+    "need_id": "PG-FIX-PART-0022",
+    "seed_id": "Q-013"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-021",
+      "KA-006"
+    ],
+    "need_id": "PG-FIX-PART-0024",
+    "seed_id": "Q-014"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-013",
+      "KA-024"
+    ],
+    "need_id": "PG-INC-INC-0042",
+    "seed_id": "Q-015"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-INC-INC-0022",
+    "seed_id": "Q-016"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-022"
+    ],
+    "need_id": "PG-INC-INC-0018",
+    "seed_id": "Q-017"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-AMB-BATTERY",
+    "seed_id": "Q-018"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-AMB-HEATER",
+    "seed_id": "Q-019"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "KA-020",
+      "KA-007"
+    ],
+    "need_id": "PG-OOS-DOSING",
+    "seed_id": "Q-020"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "PROC-012"
+    ],
+    "need_id": "PG-OOS-PRICING",
+    "seed_id": "Q-021"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [
+      "SYS-001"
+    ],
+    "need_id": "PG-DEP-PART-0004",
+    "seed_id": "Q-022"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-STATUS-KA-011",
+    "seed_id": "Q-023"
+  },
+  {
+    "dropped_distractors": [],
+    "kept_distractors": [],
+    "need_id": "PG-MISSING-SYS-999",
+    "seed_id": "Q-024"
+  }
+]
