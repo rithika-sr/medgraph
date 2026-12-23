@@ -29,7 +29,7 @@ type Layout = {
 const LAYOUTS: Record<"wide" | "wideCompact" | "tall", Layout> = {
   wideCompact: { w: 1000, h: 620, rx: 300, ry: 220, center: { w: 230, h: 64 }, side: 0.2, compact: true },
   wide: { w: 1000, h: 560, rx: 335, ry: 200, center: { w: 230, h: 64 }, side: 0.35, compact: false },
-  tall: { w: 600, h: 680, rx: 200, ry: 262, center: { w: 210, h: 60 }, side: 0.12, compact: true },
+  tall: { w: 600, h: 680, rx: 160, ry: 262, center: { w: 210, h: 60 }, side: 0.12, compact: true },
 };
 
 const MAX_NODES = 18;
@@ -108,7 +108,7 @@ function GraphCanvas({
             />
           );
         })}
-        {hl && <HighlightArc x1={cx} y1={cy} x2={hl.x} y2={hl.y} animate={animate} />}
+        {hl && <HighlightArc x1={cx} y1={cy} x2={hl.x} y2={hl.y} />}
         {nodes.map((n, i) => (
           <g
             key={`dot-${n.predicate}-${n.id}`}
@@ -135,7 +135,7 @@ function GraphCanvas({
           <span
             key={`p-${n.direction}-${n.predicate}-${n.inferred}`}
             aria-hidden
-            className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-paper px-1.5 font-mono text-[10px] sm:text-[11px] ${
+            className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-paper px-1.5 font-mono text-[10px] sm:text-[11px] ${
               n.inferred ? "text-accent-600" : "text-faint"
             } ${animate ? "fade-in" : ""}`}
             style={{
@@ -179,7 +179,7 @@ function GraphCanvas({
               <span className="hidden max-w-[11rem] truncate font-sans text-[11.5px] leading-4 text-muted sm:block">{n.label}</span>
             )}
             {n.id === highlight && (
-              <span className="mt-1 inline-block rounded-full bg-accent-50 px-2 py-0.5 text-[10px] text-accent-700 ring-1 ring-accent-200 sm:text-[11px]">
+              <span className="mt-1 inline-block rounded-md bg-accent-50 px-2 py-0.5 text-[10px] text-accent-700 ring-1 ring-accent-200 sm:text-[11px]">
                 inferred{highlightPredicate && !layout.compact ? ` · ${short(highlightPredicate)} \u2192 ${center.id}` : ""}
               </span>
             )}
@@ -190,7 +190,7 @@ function GraphCanvas({
 
       {/* Centre node. */}
       <div
-        className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-2xl bg-ink px-5 text-paper shadow-[0_12px_40px_-12px_rgba(11,12,12,0.45)] ${
+        className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-panel bg-ink px-5 text-paper shadow-[0_12px_40px_-12px_rgba(11,12,12,0.45)] ${
           animate ? "rise" : ""
         }`}
         style={{ left: "50%", top: "50%", minWidth: `${(layout.center.w / layout.w) * 100}%`, minHeight: `${(layout.center.h / layout.h) * 100}%` }}
@@ -214,7 +214,7 @@ function arcControl(x1: number, y1: number, x2: number, y2: number, bend = 34) {
 }
 
 /** A dashed accent arc beside a stated edge: the fact the reasoner added. */
-function HighlightArc({ x1, y1, x2, y2, animate }: { x1: number; y1: number; x2: number; y2: number; animate: boolean }) {
+function HighlightArc({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
   const { qx, qy } = arcControl(x1, y1, x2, y2);
   return (
     <path
@@ -224,7 +224,6 @@ function HighlightArc({ x1, y1, x2, y2, animate }: { x1: number; y1: number; x2:
       strokeWidth={1.8}
       strokeDasharray="5 5"
       strokeLinecap="round"
-      className={animate ? "flow" : undefined}
     />
   );
 }

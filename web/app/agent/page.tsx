@@ -4,6 +4,7 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { Container } from "@/components/container";
+import { LinkedIds } from "@/components/linked-ids";
 import { ErrorMessage, Loading } from "@/components/status";
 import { ApiError, ask, DATA_MODE, recordedAgentExamples, type AgentAnswer, type RecordedAgentRun } from "@/lib/api";
 import { SITE } from "@/lib/site";
@@ -30,8 +31,9 @@ function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-3xl">
           <header className="pb-12 pt-14 text-center sm:pt-24">
             <h1 className="text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">Ask the graph.</h1>
-            <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-muted">
-              Plain questions, answered only from read-only tools. Every call it makes is shown.
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted text-pretty">
+              The agent answers through five read-only tools. Every record it names must come from a tool result, and
+              every call it makes is shown.
             </p>
           </header>
           {children}
@@ -75,13 +77,13 @@ function LiveAgent() {
           maxLength={MAX_LENGTH}
           placeholder="What does PART-0004 depend on?"
           aria-label="Question for the agent"
-          className="h-16 w-full rounded-full border border-line bg-paper pl-6 pr-20 text-[17px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-faint focus:border-line-strong focus:shadow-[0_0_0_4px_rgba(11,12,12,0.05)]"
+          className="h-16 w-full rounded-control border border-line bg-paper pl-6 pr-20 text-[17px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-faint focus:border-line-strong focus:shadow-[0_0_0_4px_rgba(11,12,12,0.05)]"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
           aria-label={busy ? "Asking" : "Ask"}
-          className="absolute right-2.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-paper transition hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-line-strong"
+          className="absolute right-2.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-control bg-ink text-paper transition hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-line-strong"
         >
           {busy ? (
             <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-paper" />
@@ -109,7 +111,7 @@ function LiveAgent() {
         {state.status !== "idle" && <AskedQuestion question={state.question} />}
         {state.status === "loading" && (
           <p data-testid="thinking" className="mt-8 flex items-center gap-2.5 text-[15px] text-muted">
-            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-accent-500" />
+            <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-ink/50" />
             Looking it up
           </p>
         )}
@@ -132,23 +134,20 @@ function RecordedAgent() {
 
   return (
     <Shell>
-      <div data-testid="static-agent-notice" className="rounded-[24px] bg-mist px-6 py-5 text-[15px] leading-relaxed">
+      <div data-testid="static-agent-notice" className="rounded-panel border border-line px-5 py-4 text-[14px] leading-relaxed">
         <p className="font-medium">The live agent is not running in this hosted demo.</p>
-        <p className="mt-1.5 text-muted">
-          The live agent runs locally against a local model. This hosted demo shows the explorer and reasoning.
-          {SITE.repoUrl ? (
+        <p className="mt-1 text-muted">
+          It runs locally against a local model. Below are recorded runs of three questions. They are not live calls.
+          {SITE.repoUrl && (
             <>
-              {" "}See the{" "}
+              {" "}
               <a href={SITE.repoUrl} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
-                repo
-              </a>{" "}
-              to run the agent.
+                Run it yourself
+              </a>
+              .
             </>
-          ) : (
-            " See the repo to run the agent."
           )}
         </p>
-        <p className="mt-1.5 text-muted">Below are recorded runs of three questions. They are not live calls.</p>
       </div>
 
       {examples.status === "loading" && (
@@ -166,25 +165,29 @@ function RecordedAgent() {
           <Examples
             label="Recorded"
             questions={examples.data.runs.map((r) => r.question)}
-            selected={selected?.question}
+            selected={(selected ?? examples.data.runs[0])?.question}
             onPick={(q) => setSelected(examples.data.runs.find((r) => r.question === q) ?? null)}
           />
-          <section data-testid="agent-result" data-state={selected ? "recorded" : "idle"} aria-live="polite" className="mt-16">
-            {selected === null ? (
-              <p className="text-center text-sm text-muted">Pick a question to see how the agent answered it.</p>
-            ) : (
-              <>
-                <AskedQuestion question={selected.question} />
-                <p data-testid="recorded-label" className="mt-6 text-xs text-faint">
-                  Recorded example run · not a live call · {examples.data.model} · {examples.data.recorded_on}
-                </p>
-                <AgentResult result={selected.result} />
-              </>
-            )}
-          </section>
+          <RecordedRun run={selected ?? examples.data.runs[0]} model={examples.data.model} recordedOn={examples.data.recorded_on} />
         </>
       )}
     </Shell>
+  );
+}
+
+function RecordedRun({ run, model, recordedOn }: { run: RecordedAgentRun | undefined; model: string; recordedOn: string }) {
+  return (
+    <section data-testid="agent-result" data-state={run ? "recorded" : "idle"} aria-live="polite" className="mt-14">
+      {run && (
+        <>
+          <AskedQuestion question={run.question} />
+          <p data-testid="recorded-label" className="mt-3 text-xs text-faint">
+            Recorded example run · not a live call · {model} · {recordedOn}
+          </p>
+          <AgentResult result={run.result} />
+        </>
+      )}
+    </section>
   );
 }
 
@@ -212,7 +215,7 @@ function Examples({
           disabled={disabled}
           aria-pressed={selected === undefined ? undefined : selected === q}
           onClick={() => onPick(q)}
-          className="rounded-full px-3.5 py-1.5 text-[13px] text-muted ring-1 ring-line transition hover:text-ink hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:ring-ink"
+          className="rounded-md px-3.5 py-1.5 text-[13px] text-muted ring-1 ring-line transition hover:text-ink hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:ring-ink"
         >
           {q}
         </button>
@@ -223,11 +226,9 @@ function Examples({
 
 function AskedQuestion({ question }: { question: string }) {
   return (
-    <div className="flex justify-end">
-      <p
-        data-testid="asked-question"
-        className="max-w-[85%] rounded-[20px] rounded-br-md bg-ink px-5 py-3 text-[15px] leading-relaxed text-paper"
-      >
+    <div className="border-b border-line pb-5">
+      <p className="text-[12px] text-faint">Question</p>
+      <p data-testid="asked-question" className="mt-1 text-lg tracking-[-0.01em]">
         {question}
       </p>
     </div>
@@ -236,10 +237,11 @@ function AskedQuestion({ question }: { question: string }) {
 
 function AgentResult({ result }: { result: AgentAnswer }) {
   return (
-    <div className="mt-8 space-y-10">
+    <div className="mt-6 space-y-10">
       <div>
-        <p data-testid="agent-answer" className="whitespace-pre-wrap text-2xl leading-[1.45] tracking-[-0.015em] sm:text-[28px]">
-          {result.answer}
+        <p className="text-[12px] text-faint">Answer</p>
+        <p data-testid="agent-answer" className="mt-1 whitespace-pre-wrap text-2xl leading-[1.45] tracking-[-0.015em] sm:text-[26px]">
+          <LinkedIds text={result.answer} />
         </p>
         <div className="mt-5 flex items-center gap-4 text-[13px]">
           <span
@@ -250,7 +252,7 @@ function AgentResult({ result }: { result: AgentAnswer }) {
                 ? "Every entity ID in the answer appears in a tool result."
                 : "The draft named IDs no tool returned, so it was withheld."
             }
-            className={`flex items-center gap-1.5 font-medium ${result.grounded ? "text-accent-700" : "text-amber-700"}`}
+            className={`flex items-center gap-1.5 font-medium ${result.grounded ? "text-ink" : "text-amber-800"}`}
           >
             {result.grounded ? (
               <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
@@ -261,8 +263,11 @@ function AgentResult({ result }: { result: AgentAnswer }) {
             )}
             {result.grounded ? "grounded" : "ungrounded"}
           </span>
-          <span data-testid="agent-steps" className="text-muted">
-            steps: {result.steps}
+          <span className="text-muted">
+            {result.grounded ? "Every record it names came from a tool." : "The draft named records no tool returned."}
+          </span>
+          <span data-testid="agent-steps" className="text-faint">
+            {result.steps} {result.steps === 1 ? "step" : "steps"}
           </span>
         </div>
       </div>
@@ -283,7 +288,7 @@ function AgentError({ error }: { error: unknown }) {
     else title = `The agent request failed (HTTP ${error.status}).`;
   }
   return (
-    <div role="alert" data-testid="agent-error" className="rounded-[20px] border border-red-200 bg-red-50/60 px-5 py-4 text-sm">
+    <div role="alert" data-testid="agent-error" className="rounded-frame border border-red-200 bg-red-50/60 px-5 py-4 text-sm">
       <p className="font-medium text-red-900">{title}</p>
       <p className="mt-1 break-words font-mono text-xs text-red-800/80">{detail}</p>
     </div>

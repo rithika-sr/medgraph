@@ -12,7 +12,7 @@ type FactItem = { fact: string; source?: string; rule?: string; from?: string[] 
 
 export function TraceView({ trace }: { trace: AgentTraceEntry[] }) {
   return (
-    <section data-testid="agent-trace" className="rounded-[24px] bg-mist p-6 sm:p-7">
+    <section data-testid="agent-trace" className="rounded-frame bg-mist p-6 sm:p-7">
       <h2 className="text-[15px] font-medium">How it answered</h2>
       <p className="mt-1 text-[13px] text-muted">
         {trace.length === 0
@@ -34,7 +34,7 @@ export function TraceView({ trace }: { trace: AgentTraceEntry[] }) {
 
 function TraceStep({ index, entry }: { index: number; entry: AgentTraceEntry }) {
   return (
-    <div className="rounded-[16px] bg-paper px-5 py-4 shadow-[0_1px_2px_rgba(11,12,12,0.05)]">
+    <div className="rounded-panel bg-paper px-5 py-4 shadow-[0_1px_2px_rgba(11,12,12,0.05)]">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
         <span className="text-xs tabular-nums text-faint">{index}</span>
         <span data-testid="trace-tool" className="font-mono text-sm font-medium">{entry.tool}</span>
@@ -57,7 +57,7 @@ function TraceStep({ index, entry }: { index: number; entry: AgentTraceEntry }) 
             <span aria-hidden className="inline-block transition-transform duration-200 group-open:rotate-90">›</span>
             Raw result
           </summary>
-          <pre className="mt-2 max-h-64 overflow-auto rounded-xl bg-mist p-3 font-mono text-xs leading-relaxed">
+          <pre className="mt-2 max-h-64 overflow-auto rounded-panel bg-mist p-3 font-mono text-xs leading-relaxed">
             {JSON.stringify(entry.result, null, 2)}
           </pre>
         </details>
@@ -73,7 +73,7 @@ function Args({ args }: { args: AgentTraceEntry["args"] }) {
       {Object.entries(args).map(([key, value]) => (
         <code
           key={key}
-          className="rounded-full bg-mist px-2 py-0.5 font-mono text-[11.5px] text-muted"
+          className="rounded-md bg-mist px-2 py-0.5 font-mono text-[11.5px] text-muted"
         >
           {key}={typeof value === "string" ? value : JSON.stringify(value)}
         </code>
@@ -105,7 +105,7 @@ function FoundBadge({ found }: { found: boolean }) {
     <span
       data-testid="found-badge"
       data-found={found}
-      className={`inline-block rounded-full px-2 py-0.5 font-mono text-[11.5px] ${
+      className={`inline-block rounded-md px-2 py-0.5 font-mono text-[11.5px] ${
         found ? "bg-accent-50 text-accent-700" : "bg-amber-50 text-amber-800"
       }`}
     >

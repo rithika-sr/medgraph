@@ -3,16 +3,21 @@
 /*
  * Light only. Ink on white, a warm grey scale for structure, and one accent
  * (a deep teal) reserved for what the system derived: inferred facts,
- * grounded answers, focus. Everything else stays monochrome.
+ * grounded answers. Everything else stays monochrome.
  */
 @theme {
-  --color-ink: #0b0c0c;
+  /* Neutrals. muted and faint both pass WCAG AA (4.5:1) as text on paper and mist. */
+  --color-ink: #171717;
   --color-paper: #ffffff;
-  --color-mist: #f6f6f4;
-  --color-line: #e8e8e5;
-  --color-line-strong: #d6d6d2;
-  --color-muted: #6b6c69;
-  --color-faint: #9a9b97;
+  --color-mist: #f7f7f7;
+  --color-line: #e5e5e5;
+  --color-line-strong: #d4d4d4;
+  --color-muted: #525252;
+  --color-faint: #6e6e6e;
+
+  /* Functional state colours, used only for status. */
+  --color-ok: #15803d;
+  --color-bad: #b91c1c;
 
   --color-accent-50: #eef6f5;
   --color-accent-100: #d6ebe8;
@@ -28,6 +33,11 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Three radii: controls, panels, and the larger demo frames. */
+  --radius-control: 10px;
+  --radius-panel: 12px;
+  --radius-frame: 16px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -49,11 +59,12 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent-100);
+  background: var(--color-line);
 }
 
+/* Focus is neutral: the accent is reserved for derived knowledge. */
 :focus-visible {
-  outline: 2px solid var(--color-accent-500);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
   border-radius: 6px;
 }

@@ -2,290 +2,252 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ArrowLink, PrimaryLink, SecondaryLink } from "@/components/buttons";
+import { Architecture as SystemDiagram } from "@/components/architecture";
 import { Container } from "@/components/container";
-import { EntityGraph } from "@/components/entity-graph";
-import { GraphLegend } from "@/components/graph-legend";
-import { TripleView } from "@/components/term";
-import type { AgentAnswer, ClassName, EntityDetail, InferredFact, Reasoning } from "@/lib/api";
-import { CLASS_INFO } from "@/lib/classes";
-import { labelMap, neighborsFrom } from "@/lib/graph";
-import { RULES } from "@/lib/rdf";
-import { SITE } from "@/lib/site";
-// The landing page shows real records, read at build time from the same
-// snapshot the static site serves (generated from the seed-42 data).
-import agentExamples from "@/public/snapshot/agent-examples.json";
-import sys005 from "@/public/snapshot/entity/ProductSystem/SYS-005.json";
-import manifest from "@/public/snapshot/manifest.json";
-import sys005Reasoning from "@/public/snapshot/reason/ProductSystem/SYS-005.json";
+import { LinkedIds } from "@/components/linked-ids";
+import { ReasoningDemo } from "@/components/reasoning-demo";
+import type { ClassName } from "@/lib/api";
+import { DEMO, DEMO_RUN, TOTALS } from "@/lib/demo";
+import { parseTerm, predicateText, RULES } from "@/lib/rdf";
 import searchIndex from "@/public/snapshot/search-index.json";
 
-const entity = sys005 as unknown as EntityDetail;
-const reasoning = sys005Reasoning as unknown as Reasoning;
-const HERO_INFERRED = "SITE-001";
-const proof = reasoning.inferred.find(
-  (f) => f.triple.s === "id:HospitalSite/SITE-001" && f.triple.p === "med:hostsSystem",
-) as InferredFact;
-const run = agentExamples.runs[0] as { question: string; result: AgentAnswer };
-const entityTotal = Object.values(manifest.entities).reduce((a, b) => a + b, 0);
 const fmt = (n: number) => n.toLocaleString("en-US");
-const delay = (s: number) => ({ ["--delay" as string]: `${s}s` });
+const CLASS_OF = new Map(searchIndex.map((r) => [r.id, r.class as ClassName]));
+const LABEL_OF = new Map(searchIndex.map((r) => [r.id, r.label]));
 
 export default function Home() {
   return (
     <main>
       <Hero />
-      <Pillars />
-      <Numbers />
-      <Closing />
+      <AgentSection />
+      <Scale />
+      <Architecture />
+      <Paths />
     </main>
   );
 }
 
 function Hero() {
   return (
-    <section className="overflow-hidden">
-      <Container className="pt-20 text-center sm:pt-28">
-        <h1 className="rise mx-auto max-w-4xl text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-7xl">
-          Field-service knowledge,
-          <br />
-          <span className="text-muted">with the proof attached.</span>
-        </h1>
-        <p className="rise mx-auto mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" style={delay(0.08)}>
-          {SITE.name} links every site, system, part and incident into one graph, works out what follows, and answers
-          only from what it can show.
-        </p>
-        <div className="rise mt-10 flex flex-wrap justify-center gap-3" style={delay(0.16)}>
-          <PrimaryLink href="/explore">Explore the graph</PrimaryLink>
-          <SecondaryLink href="/agent">Ask the agent</SecondaryLink>
-        </div>
-      </Container>
-
-      <Container className="mt-16 sm:mt-24">
-        <div
-          data-testid="hero-graph"
-          className="rise rounded-[28px] border border-line bg-paper p-3 shadow-[0_30px_80px_-40px_rgba(11,12,12,0.25)] sm:p-4"
-          style={delay(0.22)}
+    <section aria-labelledby="hero-title">
+      <Container className="pt-12 text-center sm:pt-16">
+        <h1
+          id="hero-title"
+          className="rise mx-auto max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-[4rem]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-3 pt-1 text-[13px] sm:px-4">
-            <p>
-              <span className="font-mono">SYS-005</span>
-              <span className="text-muted"> · {entity.entity.model_name as string}</span>
-            </p>
-            <GraphLegend />
-          </div>
-          <div className="rounded-[20px] bg-mist px-2 py-8 sm:px-6 sm:py-10">
-            <EntityGraph
-              center={{ id: "SYS-005", class: "ProductSystem", label: "Ventilator" }}
-              neighbors={neighborsFrom(reasoning.entity, entity.relationships, [], labelMap(searchIndex))}
-              highlight={HERO_INFERRED}
-              highlightPredicate="med:hostsSystem"
-              animate
-            />
-          </div>
-        </div>
-        <p className="mx-auto mt-6 max-w-lg text-center text-sm leading-relaxed text-muted">
-          One ventilator and everything it touches. The dashed line is a fact nobody wrote down: the reasoner derived
-          it, and can show why.{" "}
-          <Link
-            href="/entity/ProductSystem/SYS-005"
-            className="text-ink underline decoration-line-strong underline-offset-4 transition hover:decoration-ink"
-          >
-            Open this record
-          </Link>
+          Knowledge that shows its work.
+        </h1>
+        <p className="rise mx-auto mt-5 max-w-[40rem] text-lg leading-relaxed text-muted text-pretty" style={delay(0.06)}>
+          MedGraph connects field-service records into a knowledge graph, derives new facts with explicit rules, and
+          answers questions only from what it can prove.
         </p>
-      </Container>
-    </section>
-  );
-}
-
-function Pillars() {
-  return (
-    <section aria-label="What it does" className="mt-32 space-y-32 sm:mt-44 sm:space-y-44">
-      <Pillar
-        title="Every record, connected."
-        body={`Nine kinds of record, ${fmt(entityTotal)} entities, linked the way field work actually flows.`}
-        href="/explore"
-        cta="Explore the graph"
-        visual={<TypesVisual />}
-      />
-      <Pillar
-        title="Inferences you can audit."
-        body="Three rules, applied once. Every new fact carries the facts and the axiom it came from."
-        href="/entity/ProductSystem/SYS-005"
-        cta="See a proof"
-        visual={<ProofVisual />}
-        flip
-      />
-      <Pillar
-        title="Answers that cite their sources."
-        body="A local model answers through read-only tools. If it names anything no tool returned, the answer is withheld."
-        href="/agent"
-        cta="Ask the agent"
-        visual={<AgentVisual />}
-      />
-    </section>
-  );
-}
-
-function Pillar({
-  title,
-  body,
-  href,
-  cta,
-  visual,
-  flip = false,
-}: {
-  title: string;
-  body: string;
-  href: string;
-  cta: string;
-  visual: ReactNode;
-  flip?: boolean;
-}) {
-  return (
-    <Container className={`reveal grid items-center gap-12 lg:gap-20 ${flip ? "lg:grid-cols-[7fr_5fr]" : "lg:grid-cols-[5fr_7fr]"}`}>
-      <div className={`max-w-md ${flip ? "lg:order-2" : ""}`}>
-        <h2 className="text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
-        <p className="mt-5 text-lg leading-relaxed text-muted">{body}</p>
-        <div className="mt-8">
-          <ArrowLink href={href}>{cta}</ArrowLink>
-        </div>
-      </div>
-      <div className={flip ? "lg:order-1" : ""}>{visual}</div>
-    </Container>
-  );
-}
-
-function Frame({ children }: { children: ReactNode }) {
-  return <div className="rounded-[24px] bg-mist p-3 sm:p-4">{children}</div>;
-}
-
-function TypesVisual() {
-  const types = Object.entries(manifest.entities) as [ClassName, number][];
-  return (
-    <Frame>
-      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] bg-line sm:grid-cols-3">
-        {types.map(([name, count]) => (
-          <li key={name} className="bg-paper">
-            <Link href={`/entities/${name}`} className="block px-5 py-6 transition-colors hover:bg-mist/60">
-              <span className="block text-3xl font-semibold tracking-[-0.03em] tabular-nums">{count}</span>
-              <span className="mt-1 block text-sm text-muted">{CLASS_INFO[name].title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Frame>
-  );
-}
-
-function ProofVisual() {
-  return (
-    <Frame>
-      <div className="rounded-[16px] bg-paper p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded-full bg-accent-50 px-2.5 py-1 font-mono text-[11px] text-accent-700">
-            inferred · {proof.rule} {RULES[proof.rule].name}
-          </span>
-          <span className="text-xs text-faint">1 of {reasoning.inferred.length} for SYS-005</span>
-        </div>
-        <div className="mt-6">
-          <TripleView {...proof.triple} size="lg" />
-        </div>
-        <div className="mt-8 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
-          <ProofPart label="Because the data says">
-            {proof.from.map((t) => (
-              <TripleView key={`${t.s}${t.p}${t.o}`} {...t} />
-            ))}
-          </ProofPart>
-          <ProofPart label="And the ontology says">
-            {proof.axioms.map((t) => (
-              <TripleView key={`${t.s}${t.p}${t.o}`} {...t} />
-            ))}
-          </ProofPart>
-        </div>
-      </div>
-    </Frame>
-  );
-}
-
-function ProofPart({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="text-xs text-muted">{label}</p>
-      <div className="mt-2 space-y-1">{children}</div>
-    </div>
-  );
-}
-
-function AgentVisual() {
-  const step = run.result.trace[0];
-  const args = typeof step.args === "string" ? step.args : Object.values(step.args).join(", ");
-  return (
-    <Frame>
-      <div className="space-y-3">
-        <p className="ml-auto w-fit max-w-[85%] rounded-[18px] rounded-br-md bg-ink px-4 py-2.5 text-[15px] text-paper">
-          {run.question}
-        </p>
-        <div className="rounded-[16px] bg-paper p-6 sm:p-7">
-          <p className="text-lg leading-relaxed tracking-[-0.01em]">{run.result.answer}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5 text-[13px]">
-            <GroundedMark />
-            <span className="break-all font-mono text-muted">
-              {step.tool}({args})
-            </span>
-          </div>
-        </div>
-        <p className="px-1 text-xs text-faint">Recorded from the local agent ({agentExamples.model}).</p>
-      </div>
-    </Frame>
-  );
-}
-
-function GroundedMark() {
-  return (
-    <span className="flex items-center gap-1.5 text-accent-700">
-      <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      Grounded
-    </span>
-  );
-}
-
-function Numbers() {
-  const stats = [
-    { value: fmt(manifest.graph.asserted), label: "Facts stated in the data" },
-    { value: fmt(manifest.graph.inferred), label: "Facts inferred, each with its proof" },
-    { value: "3", label: "Rules, small enough to explain" },
-    { value: "0", label: "Write paths. Read-only by design" },
-  ];
-  return (
-    <section aria-label="In numbers" className="mt-32 sm:mt-44">
-      <Container className="reveal">
-        <dl className="grid grid-cols-2 gap-y-12 border-t border-line pt-14 lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="flex flex-col pr-6">
-              <dt className="order-2 mt-3 max-w-[15rem] text-sm leading-relaxed text-muted">{s.label}</dt>
-              <dd className="order-1 text-5xl font-semibold tracking-[-0.04em] tabular-nums sm:text-6xl">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Container>
-    </section>
-  );
-}
-
-function Closing() {
-  return (
-    <section className="mt-32 sm:mt-44">
-      <Container className="reveal text-center">
-        <h2 className="mx-auto max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-balance sm:text-5xl">
-          Follow one record from data to proof.
-        </h2>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <PrimaryLink href="/entity/ProductSystem/SYS-005">Open SYS-005</PrimaryLink>
+        <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={delay(0.12)}>
+          <PrimaryLink href="/explore">Explore the graph</PrimaryLink>
           <SecondaryLink href="/about">How it works</SecondaryLink>
         </div>
+      </Container>
+      <Container className="rise mt-12 sm:mt-14">
+        <ReasoningDemo demo={DEMO} />
+        <p className="mt-4 text-center text-[13px] text-faint">
+          Real records from the synthetic dataset. Select a record to open it.
+        </p>
+      </Container>
+    </section>
+  );
+}
+
+function delay(s: number) {
+  return { ["--delay" as string]: `${s}s` };
+}
+
+// --- The agent, answering about the same chain --------------------------------
+
+type EvidenceRow = { fact: string; source: "asserted" | "inferred"; rule?: string; from?: string[] };
+
+function AgentSection() {
+  const step = DEMO_RUN.result.trace[0];
+  const evidence = ((step.result?.outgoing ?? []) as EvidenceRow[]).map((row) => {
+    const [s, p, o] = row.fact.split(" ");
+    return { ...row, s, p, o };
+  });
+  const args = typeof step.args === "string" ? step.args : Object.values(step.args).join(", ");
+
+  return (
+    <section aria-labelledby="agent-title" className="mt-32 sm:mt-44">
+      <Container className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+        <div className="max-w-md lg:pt-6">
+          <h2 id="agent-title" className="text-4xl font-semibold leading-[1.06] tracking-[-0.035em] text-balance sm:text-5xl">
+            Ask a question. Follow the evidence.
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-muted">
+            The agent reaches the graph only through five read-only tools. If its answer names a record that no tool
+            returned, the answer is withheld.
+          </p>
+          <div className="mt-8">
+            <ArrowLink href="/agent">Ask the graph</ArrowLink>
+          </div>
+        </div>
+
+        <figure data-testid="landing-agent" className="rounded-frame bg-mist p-2 sm:p-3">
+          <div className="rounded-panel border border-line bg-paper">
+            <div className="border-b border-line px-5 py-4 sm:px-7">
+              <p className="text-[12px] text-faint">Question</p>
+              <p className="mt-1 text-lg tracking-[-0.01em]">{DEMO_RUN.question}</p>
+            </div>
+            <div className="px-5 py-5 sm:px-7">
+              <p className="text-[12px] text-faint">Answer</p>
+              <p className="mt-1 text-xl leading-relaxed tracking-[-0.015em]">
+                <LinkedIds text={DEMO_RUN.result.answer} />
+              </p>
+            </div>
+            <div className="border-t border-line px-5 py-5 sm:px-7">
+              <p className="text-[12px] text-faint">
+                Evidence from <span className="font-mono">{step.tool}</span>
+              </p>
+              <ul className="mt-3 space-y-3">
+                {evidence.map((row) => (
+                  <li
+                    key={row.fact}
+                    className={`border-l-2 pl-4 ${row.source === "inferred" ? "border-dashed border-accent-500" : "border-ink"}`}
+                  >
+                    <p className="text-[15px]">
+                      {LABEL_OF.get(idPart(row.s))} {predicateText(row.p)} <EntityLink id={idPart(row.o)} />
+                    </p>
+                    {row.source === "inferred" ? (
+                      <p className="mt-0.5 text-[12px] text-accent-700">
+                        Inferred by {row.rule} · {RULES[row.rule ?? ""]?.name}, from {row.from?.length} stated facts. The
+                        chain shown above.
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-[12px] text-faint">Stated in the data</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 break-all font-mono text-[12px] text-faint">
+                {step.tool}({args})
+              </p>
+            </div>
+          </div>
+          <figcaption className="px-2 pb-1 pt-3 text-[12px] text-faint">
+            Recorded run of the local agent ({DEMO_RUN.model}, {DEMO_RUN.recordedOn}). Not a live call.
+          </figcaption>
+        </figure>
+      </Container>
+    </section>
+  );
+}
+
+function idPart(curie: string): string {
+  const term = parseTerm(curie);
+  return term.kind === "entity" ? term.id : curie;
+}
+
+function EntityLink({ id }: { id: string }) {
+  const cls = CLASS_OF.get(id);
+  const label = LABEL_OF.get(id);
+  if (!cls) return <span className="font-mono">{id}</span>;
+  return (
+    <Link
+      href={`/entity/${cls}/${id}`}
+      title={id}
+      className="underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+    >
+      {label ? label.charAt(0).toLowerCase() + label.slice(1) : id}
+    </Link>
+  );
+}
+
+// --- Scale, said once -----------------------------------------------------------
+
+function Scale() {
+  const rules = [
+    { id: "R1", what: "by following chains", n: TOTALS.byRule.R1 },
+    { id: "R2", what: "from inverse relationships", n: TOTALS.byRule.R2 },
+    { id: "R3", what: "from the class hierarchy", n: TOTALS.byRule.R3 },
+  ];
+  return (
+    <section aria-labelledby="scale-title" className="mt-32 sm:mt-44">
+      <Container>
+        <div className="border-t border-line pt-14 sm:pt-20">
+          <h2 id="scale-title" className="max-w-4xl text-3xl font-semibold leading-[1.15] tracking-[-0.03em] text-balance sm:text-[2.75rem]">
+            {fmt(TOTALS.asserted)} facts were stated. The reasoner derived{" "}
+            <span className="text-accent-700">{fmt(TOTALS.inferred)} more</span>, and kept a proof for every one.
+          </h2>
+          <dl className="mt-12 grid gap-8 sm:grid-cols-3">
+            {rules.map((r) => (
+              <div key={r.id} className="border-l border-line pl-5">
+                <dt className="text-[13px] text-muted">
+                  <span className="font-mono text-faint">{r.id}</span> {r.what}
+                </dt>
+                <dd className="mt-1 text-3xl font-semibold tracking-[-0.03em] tabular-nums">{fmt(r.n)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-10 max-w-2xl text-[15px] leading-relaxed text-muted">
+            Inferred facts live in a separate graph from stated ones, so the two never blur. Counts come from the{" "}
+            {fmt(TOTALS.entities)} records in the seed-42 dataset.
+          </p>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+// --- Architecture ----------------------------------------------------------------
+
+function Architecture() {
+  return (
+    <section aria-labelledby="arch-title" className="mt-32 sm:mt-44">
+      <Container>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <h2 id="arch-title" className="max-w-xl text-4xl font-semibold leading-[1.06] tracking-[-0.035em] sm:text-5xl">
+            How the pieces fit.
+          </h2>
+          <ArrowLink href="/about">Read the details</ArrowLink>
+        </div>
+        <div className="mt-12">
+          <SystemDiagram />
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+// --- Where to go next -------------------------------------------------------------
+
+function Paths() {
+  const paths: { href: string; title: string; note: ReactNode }[] = [
+    { href: "/explore", title: "Explore the relationships", note: `${fmt(TOTALS.entities)} records, ${TOTALS.kinds} kinds` },
+    { href: `/entity/Part/${DEMO.records[0].id}#reasoning-heading`, title: "Inspect a proof", note: `${DEMO.records[0].name}, ${DEMO.inferredForSubject} inferences` },
+    { href: "/agent", title: "Ask the graph a question", note: "Recorded runs, or live when run locally" },
+  ];
+  return (
+    <section aria-labelledby="paths-title" className="mt-32 sm:mt-44">
+      <Container>
+        <h2 id="paths-title" className="sr-only">
+          Start exploring
+        </h2>
+        <ul className="border-t border-line">
+          {paths.map((p) => (
+            <li key={p.href} className="border-b border-line">
+              <Link
+                href={p.href}
+                className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-7 transition-colors sm:py-9"
+              >
+                <span className="text-2xl font-semibold tracking-[-0.03em] transition-transform duration-200 group-hover:translate-x-1 sm:text-4xl">
+                  {p.title}
+                </span>
+                <span className="flex items-center gap-4 text-[15px] text-muted">
+                  {p.note}
+                  <span aria-hidden className="text-faint transition-colors group-hover:text-ink">
+                    →
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </Container>
     </section>
   );

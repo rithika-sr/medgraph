@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const BASE =
-  "inline-flex h-12 items-center rounded-full px-7 text-[15px] font-medium transition active:scale-[0.98]";
+  "inline-flex h-11 items-center rounded-control px-5 text-[15px] font-medium transition active:scale-[0.98]";
 
 export function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
   return (

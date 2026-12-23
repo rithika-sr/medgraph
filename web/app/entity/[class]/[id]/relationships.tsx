@@ -31,7 +31,7 @@ export function Relationships({ relationships }: { relationships: Relationship[]
                   key={`${rel.class}/${rel.id}`}
                   href={`/entity/${rel.class}/${rel.id}`}
                   title={rel.class}
-                  className="rounded-full bg-mist px-2.5 py-1 font-mono text-[12.5px] transition-colors hover:bg-line"
+                  className="rounded-md bg-mist px-2 py-1 font-mono text-[12.5px] transition-colors hover:bg-line"
                 >
                   {rel.id}
                 </Link>

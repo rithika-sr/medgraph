@@ -2,17 +2,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Architecture } from "@/components/architecture";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
-import { SITE } from "@/lib/site";
+import { TOTALS } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "How it works" };
 
-const LAYERS: { step: string; title: string; body: ReactNode }[] = [
-  { step: "Data", title: "One seeded generator", body: "Invents the whole field-service world, then loads Snowflake and builds the graph from the same records." },
-  { step: "Graph", title: "An OWL ontology", body: "Types every record and relationship. SHACL shapes check the data before anything else runs." },
-  { step: "Reasoner", title: "Three rules, one pass", body: "Transitivity, inverses and subclasses. Every inferred fact keeps the facts and axioms behind it." },
-  { step: "Agent", title: "A local model, checked in code", body: "Calls typed read-only tools. Any answer naming an ID no tool returned is withheld." },
+const RULES_DETAIL: { id: string; name: string; does: string; applies: string; example: { href: string; text: string } }[] = [
+  {
+    id: "R1",
+    name: "Transitive",
+    does: "Follows a chain through a middle record.",
+    applies: "depends on, supersedes",
+    example: { href: "/entity/Part/PART-0004#reasoning-heading", text: "Collimator assembly depends on detector array" },
+  },
+  {
+    id: "R2",
+    name: "Inverse",
+    does: "States each relationship from both ends.",
+    applies: "6 inverse pairs, such as installed at and hosts system",
+    example: { href: "/entity/ProductSystem/SYS-005#reasoning-heading", text: "Site SITE-001 hosts system SYS-005" },
+  },
+  {
+    id: "R3",
+    name: "Subclass",
+    does: "Places a record in every class above its own.",
+    applies: "the class hierarchy, such as part, equipment, business entity",
+    example: { href: "/entity/FieldServiceEngineer/FSE-001#reasoning-heading", text: "Engineer FSE-001 is a person" },
+  },
 ];
 
 const CHOICES: { title: string; choice: ReactNode; tradeoff: string }[] = [
@@ -58,17 +76,48 @@ export default function AboutPage() {
   return (
     <main>
       <Container>
-        <PageHeader title="How it works." description={`${SITE.name} in four layers, and the choices behind them.`} />
+        <PageHeader
+          title="How it works."
+          description="Generated records become a graph, the graph is reasoned over, and every answer is checked against it."
+        />
 
-        <ol className="grid gap-px overflow-hidden rounded-[24px] bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
-          {LAYERS.map((layer) => (
-            <li key={layer.step} className="bg-paper p-7">
-              <p className="font-mono text-xs text-accent-700">{layer.step}</p>
-              <h2 className="mt-10 text-lg font-medium tracking-[-0.01em]">{layer.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{layer.body}</p>
-            </li>
-          ))}
-        </ol>
+        <section aria-labelledby="system-heading">
+          <h2 id="system-heading" className="sr-only">
+            The system
+          </h2>
+          <Architecture />
+        </section>
+
+        <section aria-labelledby="rules-heading" className="mt-28">
+          <h2 id="rules-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            Three rules. Nothing hidden.
+          </h2>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">
+            The reasoner reads only stated facts, writes its conclusions to a separate graph, and records which facts and
+            which ontology axiom produced each one.
+          </p>
+          <dl className="mt-10 border-t border-line">
+            {RULES_DETAIL.map((rule) => (
+              <div key={rule.id} className="grid gap-3 border-b border-line py-8 md:grid-cols-[14rem_1fr_1fr_6rem] md:gap-10">
+                <dt className="text-[15px] font-medium">
+                  <span className="mr-2 font-mono text-[13px] text-faint">{rule.id}</span>
+                  {rule.name}
+                </dt>
+                <dd className="text-[15px] leading-relaxed">
+                  {rule.does} <span className="text-muted">Applies to {rule.applies}.</span>
+                </dd>
+                <dd className="text-[15px] leading-relaxed">
+                  <Link href={rule.example.href} className="underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                    {rule.example.text}
+                  </Link>
+                </dd>
+                <dd className="text-[15px] tabular-nums text-muted md:text-right">
+                  {TOTALS.byRule[rule.id].toLocaleString("en-US")} facts
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <section aria-labelledby="choices-heading" className="mt-28">
           <h2 id="choices-heading" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">

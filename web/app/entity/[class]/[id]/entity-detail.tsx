@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import { Container } from "@/components/container";
 import { EntityGraph } from "@/components/entity-graph";
@@ -41,6 +41,42 @@ export function EntityDetail() {
   const reasonRequest = useMemo(() => (valid ? () => reason(className, id) : null), [valid, className, id]);
   const entity = useApi(entityRequest);
   const reasoning = useApi(reasonRequest);
+
+  // Names for every record this page mentions, fetched once and shared by the graph and the proofs.
+  const record = entity.status === "ok" ? entity.data : null;
+  const facts = reasoning.status === "ok" ? reasoning.data : null;
+  const labelClasses = useMemo(() => {
+    if (!record) return "";
+    const set = new Set<ClassName>(record.relationships.map((r) => r.class));
+    set.add(record.entity.class);
+    for (const fact of facts?.inferred ?? []) {
+      for (const term of [fact.triple.s, fact.triple.o]) {
+        const parsed = parseTerm(term);
+        if (parsed.kind === "entity") set.add(parsed.className);
+      }
+    }
+    return [...set].sort().join(",");
+  }, [record, facts]);
+  const labelsRequest = useMemo(
+    () =>
+      labelClasses
+        ? () =>
+            Promise.all(labelClasses.split(",").map((c) => listEntities(c as ClassName, 500))).then((lists) =>
+              labelMap(lists.flat()),
+            )
+        : null,
+    [labelClasses],
+  );
+  const labelsState = useApi(labelsRequest);
+
+  // Links such as #reasoning-heading point below content that loads after the page;
+  // scroll to the target once it exists.
+  useEffect(() => {
+    if (reasoning.status !== "ok") return;
+    const target = window.location.hash.slice(1);
+    if (target) document.getElementById(target)?.scrollIntoView();
+  }, [reasoning.status]);
+  const labels = labelsState.status === "ok" ? labelsState.data : undefined;
 
   if (!validClass) {
     return (
@@ -117,6 +153,7 @@ export function EntityDetail() {
               id={id}
               record={entity.data}
               reasoning={reasoning.status === "ok" ? reasoning.data : null}
+              labels={labels}
             />
           )}
         </section>
@@ -134,7 +171,7 @@ export function EntityDetail() {
             ) : (
               <ErrorMessage title="Could not load reasoning" error={reasoning.error} />
             ))}
-          {reasoning.status === "ok" && <ReasoningView key={reasoning.data.entity} reasoning={reasoning.data} />}
+          {reasoning.status === "ok" && <ReasoningView key={reasoning.data.entity} reasoning={reasoning.data} labels={labels} />}
         </section>
       </Container>
     </main>
@@ -166,7 +203,7 @@ function EntityHeader({ record }: { record: EntityRecord }) {
         </h1>
       </div>
       {attributes.length > 0 && (
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-px overflow-hidden rounded-[20px] bg-line ring-1 ring-line">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-px overflow-hidden rounded-frame bg-line ring-1 ring-line">
           {attributes.map(([key, value]) => (
             <div key={key} className="bg-paper px-5 py-4">
               <dt className="text-xs text-muted">{humanize(key)}</dt>
@@ -206,29 +243,16 @@ function Connections({
   id,
   record,
   reasoning,
+  labels,
 }: {
   className: ClassName;
   id: string;
   record: EntityRecord;
   reasoning: Reasoning | null;
+  labels: ReadonlyMap<string, string> | undefined;
 }) {
-  const classes = useMemo(() => {
-    const set = new Set<ClassName>(record.relationships.map((r) => r.class));
-    for (const fact of reasoning?.inferred ?? []) {
-      for (const term of [fact.triple.s, fact.triple.o]) {
-        const parsed = parseTerm(term);
-        if (parsed.kind === "entity") set.add(parsed.className);
-      }
-    }
-    return [...set].sort();
-  }, [record, reasoning]);
-  const labelsRequest = useMemo(
-    () => () => Promise.all(classes.map((c) => listEntities(c, 500))).then((lists) => labelMap(lists.flat())),
-    [classes],
-  );
-  const labels = useApi(labelsRequest);
   const curie = reasoning?.entity ?? `id:${className}/${id}`;
-  const neighbors = neighborsFrom(curie, record.relationships, reasoning?.inferred ?? [], labels.status === "ok" ? labels.data : undefined);
+  const neighbors = neighborsFrom(curie, record.relationships, reasoning?.inferred ?? [], labels);
   const label = Object.entries(record.entity).find(([key, value]) => !["id", "class"].includes(key) && !key.endsWith("_id") && typeof value === "string")?.[1] as
     | string
     | undefined;
@@ -236,10 +260,10 @@ function Connections({
   if (neighbors.length === 0) return <Notice title="No connected records." />;
   return (
     <div className="space-y-6">
-      <div className="rounded-[24px] bg-mist px-2 py-8 sm:px-6 sm:py-10">
+      <div className="rounded-frame bg-mist px-2 py-8 sm:px-6 sm:py-10">
         <EntityGraph center={{ id, class: className, label: label && label.length <= 26 ? label : undefined }} neighbors={neighbors} />
       </div>
-      <details className="group rounded-[20px] ring-1 ring-line">
+      <details className="group rounded-frame ring-1 ring-line">
         <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm [&::-webkit-details-marker]:hidden">
           <span>
             All {record.relationships.length} stated {record.relationships.length === 1 ? "connection" : "connections"}

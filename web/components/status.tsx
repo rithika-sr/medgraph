@@ -14,7 +14,7 @@ export function Loading({ what }: { what: string }) {
 export function ErrorMessage({ title, error }: { title: string; error: Error }) {
   const detail = error instanceof ApiError && error.status ? `${error.detail} (HTTP ${error.status})` : error.message;
   return (
-    <div role="alert" className="rounded-2xl border border-red-200 bg-red-50/60 px-5 py-4 text-sm">
+    <div role="alert" className="rounded-panel border border-red-200 bg-red-50/60 px-5 py-4 text-sm">
       <p className="font-medium text-red-900">{title}</p>
       <p className="mt-1 break-words text-red-800/80">{detail}</p>
     </div>
@@ -24,7 +24,7 @@ export function ErrorMessage({ title, error }: { title: string; error: Error }) 
 /** A calm notice for expected outcomes: unknown type, bad ID, not found, no results. */
 export function Notice({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-mist px-5 py-4 text-sm">
+    <div className="rounded-panel bg-mist px-5 py-4 text-sm">
       <p className="font-medium">{title}</p>
       {children && <div className="mt-1.5 leading-relaxed text-muted">{children}</div>}
     </div>

@@ -1,9 +1,9 @@
 /** Product framing shared by the header, footer, landing and about pages. */
 export const SITE = {
   name: "MedGraph",
-  tagline: "Field-service knowledge, with the proof attached.",
+  tagline: "Knowledge that shows its work.",
   description:
-    "A knowledge graph for medical-device field service. It links sites, systems, parts and incidents, infers what follows, and answers questions only from what it can show.",
+    "A knowledge graph for an invented medical-device field-service company. It links records, derives new facts with explicit rules, proves each one, and answers questions only from what it can show.",
   author: "Rithika Sankar Rajeswari",
   // Public repository; the footer and agent page link to it when set.
   repoUrl: "https://github.com/rithika-sr/medgraph" as string | null,
@@ -11,16 +11,16 @@ export const SITE = {
 
 export const NAV = [
   { href: "/explore", label: "Explore" },
-  { href: "/entity/ProductSystem/SYS-005", label: "Reasoning" },
-  { href: "/agent", label: "Agent" },
+  { href: "/search", label: "Search" },
+  { href: "/agent", label: "Ask" },
   { href: "/about", label: "How it works" },
 ] as const;
 
-/** Which nav item a path belongs to. The Reasoning item stands for entity pages. */
+/** Which nav item a path belongs to. Record pages and type lists sit under Explore. */
 export function navSection(pathname: string): string {
   if (pathname.startsWith("/agent")) return "/agent";
   if (pathname.startsWith("/about")) return "/about";
-  if (pathname.startsWith("/entity/")) return "/entity/ProductSystem/SYS-005";
-  if (/^\/(explore|search|entities)(\/|$)/.test(pathname)) return "/explore";
+  if (pathname.startsWith("/search")) return "/search";
+  if (/^\/(explore|entities|entity)(\/|$)/.test(pathname)) return "/explore";
   return "";
 }

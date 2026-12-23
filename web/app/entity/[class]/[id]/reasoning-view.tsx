@@ -4,16 +4,16 @@ import { useState, type ReactNode } from "react";
 
 import { TripleView } from "@/components/term";
 import type { InferredFact, Reasoning, Triple } from "@/lib/api";
-import { RULES, ruleLabel } from "@/lib/rdf";
+import { factSentence, RULES, ruleLabel } from "@/lib/rdf";
 
 const RULE_ORDER = ["R1", "R2", "R3"];
 
 /** Stated facts and inferred facts, side by side. */
-export function ReasoningView({ reasoning }: { reasoning: Reasoning }) {
+export function ReasoningView({ reasoning, labels }: { reasoning: Reasoning; labels?: ReadonlyMap<string, string> }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <AssertedPanel facts={reasoning.asserted} />
-      <InferredPanel facts={reasoning.inferred} />
+      <InferredPanel facts={reasoning.inferred} labels={labels} />
     </div>
   );
 }
@@ -34,7 +34,7 @@ function PanelHeader({ title, count, note, action }: { title: string; count: num
 
 function AssertedPanel({ facts }: { facts: Triple[] }) {
   return (
-    <section data-testid="asserted-panel" className="rounded-[24px] p-6 ring-1 ring-line sm:p-7">
+    <section data-testid="asserted-panel" className="rounded-frame p-6 ring-1 ring-line sm:p-7">
       <PanelHeader title="Stated" count={facts.length} note="Written in the data." />
       {facts.length === 0 ? (
         <p className="text-sm text-muted">No stated facts.</p>
@@ -51,7 +51,7 @@ function AssertedPanel({ facts }: { facts: Triple[] }) {
   );
 }
 
-function InferredPanel({ facts }: { facts: InferredFact[] }) {
+function InferredPanel({ facts, labels }: { facts: InferredFact[]; labels?: ReadonlyMap<string, string> }) {
   const ordered = [...facts].sort((a, b) => RULE_ORDER.indexOf(a.rule) - RULE_ORDER.indexOf(b.rule));
   // Which proofs are open, by index. One state drives every <details>, so
   // "Show all proofs" and the per-fact toggles always agree.
@@ -69,7 +69,7 @@ function InferredPanel({ facts }: { facts: InferredFact[] }) {
     });
 
   return (
-    <section data-testid="inferred-panel" className="rounded-[24px] bg-mist p-6 sm:p-7">
+    <section data-testid="inferred-panel" className="rounded-frame bg-mist p-6 sm:p-7">
       <PanelHeader
         title="Inferred"
         count={ordered.length}
@@ -81,7 +81,7 @@ function InferredPanel({ facts }: { facts: InferredFact[] }) {
               data-testid="toggle-all-proofs"
               aria-pressed={allOpen}
               onClick={() => setOpen(allOpen ? new Set() : new Set(ordered.map((_, i) => i)))}
-              className="rounded-full bg-paper px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-line transition hover:ring-line-strong"
+              className="rounded-control bg-paper px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-line transition hover:ring-line-strong"
             >
               {allOpen ? "Hide all proofs" : "Show all proofs"}
             </button>
@@ -94,7 +94,7 @@ function InferredPanel({ facts }: { facts: InferredFact[] }) {
         <ul className="space-y-2">
           {ordered.map((fact, i) => (
             <li key={`${fact.rule} ${fact.triple.s} ${fact.triple.p} ${fact.triple.o}`}>
-              <InferredFactView fact={fact} open={open.has(i)} onOpenChange={(isOpen) => setOne(i, isOpen)} />
+              <InferredFactView fact={fact} labels={labels} open={open.has(i)} onOpenChange={(isOpen) => setOne(i, isOpen)} />
             </li>
           ))}
         </ul>
@@ -105,22 +105,27 @@ function InferredPanel({ facts }: { facts: InferredFact[] }) {
 
 function InferredFactView({
   fact,
+  labels,
   open,
   onOpenChange,
 }: {
   fact: InferredFact;
+  labels?: ReadonlyMap<string, string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <div data-testid="inferred-fact" className="rounded-[16px] bg-paper px-4 py-3 shadow-[0_1px_2px_rgba(11,12,12,0.05)]">
+    <div data-testid="inferred-fact" className="rounded-panel border border-line bg-paper px-4 py-3">
       {/* Conclusion and rule label are always visible. */}
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <TripleView {...fact.triple} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] leading-snug">{factSentence(fact.triple, labels)}</p>
+          <TripleView {...fact.triple} />
+        </div>
         <span
           data-testid="rule-label"
           title={RULES[fact.rule]?.explains}
-          className="shrink-0 rounded-full bg-accent-50 px-2 py-0.5 font-mono text-[11px] text-accent-700"
+          className="shrink-0 rounded-md bg-accent-50 px-2 py-0.5 font-mono text-[11px] text-accent-700"
         >
           {ruleLabel(fact.rule)}
         </span>

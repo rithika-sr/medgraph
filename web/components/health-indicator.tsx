@@ -39,7 +39,7 @@ function LiveIndicator() {
     >
       <span
         aria-hidden
-        className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-accent-500" : failed ? "bg-red-500" : "bg-faint"}`}
+        className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-ok" : failed ? "bg-bad" : "bg-faint"}`}
       />
       <span>{label}</span>
     </span>

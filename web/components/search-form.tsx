@@ -24,11 +24,11 @@ export function SearchForm({ defaultValue = "", autoFocus = false }: { defaultVa
         autoFocus={autoFocus}
         placeholder="Search sites, systems, parts, incidents"
         aria-label="Search entities"
-        className="h-14 w-full rounded-full border border-line bg-paper pl-12 pr-28 text-base shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-faint focus:border-line-strong focus:shadow-[0_0_0_4px_rgba(11,12,12,0.05)]"
+        className="h-14 w-full rounded-control border border-line bg-paper pl-12 pr-28 text-base shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-faint focus:border-line-strong focus:shadow-[0_0_0_4px_rgba(11,12,12,0.05)]"
       />
       <button
         type="submit"
-        className="absolute right-2 top-1/2 h-10 -translate-y-1/2 rounded-full bg-ink px-5 text-sm font-medium text-paper transition hover:bg-ink/85"
+        className="absolute right-2 top-1/2 h-10 -translate-y-1/2 rounded-control bg-ink px-5 text-sm font-medium text-paper transition hover:bg-ink/85"
       >
         Search
       </button>

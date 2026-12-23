@@ -21,7 +21,7 @@ export default function ExplorePage() {
           <h2 id="types-heading" className="mb-6 text-sm text-muted">
             Nine kinds of record
           </h2>
-          <ul data-testid="class-list" className="grid gap-px overflow-hidden rounded-[24px] bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-3">
+          <ul data-testid="class-list" className="grid gap-px overflow-hidden rounded-frame bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-3">
             {CLASS_NAMES.map((name) => (
               <li key={name} className="bg-paper">
                 <Link href={`/entities/${name}`} className="group flex h-full flex-col justify-between gap-10 p-7 transition-colors hover:bg-mist/70">
