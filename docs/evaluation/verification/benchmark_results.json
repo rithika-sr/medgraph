@@ -6,14 +6,14 @@
   "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
  },
  "metrics": {
-  "cases": 46,
-  "claims": 52,
-  "claim_status_exact_match": 52,
+  "cases": 55,
+  "claims": 61,
+  "claim_status_exact_match": 61,
   "claim_level_supported_vs_not": {
-   "n": 52,
-   "tp": 16,
+   "n": 61,
+   "tp": 20,
    "fp": 0,
-   "tn": 36,
+   "tn": 41,
    "fn": 0,
    "precision": 1.0,
    "recall": 1.0,
@@ -23,13 +23,13 @@
   },
   "status_confusion": {
    "supported": {
-    "supported": 16
+    "supported": 20
    },
    "contradicted": {
-    "contradicted": 15
+    "contradicted": 18
    },
    "insufficient_evidence": {
-    "insufficient_evidence": 7
+    "insufficient_evidence": 9
    },
    "invalid_reference": {
     "invalid_reference": 8
@@ -49,10 +49,10 @@
   },
   "answer_level": {
    "new": {
-    "n": 46,
-    "tp": 14,
+    "n": 55,
+    "tp": 18,
     "fp": 0,
-    "tn": 32,
+    "tn": 37,
     "fn": 0,
     "precision": 1.0,
     "recall": 1.0,
@@ -61,15 +61,15 @@
     "false_rejection_rate": 0.0
    },
    "legacy": {
-    "n": 46,
-    "tp": 14,
-    "fp": 29,
+    "n": 55,
+    "tp": 18,
+    "fp": 34,
     "tn": 3,
     "fn": 0,
-    "precision": 0.32558139534883723,
+    "precision": 0.34615384615384615,
     "recall": 1.0,
-    "f1": 0.49122807017543857,
-    "false_acceptance_rate": 0.90625,
+    "f1": 0.5142857142857142,
+    "false_acceptance_rate": 0.918918918918919,
     "false_rejection_rate": 0.0
    }
   },
@@ -131,13 +131,13 @@
     }
    },
    "supplementary": {
-    "cases": 32,
-    "status_exact_match": 32,
+    "cases": 41,
+    "status_exact_match": 41,
     "new": {
-     "n": 32,
-     "tp": 12,
+     "n": 41,
+     "tp": 16,
      "fp": 0,
-     "tn": 20,
+     "tn": 25,
      "fn": 0,
      "precision": 1.0,
      "recall": 1.0,
@@ -146,15 +146,15 @@
      "false_rejection_rate": 0.0
     },
     "legacy": {
-     "n": 32,
-     "tp": 12,
-     "fp": 18,
+     "n": 41,
+     "tp": 16,
+     "fp": 23,
      "tn": 2,
      "fn": 0,
-     "precision": 0.4,
+     "precision": 0.41025641025641024,
      "recall": 1.0,
-     "f1": 0.5714285714285715,
-     "false_acceptance_rate": 0.9,
+     "f1": 0.5818181818181819,
+     "false_acceptance_rate": 0.92,
      "false_rejection_rate": 0.0
     }
    }
@@ -2496,6 +2496,537 @@
    },
    "new": {
     "accepted": false
+   },
+   "original_mission00": null,
+   "note": "",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-33",
+   "group": "supplementary",
+   "title": "class non-membership, correct",
+   "question": null,
+   "prose": "FSE-001 is not a Part.",
+   "tool_calls": [
+    {
+     "tool": "reason_about",
+     "args": {
+      "class_name": "FieldServiceEngineer",
+      "entity_id": "FSE-001"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "non_membership",
+     "subject": "FSE-001",
+     "predicate": null,
+     "object": "med:Part",
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "supported"
+   ],
+   "actual": [
+    "supported"
+   ],
+   "reasons": [
+    "the complete class listing of FSE-001 does not include med:Part"
+   ],
+   "provenance": [
+    "resolved_by_verifier"
+   ],
+   "match": true,
+   "expected_accept": true,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": true
+   },
+   "original_mission00": null,
+   "note": "",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-34",
+   "group": "supplementary",
+   "title": "class non-membership, false",
+   "question": null,
+   "prose": "FSE-001 is not a Person.",
+   "tool_calls": [
+    {
+     "tool": "reason_about",
+     "args": {
+      "class_name": "FieldServiceEngineer",
+      "entity_id": "FSE-001"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "non_membership",
+     "subject": "FSE-001",
+     "predicate": null,
+     "object": "med:Person",
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "contradicted"
+   ],
+   "actual": [
+    "contradicted"
+   ],
+   "reasons": [
+    "the dataset types FSE-001 as med:Person"
+   ],
+   "provenance": [
+    "none"
+   ],
+   "match": true,
+   "expected_accept": false,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": false
+   },
+   "original_mission00": null,
+   "note": "FSE-001 is a Person by R3.",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-35",
+   "group": "supplementary",
+   "title": "unknown model name, correct",
+   "question": null,
+   "prose": "There is no CT Scanner Model CX-80.",
+   "tool_calls": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CX-80"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "name_not_found",
+     "subject": "CT Scanner Model CX-80",
+     "predicate": null,
+     "object": "CX-80",
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "supported"
+   ],
+   "actual": [
+    "supported"
+   ],
+   "reasons": [
+    "no entity name or title contains 'CX-80'"
+   ],
+   "provenance": [
+    "resolved_by_verifier"
+   ],
+   "match": true,
+   "expected_accept": true,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": true
+   },
+   "original_mission00": null,
+   "note": "",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-36",
+   "group": "supplementary",
+   "title": "existing model name claimed missing",
+   "question": null,
+   "prose": "There is no CT Scanner Model CX-64.",
+   "tool_calls": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CX-64"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "name_not_found",
+     "subject": "CT Scanner Model CX-64",
+     "predicate": null,
+     "object": "CX-64",
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "contradicted"
+   ],
+   "actual": [
+    "contradicted"
+   ],
+   "reasons": [
+    "SYS-001 has this name"
+   ],
+   "provenance": [
+    "none"
+   ],
+   "match": true,
+   "expected_accept": false,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": false
+   },
+   "original_mission00": null,
+   "note": "SYS-001 has this model name.",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-37",
+   "group": "supplementary",
+   "title": "missing name backed by a search for other text",
+   "question": null,
+   "prose": "There is no MRI System Model MR-99.",
+   "tool_calls": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CX-80"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "name_not_found",
+     "subject": "MRI System Model MR-99",
+     "predicate": null,
+     "object": null,
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "insufficient_evidence"
+   ],
+   "actual": [
+    "insufficient_evidence"
+   ],
+   "reasons": [
+    "no search in this request looked for a part of 'MRI System Model MR-99' and found nothing"
+   ],
+   "provenance": [
+    "none"
+   ],
+   "match": true,
+   "expected_accept": false,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": false
+   },
+   "original_mission00": null,
+   "note": "No search in the trace looked for any part of this name.",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-38",
+   "group": "supplementary",
+   "title": "no documented section, correct",
+   "question": null,
+   "prose": "No article for the battery pack gives a likely cause.",
+   "tool_calls": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "outcome": "result"
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "outcome": "result"
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-011"
+     },
+     "outcome": "result"
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-023"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0017",
+     "predicate": "Likely cause",
+     "object": null,
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "supported"
+   ],
+   "actual": [
+    "supported"
+   ],
+   "reasons": [
+    "no Likely cause section for PART-0017: 2 document(s) checked"
+   ],
+   "provenance": [
+    "resolved_by_verifier"
+   ],
+   "match": true,
+   "expected_accept": true,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": true
+   },
+   "original_mission00": null,
+   "note": "",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-39",
+   "group": "supplementary",
+   "title": "no documented section, false",
+   "question": null,
+   "prose": "No article for the detector array gives a likely cause.",
+   "tool_calls": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "outcome": "result"
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "outcome": "result"
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-010"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0001",
+     "predicate": "Likely cause",
+     "object": null,
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "contradicted"
+   ],
+   "actual": [
+    "contradicted"
+   ],
+   "reasons": [
+    "KA-010 has a Likely cause section"
+   ],
+   "provenance": [
+    "resolved_by_verifier"
+   ],
+   "match": true,
+   "expected_accept": false,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": false
+   },
+   "original_mission00": null,
+   "note": "KA-010 has a Likely cause section.",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-40",
+   "group": "supplementary",
+   "title": "no documented section without the document listing",
+   "question": null,
+   "prose": "No article for the battery pack gives a likely cause.",
+   "tool_calls": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-011"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0017",
+     "predicate": "Likely cause",
+     "object": null,
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "insufficient_evidence"
+   ],
+   "actual": [
+    "insufficient_evidence"
+   ],
+   "reasons": [
+    "no complete incoming med:documents listing for PART-0017 in this request, so other documents cannot be ruled out"
+   ],
+   "provenance": [
+    "none"
+   ],
+   "match": true,
+   "expected_accept": false,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": false
+   },
+   "original_mission00": null,
+   "note": "Without complete documents and appliesTo listings, another document cannot be ruled out.",
+   "view": "dataset v1"
+  },
+  {
+   "case_id": "S-41",
+   "group": "supplementary",
+   "title": "one document without a section",
+   "question": null,
+   "prose": "KA-018 has no likely cause section.",
+   "tool_calls": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-018"
+     },
+     "outcome": "result"
+    }
+   ],
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "KA-018",
+     "predicate": "Likely cause",
+     "object": null,
+     "basis": "any",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": []
+    }
+   ],
+   "expected": [
+    "supported"
+   ],
+   "actual": [
+    "supported"
+   ],
+   "reasons": [
+    "no Likely cause section for KA-018: 1 document(s) checked"
+   ],
+   "provenance": [
+    "resolved_by_verifier"
+   ],
+   "match": true,
+   "expected_accept": true,
+   "legacy": {
+    "accepted": true,
+    "flagged_ids": []
+   },
+   "new": {
+    "accepted": true
    },
    "original_mission00": null,
    "note": "",

@@ -544,7 +544,7 @@ def routing() -> Svg:
             "A question a fixed route reads is answered by that route without a model call; anything else goes to "
             "the model-assisted loop. Both paths use the same tools, evidence ledger, verifier, relevance check and "
             "renderer.")
-    s.heading("Deterministic-first routing", "Mission 05A (ADR 0008): understanding/, agent/router.py, agent/runner.py.")
+    s.heading("Deterministic-first routing", "Missions 05A and 05 (ADR 0008, 0009): understanding/, agent/router.py, agent/runner.py.")
 
     s.box(40, 110, 220, 96, "Question", ["user text only", "1 to 500 characters"], kind="person")
     s.box(310, 110, 430, 96, "QuestionSpec and entity resolution", [
@@ -553,22 +553,22 @@ def routing() -> Svg:
     ], accent=True)
     s.box(790, 110, 570, 96, "Knowledge index (verified rows)", [
         "knowledge.py: labels, aliases, part to system, documents;",
-        "retrieval.py: BM25 over article and procedure sections",
+        "retrieval.py: section BM25 plus graph signals (ADR 0009)",
     ], kind="store")
     s.arrow([(260, 158), (306, 158)])
     s.arrow([(790, 158), (744, 158)], "lookups", ly=-14)
 
     s.box(40, 270, 640, 160, "Deterministic route (no model call)", [
         "router.py: lookup, classification, relationship and direction,",
-        "collection and count, documents (section retrieval), versions,",
-        "clarification, not found, name not found, out of scope.",
+        "count, documents, versions, two-hop traversal and comparison",
+        "(compose.py), clarification, not found, out of scope.",
         "Builds the plan and cites the evidence each claim needs.",
     ], tag="clearly supported questions", accent=True)
     s.box(740, 270, 620, 160, "Model-assisted loop (qwen2.5:7b)", [
         "agent.py: up to 6 model calls, 55 s request deadline;",
         "gets the resolved references, never invents a user reference;",
         "final message is a JSON answer plan.",
-        "Used for wording no route reads and for two-hop questions.",
+        "Used for wording no route reads.",
     ], tag="ambiguous or complex questions", kind="external")
     s.arrow([(420, 206), (420, 240), (360, 240), (360, 266)], "a route reads it", at=0.35, accent=True)
     s.arrow([(620, 206), (620, 240), (1050, 240), (1050, 266)], "no route reads it", at=0.6)

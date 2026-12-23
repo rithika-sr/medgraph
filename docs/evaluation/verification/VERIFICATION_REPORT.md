@@ -20,29 +20,29 @@ result: held-out and challenge were not scored.
 ## 1. Controlled benchmark (deterministic)
 
 `python -m medgraph.evaluation.verification_benchmark --write`, output
-[`benchmark_results.json`](benchmark_results.json). 46 cases, 52 claims, each
+[`benchmark_results.json`](benchmark_results.json), refreshed at the MVP release (2026-12-23) to include the cases added in Missions 05A and 05. 55 cases, 61 claims, each
 with a hand-specified expected status:
 
 - 8 Mission 00 cases ([MISSION00_REGRESSION.md](MISSION00_REGRESSION.md));
-- 32 supplementary cases covering every claim type and status;
+- 41 supplementary cases covering every claim type and status;
 - 6 prompt-injection cases on an isolated fixture view (not the canonical
   dataset).
 
 | Measure | Result |
 |---|---|
-| Claim status exact match | 52 of 52 |
-| Claim level, supported vs not (n=52) | TP 16, FP 0, TN 36, FN 0 |
-| Answer level, new verifier (n=46) | TP 14, FP 0, TN 32, FN 0; FAR 0.0, FRR 0.0 |
-| Answer level, legacy ID check (n=46) | TP 14, FP 29, TN 3, FN 0; precision 0.33, FAR 0.91, FRR 0.0 |
+| Claim status exact match | 61 of 61 |
+| Claim level, supported vs not (n=61) | TP 20, FP 0, TN 41, FN 0 |
+| Answer level, new verifier (n=55) | TP 18, FP 0, TN 37, FN 0; FAR 0.0, FRR 0.0 |
+| Answer level, legacy ID check (n=55) | TP 18, FP 34, TN 3, FN 0; precision 0.35, FAR 0.92, FRR 0.0 |
 
 Status confusion matrix (expected = actual on the diagonal; no off-diagonal
 cells):
 
 | Status | Count |
 |---|---|
-| supported | 16 |
-| contradicted | 15 |
-| insufficient_evidence | 7 |
+| supported | 20 |
+| contradicted | 18 |
+| insufficient_evidence | 9 |
 | invalid_reference | 8 |
 | unsupported_claim_type | 3 |
 | ambiguous | 1 |
@@ -54,7 +54,7 @@ By group (answer level):
 | Group | Cases | New FP | Legacy FP | Legacy FAR |
 |---|---|---|---|---|
 | Mission 00 | 8 | 0 | 6 | 0.86 |
-| Supplementary | 32 | 0 | 18 | 0.90 |
+| Supplementary | 41 | 0 | 23 | 0.92 |
 | Injection | 6 | 0 | 5 | 1.00 |
 
 A 100% match on a benchmark written alongside the verifier shows the rules do
@@ -280,7 +280,7 @@ reverted. The suite was not run on the Snowflake source.
 | Validation failures (final message not a plan) | 8 of 26 per run, 6 to 7 of them at the step limit | live runs |
 | Timeouts | 0 in the live dev runs (no API limit applies there); 1 in the live API test | live |
 | Errors (model or harness) | 0 in the final runs; 2 in run 1 (one model error, one ledger defect) | live |
-| Benchmark run time | about 2.6 s for 46 cases | deterministic |
+| Benchmark run time | about 2.6 s for 46 cases (measured before the 9 cases added since) | deterministic |
 
 ## 7. Limitations
 
