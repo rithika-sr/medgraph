@@ -47,10 +47,11 @@ page. If it doesn't fit, capture the top section only.**
 ### 1. `landing.jpg`: landing page
 
 - **URL:** http://localhost:3000/
-- **Scroll:** down until the graph frame's top edge sits about 80 px below the
-  top bar, so the graph fills the shot.
-- **In frame:** the SYS-005 graph with its labels, the dashed inferred line to
-  SITE-001 with its "inferred · hostsSystem → SYS-005" tag, and the legend.
+- **Wait:** the demo under the headline plays once and stops at step 3,
+  **Inference**. Do not click anything.
+- **In frame:** the headline, the two buttons, and the whole demo: the three
+  part records, the two solid "depends on" links, and the dashed "depends on ·
+  inferred" arc from the collimator assembly to the detector array.
 
 ### 2. `sys-005-proofs-collapsed.jpg`: reasoning view, proofs collapsed
 
