@@ -24,7 +24,9 @@ def test_committed_snapshot_is_up_to_date():
 def test_snapshot_has_no_extra_generated_files():
     expected = set(build_snapshot())
     on_disk = {p.relative_to(DEFAULT_OUT).as_posix() for p in DEFAULT_OUT.rglob("*.json")}
-    extra = on_disk - expected - {"agent-examples.json"}
+    # agent-examples.json is recorded separately; insights.json and evaluation.json come from
+    # medgraph.insights, and tests/test_insights.py checks that they are current.
+    extra = on_disk - expected - {"agent-examples.json", "insights.json", "evaluation.json"}
     assert not extra, f"unexpected snapshot files: {sorted(extra)[:5]}"
 
 

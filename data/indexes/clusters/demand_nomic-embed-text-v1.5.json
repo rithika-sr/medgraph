@@ -1,0 +1,661 @@
+{
+ "format": "medgraph-demand-clusters/1",
+ "embedder": {
+  "provider": "ollama",
+  "model": "nomic-embed-text:v1.5",
+  "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "dimensions": 768,
+  "normalization": "l2, applied by MedGraph",
+  "prefixes": {
+   "document": "search_document: ",
+   "query": "search_query: ",
+   "clustering": "clustering: ",
+   "classification": "classification: "
+  }
+ },
+ "task_prefix": "clustering",
+ "method": {
+  "algorithm": "agglomerative",
+  "linkage": "average",
+  "similarity": "cosine",
+  "min_average_similarity": 0.8,
+  "deterministic": true,
+  "inputs": "distinct demand question texts only; no labels"
+ },
+ "texts": 290,
+ "texts_fingerprint": "a844dcd3bdcdd8704a97a71da6eaf9783ad4224dea1ff8cf8aa9cf51e1d18132",
+ "clusters": [
+  {
+   "cluster": 0,
+   "texts": [
+    "Airway pressure reading offset on the VT-2. Fix?",
+    "Is there an article on the flow sensor for the ventilator?",
+    "Look up Ventilator Model VT-9 for me."
+   ],
+   "medoid": "Look up Ventilator Model VT-9 for me."
+  },
+  {
+   "cluster": 1,
+   "texts": [
+    "Before I replace anything: our chemistry analyzer keeps failing calibration. Which checks come first?",
+    "The LA-9: calibration failure. How do I fix it?"
+   ],
+   "medoid": "The LA-9: calibration failure. How do I fix it?"
+  },
+  {
+   "cluster": 2,
+   "texts": [
+    "Can I still follow KA-001?",
+    "Can I still follow KA-019?",
+    "Differences between KA-025 and the revision before it?",
+    "Has KA-011 been replaced by a newer article?",
+    "Has KA-023 been replaced by a newer article?",
+    "Has KA-025 been replaced by a newer article?",
+    "Is KA-001 still current?",
+    "Is KA-019 still current?",
+    "Is KA-025 still current?",
+    "KA-014 vs KA-008: what is new?",
+    "KA-014: is this the latest revision?",
+    "KA-019: is this the latest revision?"
+   ],
+   "medoid": "Is KA-019 still current?"
+  },
+  {
+   "cluster": 3,
+   "texts": [
+    "Checklist for diagnosing the DS-7 dialysate heater?",
+    "Diagnostic steps for \"dialysate temperature too low\" on the DS-7?",
+    "Do we have a procedure covering the dialysate heater on the dialysis machine at Kestrelby?",
+    "Do we have a procedure covering the drain valve on the dialysis machine at Kestrelby?",
+    "Do we have a procedure covering the sensor interface board on the Dialysis System Model DS-7?",
+    "Do we have a procedure covering the sensor interface board on the dialysis machine at Kestrelby?",
+    "How do I repair the control panel assembly on the dialysis machine at Kestrelby?",
+    "How do I repair the power supply unit on our dialysis unit?",
+    "INC-0003 (several sensor readings freeze together on our dialysis unit): which part failed?",
+    "INC-0003 (several sensor readings freeze together on the Dialysis System Model DS-7): which part failed?",
+    "INC-0003 (several sensor readings freeze together on the dialysis machine at Kestrelby): which part failed?",
+    "Is there an article on the control panel assembly for the dialysis machine at Kestrelby?",
+    "List the procedures for the dialysate heater (Dialysis System Model DS-7).",
+    "List the procedures for the sensor interface board (Dialysis System Model DS-7).",
+    "Our dialysis unit: several sensor readings freeze together. How do I fix it?",
+    "Quick one: our dialysis unit freezes several sensor readings at once. Repair steps?",
+    "The Dialysis System Model DS-7 can't get the dialysate warm enough. What do I test before swapping parts?",
+    "The Dialysis System Model DS-7 can't get the dialysate warm enough; how do I sort it out?",
+    "The Dialysis System Model DS-7 freezes several sensor readings at once. What should I do?",
+    "Trying to understand why the Dialysis System Model DS-7 can't get the dialysate warm enough. Likely culprit?",
+    "What is the fix when the sensor interface board on our dialysis unit fails?",
+    "What is the latest revision of the dialysate heater article for the DS-7?",
+    "Which checks apply to the dialysate heater on our dialysis unit?",
+    "Which checks should I run for \"dialysate temperature too low\" on the dialysis machine at Kestrelby?",
+    "Which dialysate heater article should I follow on the dialysis machine at Kestrelby today?",
+    "Which service procedures apply to the sensor interface board on our dialysis unit?",
+    "what should i check if our dialysis unit can't get the dialysate warm enough"
+   ],
+   "medoid": "The Dialysis System Model DS-7 can't get the dialysate warm enough. What do I test before swapping parts?"
+  },
+  {
+   "cluster": 4,
+   "texts": [
+    "Checklist for diagnosing the MR-15 chiller valve?",
+    "Checklist for diagnosing the MR-15 cryo compressor?",
+    "What is the latest revision of the chiller valve article for the MR-15?",
+    "What is the latest revision of the cryo compressor article for the MR-15?",
+    "Which chiller valve article should I follow on our MR scanner today?",
+    "Which cryo compressor article should I follow on our MR scanner today?"
+   ],
+   "medoid": "Which chiller valve article should I follow on our MR scanner today?"
+  },
+  {
+   "cluster": 5,
+   "texts": [
+    "Checklist for diagnosing the PM-8 battery pack?",
+    "Diagnostic steps for \"display flicker\" on the PM-8?",
+    "Display flicker on the PM-8: root cause?",
+    "The PM-8 runs out of battery much sooner than it used to. What do I test before swapping parts?",
+    "What is the latest revision of the display panel article for the PM-8?",
+    "What is the newest battery pack article on the PM-8, and which older one did it replace?",
+    "Which checks apply to the display panel on the PM-8?"
+   ],
+   "medoid": "Diagnostic steps for \"display flicker\" on the PM-8?"
+  },
+  {
+   "cluster": 6,
+   "texts": [
+    "Dependencies of the display arm (PART-0030)?",
+    "Dependencies of the transducer probe (PART-0032)?"
+   ],
+   "medoid": "Dependencies of the display arm (PART-0030)?"
+  },
+  {
+   "cluster": 7,
+   "texts": [
+    "Dependencies of the tube cooling pump (PART-0002)?",
+    "What is the fix when the tube cooling pump on the CT scanner at Orrinsgate fails?",
+    "Which article is the latest revision of the tube cooling pump guidance for our CT, and what does it replace?",
+    "Which checks apply to the tube cooling pump on the CT scanner at Orrinsgate?"
+   ],
+   "medoid": "What is the fix when the tube cooling pump on the CT scanner at Orrinsgate fails?"
+  },
+  {
+   "cluster": 8,
+   "texts": [
+    "Diagnostic steps for \"gantry rotation noise\" on the CX-64?",
+    "How do I repair the gantry bearing on our CT?",
+    "Our CT scanner makes a grinding sound when the gantry spins. Is there a fix for that?",
+    "The CT Scanner Model CX-64: gantry rotation noise. What is the likely cause?",
+    "Which checks apply to the gantry bearing on the CT scanner?",
+    "Why would the CT scanner at Orrinsgate report \"gantry rotation noise\"?"
+   ],
+   "medoid": "The CT Scanner Model CX-64: gantry rotation noise. What is the likely cause?"
+  },
+  {
+   "cluster": 9,
+   "texts": [
+    "Do we have a procedure covering the ECG input board on our bedside monitor?",
+    "How do I repair the ECG input board on the PM-8?",
+    "List the procedures for the ECG input board (Patient Monitor Model PM-8).",
+    "Trying to understand why the PM-8 keeps flagging ECG leads off when they are attached. Likely culprit?",
+    "What is the fix when the ECG input board on our bedside monitor fails?",
+    "What usually causes \"intermittent ECG lead-off alarms\" on the patient monitor at Corvane Heights?",
+    "Which service procedures apply to the ECG input board on the patient monitor at Corvane Heights?",
+    "Why would our bedside monitor report \"intermittent ECG lead-off alarms\"?"
+   ],
+   "medoid": "List the procedures for the ECG input board (Patient Monitor Model PM-8)."
+  },
+  {
+   "cluster": 10,
+   "texts": [
+    "Do we have a procedure covering the cryo compressor on the MRI at Orrinsgate?",
+    "Which service procedures apply to the cryo compressor on our MR scanner?"
+   ],
+   "medoid": "Do we have a procedure covering the cryo compressor on the MRI at Orrinsgate?"
+  },
+  {
+   "cluster": 11,
+   "texts": [
+    "Do we have a procedure covering the detector array on our CT?"
+   ],
+   "medoid": "Do we have a procedure covering the detector array on our CT?"
+  },
+  {
+   "cluster": 12,
+   "texts": [
+    "Do we have a procedure covering the display panel on the patient monitor at Corvane Heights?",
+    "List the procedures for the battery pack (Patient Monitor Model PM-8).",
+    "What is the fix when the main CPU board on the patient monitor at Corvane Heights fails?",
+    "Which display panel article should I follow on the patient monitor at Corvane Heights today?",
+    "Which service procedures apply to the battery pack on the patient monitor at Corvane Heights?",
+    "current KA for the battery pack on the patient monitor at Corvane Heights?"
+   ],
+   "medoid": "Which service procedures apply to the battery pack on the patient monitor at Corvane Heights?"
+  },
+  {
+   "cluster": 13,
+   "texts": [
+    "Do we have a procedure covering the keypad membrane on the infusion pump at Vellanport?",
+    "Do we have a procedure covering the peristaltic mechanism on the infusion pump at Vellanport?",
+    "I need the procedure for servicing the IP-3 peristaltic mechanism.",
+    "List the procedures for the peristaltic mechanism (Infusion Pump Model IP-3).",
+    "Quick one: the infusion pump at Vellanport alarms for occlusion when the line is clear. Repair steps?",
+    "Quick one: the infusion pump at Vellanport delivers at a rate that drifts from the setting. Repair steps?",
+    "The infusion pump at Vellanport: flow rate drift. How do I fix it?",
+    "What is the fix when the peristaltic mechanism on the infusion pump at Vellanport fails?",
+    "Where is the Infusion Pump Model IP-3 installed?",
+    "Which service procedures apply to the peristaltic mechanism on our IV pump?",
+    "Which service procedures apply to the peristaltic mechanism on the infusion pump at Vellanport?",
+    "what does the drive motor in the infusion pump at Vellanport need to work"
+   ],
+   "medoid": "Do we have a procedure covering the peristaltic mechanism on the infusion pump at Vellanport?"
+  },
+  {
+   "cluster": 14,
+   "texts": [
+    "Do we have a procedure covering the pressure transducer on our vent?",
+    "How do I repair the flow sensor on our vent?",
+    "How do I repair the humidifier heater plate on our vent?",
+    "Quick one: our vent has a humidifier that never warms up. Repair steps?",
+    "Quick one: our vent reads airway pressure with an offset. Repair steps?"
+   ],
+   "medoid": "Quick one: our vent has a humidifier that never warms up. Repair steps?"
+  },
+  {
+   "cluster": 15,
+   "texts": [
+    "Helium level dropping on the MR-15. Fix?"
+   ],
+   "medoid": "Helium level dropping on the MR-15. Fix?"
+  },
+  {
+   "cluster": 16,
+   "texts": [
+    "How do I repair the battery pack on our bedside monitor?",
+    "Quick one: our bedside monitor reboots by itself with no warning. Repair steps?",
+    "We keep seeing \"display flicker\" on our bedside monitor. What resolves it?"
+   ],
+   "medoid": "Quick one: our bedside monitor reboots by itself with no warning. Repair steps?"
+  },
+  {
+   "cluster": 17,
+   "texts": [
+    "How do I repair the cart caster on the Ultrasound System Model US-5?",
+    "Our ultrasound cart: cart pulls to one side. How do I fix it?",
+    "Our ultrasound reboots in the middle of a scan. Is there a fix for that?",
+    "Symptom on the Ultrasound System Model US-5: cart pulls to one side. What is the documented fix?",
+    "We keep seeing \"cart pulls to one side\" on the ultrasound at Saltmere. What resolves it?",
+    "What is the fix when the display arm on the Ultrasound System Model US-5 fails?",
+    "What is the recommended resolution for \"cart pulls to one side\" on our ultrasound cart?",
+    "What usually causes \"dropout lines in image\" on our ultrasound cart?"
+   ],
+   "medoid": "Symptom on the Ultrasound System Model US-5: cart pulls to one side. What is the documented fix?"
+  },
+  {
+   "cluster": 18,
+   "texts": [
+    "How do I repair the chiller valve on our MR scanner?",
+    "Our MR scanner is losing helium faster than it should. What do I test before swapping parts?"
+   ],
+   "medoid": "How do I repair the chiller valve on our MR scanner?"
+  },
+  {
+   "cluster": 19,
+   "texts": [
+    "How do I repair the control panel assembly on the DS-7?",
+    "How do I repair the sensor interface board on the DS-7?",
+    "I need the procedure for servicing the DS-7 sensor interface board.",
+    "The DS-7 freezes several sensor readings at once; how do I sort it out?",
+    "What is the fix for the control panel assembly on the DS-7?"
+   ],
+   "medoid": "How do I repair the sensor interface board on the DS-7?"
+  },
+  {
+   "cluster": 20,
+   "texts": [
+    "How do I repair the door latch assembly on our IV pump?",
+    "INC-0013 (false occlusion alarms on our IV pump): which part failed?",
+    "Symptom on our IV pump: false occlusion alarms. What is the documented fix?",
+    "We keep seeing \"false occlusion alarms\" on our IV pump. What resolves it?"
+   ],
+   "medoid": "We keep seeing \"false occlusion alarms\" on our IV pump. What resolves it?"
+  },
+  {
+   "cluster": 21,
+   "texts": [
+    "How do I repair the fluidics valve block on the Lab Analyzer Model LA-9?",
+    "Is there an article on the fluidics valve block for the lab analyzer at Larkmoor?"
+   ],
+   "medoid": "How do I repair the fluidics valve block on the Lab Analyzer Model LA-9?"
+  },
+  {
+   "cluster": 22,
+   "texts": [
+    "How do I repair the shim power supply on the MRI at Orrinsgate?",
+    "Is there an article on the shim power supply for our MR scanner?",
+    "Is there an article on the shim power supply for the MRI System Model MR-15?",
+    "Is there an article on the shim power supply for the MRI at Orrinsgate?"
+   ],
+   "medoid": "Is there an article on the shim power supply for the MRI at Orrinsgate?"
+  },
+  {
+   "cluster": 23,
+   "texts": [
+    "How much heparin do patients usually get on dialysis?"
+   ],
+   "medoid": "How much heparin do patients usually get on dialysis?"
+  },
+  {
+   "cluster": 24,
+   "texts": [
+    "I need the battery replacement steps."
+   ],
+   "medoid": "I need the battery replacement steps."
+  },
+  {
+   "cluster": 25,
+   "texts": [
+    "INC-0001: failed component and the documented fix?",
+    "INC-0003: failed component and the documented fix?",
+    "INC-0005: failed component and the documented fix?",
+    "INC-0016: failed component and the documented fix?",
+    "INC-0030: failed component and the documented fix?",
+    "INC-0047: failed component and the documented fix?",
+    "Root cause for incident INC-0003?",
+    "Root cause for incident INC-0010?",
+    "Root cause for incident INC-0042?",
+    "What caused INC-0011 and how do we fix it?",
+    "What caused INC-0014 and how do we fix it?",
+    "What caused INC-0017 and how do we fix it?",
+    "What caused INC-0019 and how do we fix it?",
+    "What caused INC-0021 and how do we fix it?",
+    "What caused INC-0026 and how do we fix it?",
+    "What caused INC-0029 and how do we fix it?",
+    "What caused INC-0041 and how do we fix it?",
+    "What is the root cause behind INC-0003?",
+    "What is the root cause behind INC-0013?",
+    "What is the root cause behind INC-0014?",
+    "What is the root cause behind INC-0017?",
+    "What is the root cause behind INC-0019?",
+    "What is the root cause behind INC-0023?",
+    "What is the root cause behind INC-0031?",
+    "What is the root cause behind INC-0036?",
+    "Which component caused INC-0003?",
+    "Which component caused INC-0005?",
+    "Which component caused INC-0006?",
+    "Which component caused INC-0007?",
+    "Which component caused INC-0009?",
+    "Which component caused INC-0010?",
+    "Which component caused INC-0013?",
+    "Which component caused INC-0017?",
+    "Which component caused INC-0019?",
+    "Which component caused INC-0023?",
+    "Which component caused INC-0028?",
+    "Which component caused INC-0029?",
+    "Which component caused INC-0031?",
+    "Which component caused INC-0033?",
+    "Which component caused INC-0036?",
+    "Which component caused INC-0047?",
+    "what broke in INC-0005",
+    "what broke in INC-0006",
+    "what broke in INC-0007",
+    "what broke in INC-0009",
+    "what broke in INC-0010",
+    "what broke in INC-0013",
+    "what broke in INC-0017",
+    "what broke in INC-0019",
+    "what broke in INC-0021",
+    "what broke in INC-0023",
+    "what broke in INC-0028",
+    "what broke in INC-0029",
+    "what broke in INC-0031",
+    "what broke in INC-0033",
+    "what broke in INC-0034",
+    "what broke in INC-0035",
+    "what broke in INC-0036",
+    "what broke in INC-0043",
+    "what broke in INC-0047"
+   ],
+   "medoid": "Which component caused INC-0033?"
+  },
+  {
+   "cluster": 26,
+   "texts": [
+    "INC-0010 (low tidal volume alarm on our vent): which part failed?",
+    "INC-0010 (low tidal volume alarm on the Ventilator Model VT-2): which part failed?",
+    "INC-0010 (low tidal volume alarm on the ventilator at Quillbrook): which part failed?",
+    "INC-0017 (battery runtime shorter than expected on our bedside monitor): which part failed?",
+    "INC-0017 (battery runtime shorter than expected on the PM-8): which part failed?",
+    "INC-0017 (battery runtime shorter than expected on the patient monitor at Corvane Heights): which part failed?"
+   ],
+   "medoid": "INC-0010 (low tidal volume alarm on the Ventilator Model VT-2): which part failed?"
+  },
+  {
+   "cluster": 27,
+   "texts": [
+    "INC-0019 (flow rate drift on our IV pump): which part failed?",
+    "INC-0019 (flow rate drift on the IP-3): which part failed?",
+    "INC-0019 (flow rate drift on the infusion pump at Vellanport): which part failed?",
+    "INC-0036 (flow rate drift on our IV pump): which part failed?",
+    "INC-0036 (flow rate drift on the IP-3): which part failed?",
+    "INC-0036 (flow rate drift on the infusion pump at Vellanport): which part failed?",
+    "Symptom on our IV pump: flow rate drift. What is the documented fix?",
+    "We keep seeing \"flow rate drift\" on our IV pump. What resolves it?",
+    "What is the recommended resolution for \"flow rate drift\" on the Infusion Pump Model IP-3?"
+   ],
+   "medoid": "INC-0036 (flow rate drift on our IV pump): which part failed?"
+  },
+  {
+   "cluster": 28,
+   "texts": [
+    "INC-0023 (system reboots during scan on the US-5): which part failed?",
+    "System reboots during scan on the US-5. Fix?"
+   ],
+   "medoid": "INC-0023 (system reboots during scan on the US-5): which part failed?"
+  },
+  {
+   "cluster": 29,
+   "texts": [
+    "INC-0031 (image ghosting on our MR scanner): which part failed?",
+    "INC-0031 (image ghosting on the MRI System Model MR-15): which part failed?",
+    "We keep seeing \"image ghosting\" on our MR scanner. What resolves it?",
+    "What usually causes \"image ghosting\" on our MR scanner?"
+   ],
+   "medoid": "INC-0031 (image ghosting on our MR scanner): which part failed?"
+  },
+  {
+   "cluster": 30,
+   "texts": [
+    "If I'm troubleshooting the IP-3 drive motor, which parts does it rely on?",
+    "Quick one: the IP-3 says the door is open when it is shut. Repair steps?",
+    "Quick one: the IP-3 stops with a motor fault. Repair steps?"
+   ],
+   "medoid": "Quick one: the IP-3 stops with a motor fault. Repair steps?"
+  },
+  {
+   "cluster": 31,
+   "texts": [
+    "If I'm troubleshooting the MR-15 table drive belt, which parts does it rely on?"
+   ],
+   "medoid": "If I'm troubleshooting the MR-15 table drive belt, which parts does it rely on?"
+  },
+  {
+   "cluster": 32,
+   "texts": [
+    "If I'm troubleshooting the US-5 power distribution unit, which parts does it rely on?",
+    "Which components does the power distribution unit on the Ultrasound System Model US-5 depend on?"
+   ],
+   "medoid": "If I'm troubleshooting the US-5 power distribution unit, which parts does it rely on?"
+  },
+  {
+   "cluster": 33,
+   "texts": [
+    "Incident INC-0038 was logged as \"Helium level dropping: Cryo compressor\". Which component is to blame?",
+    "Incident INC-0044 was logged as \"Cart pulls to one side: Cart caster\". Which component is to blame?"
+   ],
+   "medoid": "Incident INC-0038 was logged as \"Helium level dropping: Cryo compressor\". Which component is to blame?"
+  },
+  {
+   "cluster": 34,
+   "texts": [
+    "Is WO-0058 still open?",
+    "Is WO-0077 still open?",
+    "Is WO-0080 still open?",
+    "WO-0045: what was actually done on site?",
+    "WO-0058: who has it and is it closed?",
+    "What repair was carried out under WO-0001?",
+    "What repair was carried out under WO-0057?"
+   ],
+   "medoid": "Is WO-0058 still open?"
+  },
+  {
+   "cluster": 35,
+   "texts": [
+    "Is the interim speed limit for the gantry bearing still the recommended workaround?",
+    "What does revision 3 of the gantry bearing article for the CX-64 change?",
+    "What is the fix when the gantry bearing on the CX-64 fails?"
+   ],
+   "medoid": "What is the fix when the gantry bearing on the CX-64 fails?"
+  },
+  {
+   "cluster": 36,
+   "texts": [
+    "Is there a service procedure for the VT-2 pressure transducer?",
+    "List the procedures for the pressure transducer (Ventilator Model VT-2).",
+    "List the procedures for the transducer probe (Ultrasound System Model US-5).",
+    "Which service procedures apply to the humidifier heater plate on the ventilator at Quillbrook?",
+    "Which service procedures apply to the pressure transducer on the ventilator at Quillbrook?"
+   ],
+   "medoid": "Which service procedures apply to the pressure transducer on the ventilator at Quillbrook?"
+  },
+  {
+   "cluster": 37,
+   "texts": [
+    "Our CT gets grainier images as the day goes on. What do I test before swapping parts?",
+    "The CX-64 gives an exposure that is darker on one side of the field. What do I test before swapping parts?"
+   ],
+   "medoid": "The CX-64 gives an exposure that is darker on one side of the field. What do I test before swapping parts?"
+  },
+  {
+   "cluster": 38,
+   "texts": [
+    "Our CT shows rings in the reconstructed slices. What is usually behind that?",
+    "The CT Scanner Model CX-64: ring artifacts in reconstructed images. What is the likely cause?",
+    "Trying to understand why our CT shows rings in the reconstructed slices. Likely culprit?",
+    "Why would the CT scanner at Orrinsgate report \"ring artifacts in reconstructed images\"?"
+   ],
+   "medoid": "Trying to understand why our CT shows rings in the reconstructed slices. Likely culprit?"
+  },
+  {
+   "cluster": 39,
+   "texts": [
+    "Our dialysis unit: leak at the filter cartridge. How do I fix it?",
+    "Symptom on the Dialysis System Model DS-7: leak at the filter cartridge. What is the documented fix?",
+    "The DS-7 leaks around the filter cartridge; how do I sort it out?"
+   ],
+   "medoid": "Symptom on the Dialysis System Model DS-7: leak at the filter cartridge. What is the documented fix?"
+  },
+  {
+   "cluster": 40,
+   "texts": [
+    "PART-0027: which procedures apply?",
+    "procedures for PART-0021?",
+    "procedures for PART-0036?"
+   ],
+   "medoid": "procedures for PART-0036?"
+  },
+  {
+   "cluster": 41,
+   "texts": [
+    "Serial number and site for SYS-001?",
+    "Serial number and site for SYS-004?",
+    "Serial number and site for SYS-007?",
+    "Tell me about SYS-004.",
+    "Tell me about SYS-005.",
+    "What is SYS-001?",
+    "What is SYS-007?"
+   ],
+   "medoid": "Serial number and site for SYS-004?"
+  },
+  {
+   "cluster": 42,
+   "texts": [
+    "Symptom on the CX-64: tube overheating warning. What is the documented fix?",
+    "The CX-64 keeps warning that the tube is running hot. What do I test before swapping parts?"
+   ],
+   "medoid": "The CX-64 keeps warning that the tube is running hot. What do I test before swapping parts?"
+  },
+  {
+   "cluster": 43,
+   "texts": [
+    "Symptom on the MRI System Model MR-15: chiller temperature alarm. What is the documented fix?",
+    "Trying to understand why the MRI System Model MR-15 keeps raising a chiller temperature alarm. Likely culprit?"
+   ],
+   "medoid": "Symptom on the MRI System Model MR-15: chiller temperature alarm. What is the documented fix?"
+  },
+  {
+   "cluster": 44,
+   "texts": [
+    "Symptom on the MRI System Model MR-15: table movement is jerky. What is the documented fix?"
+   ],
+   "medoid": "Symptom on the MRI System Model MR-15: table movement is jerky. What is the documented fix?"
+  },
+  {
+   "cluster": 45,
+   "texts": [
+    "Tell me about CT Scanner Model CX-80.",
+    "Where is the CT Scanner Model CX-64 installed?"
+   ],
+   "medoid": "Tell me about CT Scanner Model CX-80."
+  },
+  {
+   "cluster": 46,
+   "texts": [
+    "Tell me about FSE-044.",
+    "What is FSE-044?"
+   ],
+   "medoid": "Tell me about FSE-044."
+  },
+  {
+   "cluster": 47,
+   "texts": [
+    "The US-5 drifts to one side when you push the cart; how do I sort it out?"
+   ],
+   "medoid": "The US-5 drifts to one side when you push the cart; how do I sort it out?"
+  },
+  {
+   "cluster": 48,
+   "texts": [
+    "Trying to understand why the DS-7 reads conductivity out of range. Likely culprit?",
+    "What is the latest revision of the conductivity sensor article for the DS-7?"
+   ],
+   "medoid": "What is the latest revision of the conductivity sensor article for the DS-7?"
+  },
+  {
+   "cluster": 49,
+   "texts": [
+    "Upstream components for PART-0004, including indirect ones?",
+    "Upstream components for PART-0005, including indirect ones?",
+    "Upstream components for PART-0030, including indirect ones?",
+    "Upstream components for PART-0032, including indirect ones?",
+    "What does PART-0002 depend on?",
+    "What does PART-0009 depend on?",
+    "What does PART-0034 depend on?"
+   ],
+   "medoid": "Upstream components for PART-0004, including indirect ones?"
+  },
+  {
+   "cluster": 50,
+   "texts": [
+    "What does revision 2 of the receive coil article for the MR-15 change?",
+    "What is the fix when the receive coil on the MRI at Orrinsgate fails?",
+    "What is the newest receive coil article on our MR scanner, and which older one did it replace?",
+    "Which article is the latest revision of the receive coil guidance for the MRI System Model MR-15, and what does it replace?"
+   ],
+   "medoid": "What is the newest receive coil article on our MR scanner, and which older one did it replace?"
+  },
+  {
+   "cluster": 51,
+   "texts": [
+    "What is the recommended resolution for \"false occlusion alarms\" on the IP-3?"
+   ],
+   "medoid": "What is the recommended resolution for \"false occlusion alarms\" on the IP-3?"
+  },
+  {
+   "cluster": 52,
+   "texts": [
+    "What is the recommended resolution for \"monitor restarts without warning\" on the Patient Monitor Model PM-8?",
+    "current KA for the display panel on the Patient Monitor Model PM-8?"
+   ],
+   "medoid": "current KA for the display panel on the Patient Monitor Model PM-8?"
+  },
+  {
+   "cluster": 53,
+   "texts": [
+    "Which article is the current version of the display panel guidance for our bedside monitor?",
+    "Which article is the latest revision of the battery pack guidance for our bedside monitor, and what does it replace?",
+    "Which display panel article should I follow on our bedside monitor today?"
+   ],
+   "medoid": "Which article is the current version of the display panel guidance for our bedside monitor?"
+  },
+  {
+   "cluster": 54,
+   "texts": [
+    "Which site has the DS-7?"
+   ],
+   "medoid": "Which site has the DS-7?"
+  },
+  {
+   "cluster": 55,
+   "texts": [
+    "the heater won't warm up, how do i fix it"
+   ],
+   "medoid": "the heater won't warm up, how do i fix it"
+  },
+  {
+   "cluster": 56,
+   "texts": [
+    "what does the power distribution unit in the ultrasound at Saltmere need to work",
+    "what does the transducer probe in the ultrasound at Saltmere need to work"
+   ],
+   "medoid": "what does the transducer probe in the ultrasound at Saltmere need to work"
+  }
+ ]
+}
