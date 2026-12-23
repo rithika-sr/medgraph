@@ -59,6 +59,20 @@ A mission is done only when all of these hold.
 - Live-model results are labelled (offline+live model, snowflake+live model,
   mocked model, deterministic) and report every outcome, including failures.
 
+**Agent routing and understanding (from Mission 05A)**
+
+- A user's reference is never replaced by a nearby entity: an unknown name
+  gives `not_found`, an ambiguous one `clarification_needed`. No fuzzy
+  matching in entity resolution.
+- Routed answers use only the verified rows through the evidence ledger and
+  pass the same verifier as model answers.
+- The 8 live LLM tests stay unchanged and pass; results report routed and
+  model-assisted outcomes separately, including a model-only run when the
+  model path changes.
+- Citation repair stays off by default unless a measured comparison shows it
+  improves answers.
+- Relevance results say they are structural.
+
 **Documentation**
 
 - `PROJECT_STATE.md` shows the new status of every capability touched, with

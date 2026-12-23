@@ -1,9 +1,12 @@
 # Project state
 
 What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: Mission 04, 2026-12-23. The Mission 00 to 04
+of every mission. Last update: Mission 05A, 2026-12-23. The Mission 00 to 05A
 commits are local on `main` and not pushed; `origin/main` and the hosted demo
-are still at `d7634b9`. Mission 04 added claim-level verification of agent
+are still at `d7634b9`. Mission 05A added question understanding, entity
+resolution, deterministic routing for clear questions and BM25 retrieval over
+article and procedure sections; it read Snowflake (read-only) for live runs and
+did not change it. Mission 04 added claim-level verification of agent
 answers; it read Snowflake (read-only) for one live run and did not change
 it. Mission 03 added a synthetic question corpus and
 frozen evaluation sets. Mission 02 is complete for local
@@ -48,10 +51,13 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | RDF graph and rule reasoner (854 asserted, 800 inferred; v0 had 865 and 813) | Implemented | `test_reasoner.py`, validator rule I-01; profile in `docs/evaluation/REASONER_PROFILE.md` |
 | Entity, search and reasoning API routes | Live verified on v1 (Mission 02) | Live Snowflake suite: 313 passed, 8 skipped (LLM) |
 | Agent loop and tools | Implemented | Offline agent tests with a scripted model (mocked model) |
+| Question understanding, entity resolution (no fuzzy matching) and deterministic routing | Implemented (Mission 05A) | `tests/test_understanding.py`, `tests/test_router.py`; 506 dev questions: 228 routed, 226 match; missing entities resolved elsewhere 1 of 44 |
+| Knowledge retrieval (BM25 over sections) and `search_knowledge` | Implemented (Mission 05A) | `tests/test_retrieval.py`; 150 dev questions: recall@1 0.747, MRR 0.815 |
+| Structural relevance and completeness of answers | Implemented (Mission 05A), structural only | `understanding/relevance.py`; cannot judge meaning (F-17) |
 | Claim-level verification of agent answers (9 claim types, evidence ledger, template rendering) | Implemented | `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 52 of 52 claim statuses; dev 502 items, 0 false accepts (deterministic). Relevance not checked (F-17) |
-| Agent with claim verification against the local model | Live verified on dev questions (Mission 04), with regressions | 26 predefined dev questions, offline and Snowflake sources: 0 unsupported claims shown, 9 behaviour matches. Live LLM suite 5 of 8 (F-19) |
-| Agent against the local model | Live verified (Missions 02 and 04) | Mission 02: 8 of 8 live LLM tests. Mission 04: 5 of 8 (F-19) |
-| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs in the old contract. The local v1 snapshot has 3 runs re-recorded on 2026-12-23 in the `agent-response/2` contract; a test replays recorded tool calls and re-verifies the recorded claims |
+| Agent with claim verification against the local model | Live verified on dev questions (Missions 04 and 05A) | Mission 05A, 4 runs offline and Snowflake: 26 of 26 behaviour matches, all routed, 0 model calls, 0 unsupported claims shown. Model path alone: 14 of 26. Regression suite 17 of 20 (F-18) |
+| Agent against the local model | Live verified (Missions 02, 04, 05A) | Mission 02: 8 of 8 live LLM tests. Mission 04: 5 of 8. Mission 05A: 8 of 8 in 4 runs, all routed, so the suite no longer exercises the model (F-19) |
+| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs in the old contract. The local v1 snapshot has 7 runs re-recorded on 2026-12-23 in `agent-response/3` (6 direct queries, 1 model-assisted); a test replays recorded tool calls and re-verifies the recorded claims |
 | Static snapshot generator | Implemented | Regenerated for v1; `test_snapshot.py` checks freshness |
 | Web app, live mode | Locally verified (Mission 02) | Footer "API connected", dataset v1 verified (snowflake); KA-001 shows v1 text and the synthetic notice |
 | Web app, static mode on Vercel | Live verified (v0) | Serves the v0 snapshot; not redeployed in Mission 01 |
@@ -61,6 +67,28 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Frontend automated tests | Planned | None exist (F-10) |
 | Hosted live agent | Planned | Requirements in `docs/security/HOSTED_LIVE_AGENT.md` |
 | MedGraph 2.0 capabilities (retrieval, coverage) | Planned | `ROADMAP.md` |
+
+## Verification results, Mission 05A (2026-12-23)
+
+| Check | Result | Label |
+| --- | --- | --- |
+| `cd backend && uv run --offline pytest -q` | 542 passed, 23 skipped | deterministic and mocked model |
+| `uv run python -m medgraph.corpus check` | 0 violations; reproduction identical | deterministic |
+| `uv run python -m medgraph.validation --seed 42` | 0 violations | deterministic |
+| `uv run python -m medgraph.manifest --check` | up to date (dataset v1 unchanged) | deterministic |
+| `python -m medgraph.evaluation.verification_benchmark` | 61 of 61 claim statuses | deterministic |
+| `python -m medgraph.evaluation.dev_eval` | 502 items, 0 false accepts | deterministic, oracle retrieval |
+| `python -m medgraph.evaluation.reliability` | 506 dev questions: 228 routed, 226 match; retrieval recall@1 0.747 | deterministic |
+| `live_run`, 26 dev questions, offline and Snowflake, two runs each | 26 of 26, 0 model calls, 0 unsupported claims | offline/snowflake+live model (routed) |
+| `live_run --no-route`, offline, two runs | 14 of 26, 62 model calls | offline+live model |
+| `live_run`, 20 regression questions, offline and Snowflake, two runs each | 17 of 20 (RG-17, RG-18, RG-20 fail, all model path) | offline/snowflake+live model |
+| `MEDGRAPH_LLM_IT=1 uv run pytest -k live ...`, offline and Snowflake | 8 passed, two runs each | live model (all routed) |
+| `cd web && npm run lint && npm run build` | Pass; static-mode build also passes | deterministic |
+| Static build in a browser | 7 recorded runs show route, claims and coverage; no calls to port 8000 | recorded demonstration |
+
+Details are in the [Mission 05A record](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md)
+and the [reliability report](docs/evaluation/reliability/REPORT.md). All
+scores are on dev, against rule-derived keys that no human has reviewed.
 
 ## Verification results, Mission 04 (2026-12-23)
 
@@ -147,10 +175,11 @@ All commands were run on the baseline commit with no local changes.
 
 ## Not verified
 
-- The hosted demo with v1 and the Mission 04 agent page (not redeployed).
-- The README's agent screenshots, which predate Mission 04 (labelled so).
-- Live LLM behaviour beyond 26 dev questions; held-out and challenge were not
-  run against the agent.
+- The hosted demo with v1 and the Mission 05A agent page (not redeployed).
+- The user's running API on port 8000, which still runs pre-Mission-04 code
+  until restarted; the live page rejects its responses with a contract error.
+- Live LLM behaviour beyond the 26 dev and 20 regression questions;
+  held-out and challenge were not run against the agent.
 - The Docker image (`backend/Dockerfile`) and `docker compose up`.
 - Python dependency vulnerabilities.
 - Accessibility beyond the ESLint rules shipped with `eslint-config-next`.
