@@ -1,0 +1,151 @@
+"""Human review of the 80-question packet, split so test-side answers stay protected.
+
+The packet (data/questions/v1/review/review_packet.jsonl) holds 58 dev rows and
+22 held-out or challenge rows, each with its reference answer. This tool
+exports one side at a time to a spreadsheet-friendly CSV with empty mark
+columns, and imports a completed sheet into review/review_log.jsonl in the
+format the annotation guidelines define. It never edits the packet or the
+annotations, and it records no review by itself.
+
+- ``export --side dev``: dev rows only. Protected rows are skipped by their
+  split before they are parsed. Safe for development work.
+- ``export --side protected``: held-out and challenge rows, for a separate
+  reviewer only. Needs ``--protected-reviewer`` and a path outside the
+  repository, so the answers are not left where implementation work reads.
+- ``import --sheet PATH --reviewer INITIALS``: validates the marks and appends
+  one log line per reviewed row.
+
+Marks per row (one value each; leave a row blank to skip it):
+  intent: correct | incorrect
+  answerability: correct | incorrect
+  evidence: sufficient | insufficient
+  expected_claim: correct | incorrect
+  uncertain: yes (overrides the others: verdict "unclear")
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from medgraph.evaluation.dev_eval import REPO
+
+PACKET = REPO / "data" / "questions" / "v1" / "review" / "review_packet.jsonl"
+LOG = REPO / "data" / "questions" / "v1" / "review" / "review_log.jsonl"
+PROTECTED = ("heldout", "challenge")
+SHOWN = ("question_id", "split", "intent_id", "answerability", "expected_response_behavior", "text",
+         "reference_answer", "required_evidence", "hard_negatives")
+MARKS = {
+    "intent": ("correct", "incorrect"),
+    "answerability": ("correct", "incorrect"),
+    "evidence": ("sufficient", "insufficient"),
+    "expected_claim": ("correct", "incorrect"),
+}
+_SPLIT = re.compile(r'"split":\s*"([^"]+)"')
+_INITIALS = re.compile(r"^[A-Z]{2,4}$")
+
+
+class ReviewError(ValueError):
+    pass
+
+
+def packet_rows(side: str, packet: Path = PACKET) -> list[dict[str, Any]]:
+    wanted = ("dev",) if side == "dev" else PROTECTED
+    rows = []
+    for line in packet.read_text(encoding="utf-8").splitlines():
+        m = _SPLIT.search(line)
+        if m and m.group(1) in wanted:
+            rows.append(json.loads(line))
+    return rows
+
+
+def export(side: str, out: Path, *, protected_reviewer: bool = False, packet: Path = PACKET) -> int:
+    if side not in ("dev", "protected"):
+        raise ReviewError("side must be dev or protected")
+    out = out.resolve()
+    if side == "protected":
+        if not protected_reviewer:
+            raise ReviewError("protected rows are for a separate reviewer: pass --protected-reviewer")
+        if REPO.resolve() in out.parents:
+            raise ReviewError("write the protected sheet outside the repository")
+    rows = packet_rows(side, packet)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(list(SHOWN) + list(MARKS) + ["uncertain", "notes"])
+        for row in rows:
+            shown = [json.dumps(row[k]) if isinstance(row[k], list) else row[k] for k in SHOWN]
+            writer.writerow(shown + [""] * (len(MARKS) + 2))
+    return len(rows)
+
+
+def verdict(marks: dict[str, str]) -> str:
+    """The guidelines' verdict for one row of marks."""
+    if marks.get("uncertain", "").strip().lower() == "yes":
+        return "unclear"
+    for key, allowed in MARKS.items():
+        if marks.get(key, "").strip().lower() not in allowed:
+            raise ReviewError(f"{key} must be one of {', '.join(allowed)} (or mark the row uncertain)")
+    if marks["intent"] == "incorrect" or marks["answerability"] == "incorrect":
+        return "disagree_label"
+    if marks["evidence"] == "insufficient":
+        return "disagree_evidence"
+    if marks["expected_claim"] == "incorrect":
+        return "disagree_claim"
+    return "agree"
+
+
+def import_sheet(sheet: Path, reviewer: str, log: Path = LOG, packet: Path = PACKET) -> int:
+    if not _INITIALS.match(reviewer):
+        raise ReviewError("reviewer must be 2 to 4 capital letters (initials only, no personal data)")
+    known = {json.loads(line)["question_id"] for line in packet.read_text(encoding="utf-8").splitlines()}
+    logged = set()
+    if log.exists():
+        logged = {json.loads(line)["question_id"] for line in log.read_text(encoding="utf-8").splitlines() if line}
+    entries = []
+    with sheet.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            marks = {k: (row.get(k) or "").strip().lower() for k in [*MARKS, "uncertain"]}
+            if not any(marks.values()):
+                continue  # not reviewed yet
+            qid = row["question_id"]
+            if qid not in known:
+                raise ReviewError(f"{qid} is not in the review packet")
+            if qid in logged:
+                raise ReviewError(f"{qid} is already in the review log")
+            v = verdict(marks)
+            notes = (row.get("notes") or "").strip()
+            if v != "agree" and not notes:
+                raise ReviewError(f"{qid}: a note is required for verdict {v}")
+            entries.append({"question_id": qid, "reviewer": reviewer, "verdict": v, "notes": notes or None,
+                            "marks": {k: marks[k] for k in MARKS if marks[k]}})
+    with log.open("a", encoding="utf-8") as f:
+        for e in entries:
+            f.write(json.dumps(e, sort_keys=True) + "\n")
+    return len(entries)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m medgraph.evaluation.review")
+    sub = parser.add_subparsers(dest="command", required=True)
+    ex = sub.add_parser("export")
+    ex.add_argument("--side", choices=("dev", "protected"), required=True)
+    ex.add_argument("--out", type=Path, required=True)
+    ex.add_argument("--protected-reviewer", action="store_true")
+    im = sub.add_parser("import")
+    im.add_argument("--sheet", type=Path, required=True)
+    im.add_argument("--reviewer", required=True)
+    args = parser.parse_args(argv)
+    if args.command == "export":
+        n = export(args.side, args.out, protected_reviewer=args.protected_reviewer)
+        print(f"wrote {n} rows to {args.out}")
+    else:
+        print(f"logged {import_sheet(args.sheet, args.reviewer)} reviewed rows to {LOG}")
+
+
+if __name__ == "__main__":
+    main()

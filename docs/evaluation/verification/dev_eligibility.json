@@ -1,0 +1,68 @@
+{
+ "dev_questions": 506,
+ "claims_by_class": {
+  "attribute": 38,
+  "current_revision": 34,
+  "exact_quotation": 160,
+  "inferred_relationship": 14,
+  "missing_by_name": 32,
+  "missing_entity": 12,
+  "missing_section": 40,
+  "not_documented": 68,
+  "paraphrase": 18,
+  "response_level": 38,
+  "revision_change_policy": 16,
+  "stated_relationship": 270,
+  "work_details_gap": 10
+ },
+ "questions_by_class": {
+  "attribute": 38,
+  "current_revision": 34,
+  "exact_quotation": 112,
+  "inferred_relationship": 10,
+  "missing_by_name": 32,
+  "missing_entity": 12,
+  "missing_section": 40,
+  "not_documented": 68,
+  "paraphrase": 18,
+  "response_level": 38,
+  "revision_change_policy": 14,
+  "stated_relationship": 242,
+  "work_details_gap": 10
+ },
+ "questions_by_capability": {
+  "current_agent": 270,
+  "outside_current_scope": 82,
+  "requires_clarification": 10,
+  "requires_document_interpretation": 32,
+  "verification_only": 112
+ },
+ "definitions": {
+  "claim_classes": {
+   "stated_relationship": "asserted_fact citing fact:S|REL|O, or a record column that is an ontology relationship (reported_on_component, installed_at, assigned_to; reported_on_system only where the incident's affected equipment is the system itself)",
+   "inferred_relationship": "inferred_fact citing inf:S|DEPENDS_ON|O",
+   "attribute": "asserted_fact has_status (work order status) or has_model (system model name)",
+   "current_revision": "asserted_fact is_current_revision=true, checked as: no article supersedes it",
+   "not_documented": "closed_world_negative documented_by: none_in_dataset is checked as no incoming med:documents; no_procedure_in_dataset as no incoming med:appliesTo",
+   "missing_entity": "closed_world_negative exists=false for an entity ID, checked as: nonexistence after a not-found lookup",
+   "exact_quotation": "document_statement whose object is exact text of the cited section",
+   "revision_change_policy": "document_statement revision_change: by policy (F-15) never supported; expected unsupported_claim_type"
+  },
+  "ineligible": {
+   "paraphrase": "document_statement whose object is not exact section text: entailment is not deterministic",
+   "missing_section": "closed_world_negative has_check/has_likely_cause/has_resolution: 'no document has this section' is not an implemented claim type",
+   "work_details_gap": "closed_world_negative documented_by=no_work_details_in_dataset: the dataset has no work-details field, so there is no relationship to check",
+   "missing_by_name": "closed_world_negative exists=false for a name (a component on a model): search results are capped and are not a complete index, so absence by name is not checked",
+   "derived_system": "reported_on_system where the incident affects a part of the system: a two-hop answer",
+   "response_level": "clarification, out_of_scope, open_world_unknown: response behaviour, not a claim"
+  },
+  "capability": {
+   "requires_clarification": "answerability is ambiguous",
+   "outside_current_scope": "an answer-key claim is missing_by_name, work_details_gap or missing_section",
+   "requires_document_interpretation": "an answer-key claim is a paraphrase or a revision change (F-15)",
+   "verification_only": "a symptom, cause, checks or superseded-advice question (INT-01/02/03/08) that names no entity ID, and whose claims are all eligible: the verifier can check the answer key, but the agent's label search cannot find the evidence from symptom wording",
+   "requires_future_retrieval": "the same kind of question whose answer key has no checkable claim (an open-world unknown): showing that nothing answers it needs retrieval",
+   "current_agent": "everything else: the question names what to look up, or is a decline"
+  }
+ }
+}
