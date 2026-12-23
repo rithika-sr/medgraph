@@ -127,6 +127,12 @@ export function EntityDetail() {
               { label: id, mono: true },
             ]}
           />
+          {SYNTHETIC_GUIDANCE[className] && (
+            <p data-testid="synthetic-notice" className="mt-4 max-w-2xl text-[13px] leading-relaxed text-muted">
+              Synthetic {SYNTHETIC_GUIDANCE[className]} written for a fictional demo dataset. It is not real service
+              guidance and does not describe any real device.
+            </p>
+          )}
         </div>
 
         <section aria-labelledby="entity-heading" className="pb-16 pt-8">
@@ -177,6 +183,12 @@ export function EntityDetail() {
     </main>
   );
 }
+
+/** Record types whose text reads like service guidance, and so carry a synthetic-content notice. */
+const SYNTHETIC_GUIDANCE: Partial<Record<ClassName, string>> = {
+  KnowledgeArticle: "knowledge article",
+  ServiceProcedure: "service procedure",
+};
 
 const HIDDEN_KEYS = new Set(["id", "class"]);
 

@@ -60,7 +60,7 @@ def system_context() -> Svg:
 def containers() -> Svg:
     s = Svg(1360, 760, "MedGraph containers",
             "Inside MedGraph: a Next.js web app, a FastAPI service with an agent, a repository and an "
-            "in-memory knowledge graph, plus a snapshot generator that writes static JSON.")
+            "in-memory knowledge graph built from verified source rows, plus a snapshot generator.")
     s.heading("Containers and components", "The deployable parts and the main components inside the API process.")
 
     s.box(40, 330, 200, 64, "Browser", [], kind="person")
@@ -78,8 +78,9 @@ def containers() -> Svg:
         "3 recorded agent runs",
     ], tag="Data store", kind="store")
     s.box(330, 340, 300, 110, "FastAPI service", [
-        "/entities  /search  /reason",
-        "/agent  /health   (port 8000)",
+        "/entities  /search  /reason  /agent",
+        "503 unless the source is verified",
+        "/health  /ready   (port 8000)",
     ], tag="Container")
     s.box(710, 340, 300, 110, "Agent", [
         "OpenAI SDK, at most 6 steps",
@@ -87,19 +88,19 @@ def containers() -> Svg:
         "Grounding check on the answer",
     ], tag="Component")
     s.box(330, 510, 300, 130, "Knowledge graph + reasoner", [
-        "rdflib, built once in memory from",
-        "generate_dataset(seed=42) and the",
+        "rdflib, built at startup from the",
+        "verified source rows and the",
         "ontology. Serves /reason and 2 tools.",
     ], tag="Component")
     s.box(710, 510, 300, 130, "Repository", [
-        "repository.py: bound-parameter",
-        "SQL, secondary roles disabled.",
-        "Serves /entities, /search, 3 tools.",
+        "Bound-parameter SELECT on the one",
+        "selected source (Snowflake or the",
+        "offline copy). /entities, /search, 3 tools.",
     ], tag="Component")
     s.box(1110, 150, 210, 120, "Snapshot generator", [
         "python -m medgraph.snapshot",
         "Runs the real GET routes",
-        "on an SQLite copy, locally",
+        "on the verified offline source",
     ], tag="Build-time CLI")
     s.box(1110, 300, 210, 110, "LLM endpoint", ["Ollama, qwen2.5:7b", "OpenAI-compatible"],
           tag="External", kind="external")
@@ -124,63 +125,73 @@ def containers() -> Svg:
 
 # 3. Data and knowledge lifecycle ----------------------------------------------
 def lifecycle() -> Svg:
-    s = Svg(1420, 780, "MedGraph data and knowledge lifecycle",
-            "One seeded generator feeds three paths: a Snowflake load for live entity reads, an "
-            "in-memory RDF graph that the reasoner extends with proofs, and a static snapshot.")
-    s.heading("Data and knowledge lifecycle", "One seeded generator, three paths. Every ID is shared across all three.")
+    s = Svg(1420, 800, "MedGraph data and knowledge lifecycle",
+            "One seeded generator produces the rows and a committed expected manifest. At startup the API "
+            "reads one selected source, checks every row against the manifest, and builds the graph from "
+            "those same rows. Knowledge routes serve only when that check passes.")
+    s.heading("Data and knowledge lifecycle",
+              "One source at a time, verified against a committed manifest before anything is served.")
 
-    s.box(40, 320, 230, 130, "generate_dataset(42)", [
+    s.box(40, 300, 230, 130, "generate_dataset(42)", [
         "synthetic_data.py",
         "254 entities in 9 tables",
         "plus relationship rows",
     ], tag="Source")
 
-    lanes = [(120, "Warehouse path: live entity reads and search"),
-             (330, "Graph path: reasoning, inside the API process"),
-             (620, "Snapshot path: input to the static build")]
+    lanes = [(120, "Build time: load the warehouse (separately authorized), write the expected manifest"),
+             (300, "API startup"),
+             (480, "Serving: decided by readiness"),
+             (650, "Snapshot: the same check, on the offline source")]
     for y, label in lanes:
         s.text(330, y - 14, label.upper(), size=10, fill=FAINT, weight=600)
 
-    # warehouse
-    s.box(330, 120, 220, 100, "load_snowflake", ["Runs 002 DDL, then", "TRUNCATE and INSERT"])
-    s.box(610, 120, 240, 100, "Snowflake tables", ["CORE: 9 entity tables", "ONTOLOGY.ENTITY_RELATIONSHIPS"],
+    # build time
+    s.box(330, 120, 220, 90, "load_snowflake", ["Runs 002 DDL, then", "TRUNCATE and INSERT"])
+    s.box(610, 120, 240, 90, "Snowflake tables", ["CORE: 9 entity tables", "ONTOLOGY.ENTITY_RELATIONSHIPS"],
           kind="store")
-    s.box(910, 120, 210, 100, "repository.py", ["SELECT with bound", "parameters, limit 500"])
-    s.box(1180, 120, 200, 100, "API and tools", ["/entities, /search", "3 agent tools"])
-    s.arrow([(550, 170), (610, 170)])
-    s.arrow([(850, 170), (910, 170)])
-    s.arrow([(1120, 170), (1180, 170)])
-
-    # graph
-    s.box(330, 330, 220, 100, "build_asserted_graph", ["Rows become RDF triples", "(classes, properties)"])
-    s.box(610, 330, 240, 100, "Asserted graph", ["854 triples", "never modified by reasoning"],
-          kind="store")
-    s.box(910, 330, 210, 100, "Reasoner", ["R1 transitivity", "R2 inverses, R3 subclass"])
-    s.box(1180, 330, 200, 100, "Inferred + proofs", ["800 triples, one proof", "each; GET /reason"],
+    s.box(910, 120, 210, 90, "manifest --write", ["Row digests, graph and", "ontology fingerprints"])
+    s.box(1180, 120, 200, 90, "Expected manifest", ["data/manifests/", "medgraph-v1-seed42.json"],
           kind="store", accent=True)
-    s.arrow([(550, 380), (610, 380)])
-    s.arrow([(850, 380), (910, 380)])
-    s.arrow([(1120, 380), (1180, 380)], accent=True)
-    s.box(610, 470, 240, 76, "ontology/shapes.ttl", ["SHACL, 4 node shapes"], kind="store")
-    s.box(910, 470, 210, 76, "ontology/medgraph.ttl", ["Classes, properties, axioms"], kind="store")
-    s.arrow([(730, 470), (730, 430)], "validated in tests", dash=True, lx=62, ly=2)
-    s.arrow([(1015, 470), (1015, 430)], "axioms", lx=30, ly=2)
+    s.arrow([(550, 165), (610, 165)])
+    s.arrow([(1120, 165), (1180, 165)])
+
+    # startup
+    s.box(330, 300, 220, 100, "Selected source", ["MEDGRAPH_SOURCE: snowflake", "or offline (SQLite copy)"],
+          kind="store")
+    s.box(610, 300, 240, 100, "reconcile.verify", ["SELECT every table, compare", "each row with the manifest"])
+    s.box(910, 300, 210, 100, "Graph + reasoner", ["Built from the same rows;", "graph fingerprint checked"])
+    s.box(1180, 300, 200, 100, "Readiness", ["ready, mismatch,", "unavailable, unverified"], accent=True)
+    s.arrow([(550, 350), (610, 350)])
+    s.arrow([(850, 350), (910, 350)], "only if\nrows match", at=0.5)
+    s.arrow([(1120, 350), (1180, 350)])
+    s.arrow([(680, 210), (680, 250), (500, 250), (500, 300)], "read-only role", at=0.35)
+    s.arrow([(1280, 210), (1280, 260), (790, 260), (790, 300)], "expected identity", dash=True, at=0.3)
+
+    # serving
+    s.box(330, 480, 220, 100, "Knowledge routes", ["/entities  /search", "/reason  /agent"])
+    s.box(610, 480, 240, 100, "Ready", ["Serve the verified source", "and the graph built from it"],
+          accent=True)
+    s.box(910, 480, 210, 100, "Not ready", ["503, no fallback to", "another source"])
+    s.box(1180, 480, 200, 100, "/health and /ready", ["Liveness: always 200", "Readiness: status, why"])
+    s.arrow([(550, 515), (610, 515)])
+    s.arrow([(550, 555), (580, 555), (580, 595), (1015, 595), (1015, 580)])
+    s.arrow([(1280, 400), (1280, 480)])
 
     # snapshot
-    s.box(330, 620, 220, 100, "medgraph.snapshot", ["CLI, run by hand", "deterministic output"])
-    s.box(610, 620, 240, 100, "SQLite in memory", ["Same 002 DDL, same rows", "ILIKE rewritten to LIKE"],
+    s.box(330, 650, 220, 90, "medgraph.snapshot", ["Selects offline, then", "requires ready"])
+    s.box(610, 650, 240, 90, "Real API routes", ["FastAPI TestClient", "GET only"])
+    s.box(910, 650, 210, 90, "Snapshot JSON", ["519 files; manifest.json", "names the dataset"], kind="store")
+    s.box(1180, 650, 200, 90, "Recorded agent runs", ["Recorded only from a", "ready API, with identity"],
           kind="store")
-    s.box(910, 620, 210, 100, "Real API routes", ["FastAPI TestClient", "GET only"])
-    s.box(1180, 620, 200, 100, "Snapshot JSON", ["519 files under", "web/public/snapshot"], kind="store")
-    s.arrow([(550, 670), (610, 670)])
-    s.arrow([(850, 670), (910, 670)])
-    s.arrow([(1120, 670), (1180, 670)])
+    s.arrow([(550, 695), (610, 695)])
+    s.arrow([(850, 695), (910, 695)])
 
-    s.arrow([(270, 355), (300, 355), (300, 170), (330, 170)])
-    s.arrow([(270, 385), (330, 385)])
-    s.arrow([(270, 415), (300, 415), (300, 670), (330, 670)])
-    s.note(40, 758, ["The graph is built from the generator, not read back from Snowflake. Both use seed 42, "
-                     "so a Snowflake row and a graph node with the same ID describe the same record."])
+    s.arrow([(270, 330), (300, 330), (300, 165), (330, 165)])
+    s.arrow([(155, 300), (155, 92), (1015, 92), (1015, 120)])
+    s.arrow([(270, 370), (330, 370)], "offline", at=0.5, ly=-8)
+    s.arrow([(270, 410), (300, 410), (300, 695), (330, 695)])
+    s.note(40, 778, ["The graph is never built from the generator at run time: it is built from the rows the API "
+                     "just read and verified, so entity reads and reasoning always describe the same dataset."])
     return s
 
 

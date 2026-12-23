@@ -37,7 +37,7 @@ data. It should answer four questions with evidence:
 | --- | --- | --- | --- | --- |
 | Foundation | 00 Baseline | Verified state, findings, this roadmap | none | done |
 | Foundation | 01 Scenario-driven data integrity | Coherent synthetic world with ground truth | 00 | done (local commits); F-01, F-02, F-04, F-05 resolved, F-06 and F-07 partly |
-| Foundation | 02 Canonical source-to-graph | API startup manifest check, `/health` fingerprint, reconciliation; F-06 UI notice | 01, Snowflake reload | F-07, F-14, F-06 remainder |
+| Foundation | 02 Canonical source-to-graph | Startup reconciliation, `/ready`, graph from verified rows; F-06 UI notice | 01 | local engineering done (local commits); live verification waits for the reload |
 | Evaluation | 03 Question corpus and frozen evaluation sets | Synthetic questions with judged answers | 01 | prerequisite for 04 to 06 |
 | Trust | 04 Claim-level verification and unanswerable handling | Answers checked claim by claim | 03 | F-03 |
 | Retrieval | 05 Lexical, dense, hybrid and graph-enhanced retrieval | Measured retrieval over articles and procedures | 03 | new |
@@ -59,8 +59,7 @@ need them. Mission 03 can start once Mission 01's ground truth exists.
 Specified in full in
 [docs/missions/MISSION_01_DATA_INTEGRITY.md](docs/missions/MISSION_01_DATA_INTEGRITY.md).
 Done on 2026-12-23. The dataset manifest and fingerprint from option A below
-were built in Mission 01 (`medgraph.manifest`). Mission 02 keeps the startup
-check and `/health`.
+were built in Mission 01 (`medgraph.manifest`).
 
 ### 02 Canonical source-to-graph architecture
 
@@ -74,8 +73,13 @@ Snowflake; they agree only because both use seed 42 (F-07, ADR 0004).
 | C. `DatasetSource` interface with three implementations (generator, Snowflake, snapshot) plus the manifest from A | Clean seam; each source testable; manifests compared directly | More code than A |
 | D. Store triples in a triple store | Standard tooling | A new service for under 2,000 triples; no measured need |
 
-Recommendation: A first, then C if the graph must reflect Snowflake edits.
-D is rejected for now.
+Recommendation at Mission 00: A first, then C if the graph must reflect
+Snowflake edits. D is rejected for now.
+
+**Decided in Mission 02 ([ADR 0005](docs/adr/0005-canonical-source-and-verified-graph.md)):**
+B for the graph source (built from the rows of the one selected source), with
+A's committed expected manifest as the check and C's identity record. Record:
+[MISSION_02_CANONICAL_KNOWLEDGE.md](docs/missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
 
 ### 03 Question corpus and frozen evaluation sets
 
@@ -172,7 +176,7 @@ the release criteria in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 | R-1 | May Mission 01 change incident, article and procedure titles and text while keeping every entity ID? | **Approved 2026-12-23** and done: IDs, dates and DEPENDS_ON kept; text and relationships regenerated | done |
 | R-2 | How procedures connect to equipment: widen `med:documents` to `KnowledgeResource`, or add a new property | **Approved conditionally 2026-12-23.** Outcome: new `med:appliesTo`, because `documents` does not mean applicability (rationale in the Mission 01 spec) | done |
 | R-3 | Where ground truth lives: inside `generate_dataset()` output, or a separate function | **Approved with independence 2026-12-23.** Outcome: hand-authored answer key in `data/ground_truth/v1/`, checked by an independent validator; not produced by the generator | done |
-| R-4 | Source-to-graph option (A, B or C above) | A, then C if needed | Mission 02 |
+| R-4 | Source-to-graph option (A, B or C above) | **Decided in Mission 02:** B with A's manifest and C's identity record (ADR 0005) | done |
 | R-5 | Local embedding model and whether dense retrieval is adopted | Decide from Mission 05 measurements | Mission 05 |
 | R-6 | Reword the agent's "grounded" label before Mission 04 lands | Yes: "Every ID it names came from a tool" | Any time |
 | R-7 | Does the public demo need a hosted live agent, given its cost and risk? | Not until Missions 04 and 10 are done; recorded runs meanwhile | Mission 11 |

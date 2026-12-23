@@ -23,7 +23,7 @@ Each requirement has an ID that tests and the release checklist refer to.
 
 ### Access
 
-- **H-AUTH-1** Every route except `/health` requires authentication. For a
+- **H-AUTH-1** Every route except `/health` and `/ready` requires authentication. `/ready` exposes only the identity and status fields listed in `docs/engineering/API.md`. For a
   portfolio demo the minimum is a signed, expiring token issued by the web
   app's server side, never a key shipped to the browser.
 - **H-AUTH-2** CORS origins come from configuration, not code.

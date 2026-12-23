@@ -51,9 +51,10 @@ the API process.
 | Part | Location | Responsibility |
 | --- | --- | --- |
 | Web app | `web/` | Next.js App Router pages. Data is fetched in client components through `web/lib/api.ts`. |
-| FastAPI service | `backend/src/medgraph/api/app.py` | Six routes, request validation, CORS, the agent timeout. |
-| Repository | `backend/src/medgraph/api/repository.py` | The only code that runs SQL at request time. Bound parameters, `MAX_LIMIT = 500`, `USE SECONDARY ROLES NONE` on each connection. |
-| Knowledge graph and reasoner | `backend/src/medgraph/graph/` | Builds the asserted RDF graph and derives inferred triples with proofs. Built once per process (`knowledge_graph()`, `lru_cache`). |
+| FastAPI service | `backend/src/medgraph/api/app.py` | Seven routes, request validation, CORS, the agent timeout. Knowledge routes answer 503 unless the source is verified. |
+| Readiness and reconciliation | `backend/src/medgraph/api/readiness.py`, `backend/src/medgraph/reconcile.py` | Reads every table of the selected source at startup, compares it row by row with the committed expected manifest, and builds the graph from those rows. Read-only; never repairs. |
+| Repository | `backend/src/medgraph/api/repository.py` | The only code that runs SQL at request time, against the one source `MEDGRAPH_SOURCE` selects (`snowflake` or `offline`). Bound parameters, `MAX_LIMIT = 500`, `USE SECONDARY ROLES NONE` on each Snowflake connection. |
+| Knowledge graph and reasoner | `backend/src/medgraph/graph/` | Builds the asserted RDF graph and derives inferred triples with proofs. Built once per process from the verified source rows (`knowledge_graph()` returns the graph held by the readiness state). |
 | Agent | `backend/src/medgraph/agent/` | Tool-calling loop (`agent.py`) and the typed tool registry (`tools.py`). |
 | Snapshot generator | `backend/src/medgraph/snapshot.py` | Writes the static JSON the hosted demo reads. |
 | Static snapshot | `web/public/snapshot/` | 519 committed JSON files: entity lists, entity records, reasoning results, a search index, a manifest and 3 recorded agent runs. |
@@ -79,27 +80,41 @@ covers one component and one fictional failure mode, revisions supersede only
 their predecessor, and procedures apply to the part named in their title.
 `medgraph.validation` checks emitted data against that catalog and against
 the hand-authored answer key in `data/ground_truth/v1/` without calling the
-generator's own logic. `medgraph.manifest` fingerprints the dataset so that
-Snowflake and the snapshot can be compared with it. Three paths consume it:
+generator's own logic. `medgraph.manifest` writes the dataset's identity to
+`data/manifests/medgraph-v1-seed42.json`: a per-row digest and fingerprint for
+every table, counts, the ontology fingerprint, the reasoner profile, a graph
+fingerprint and the validation result. Its canonicalization rules are in
+[ADR 0005](../adr/0005-canonical-source-and-verified-graph.md). The rows reach
+the running system in three ways:
 
 - **Warehouse path.** `python -m medgraph.load_snowflake` runs
   `snowflake/setup/002_core_schema.sql`, then truncates and reloads every
-  table, so each run leaves the same contents. The API reads these tables
-  through the repository.
-- **Graph path.** `build_asserted_graph()` turns the same rows into 854 RDF
-  triples. The reasoner adds 800 inferred triples, each with a proof, using
+  table, so each run leaves the same contents. It is never run by the API.
+- **API startup.** The API reads every table of one source, chosen by
+  `MEDGRAPH_SOURCE`: `snowflake` (default, the read-only role) or `offline`
+  (an in-memory SQLite copy of the seed-42 rows, same SQL).
+  `medgraph.reconcile.verify` compares each row with the expected manifest.
+  Only if every table matches does it build the graph from those same rows:
+  `build_asserted_graph()` turns them into 854 RDF triples. The reasoner adds 800 inferred triples, each with a proof, using
   axioms from `ontology/medgraph.ttl`. `ontology/shapes.ttl` (6 SHACL node
   shapes) validates the generated data in the test suite; it is not run at
-  request time.
-- **Snapshot path.** `python -m medgraph.snapshot` loads the same rows into an
-  in-memory SQLite copy of the 002 schema (with `ILIKE` rewritten to `LIKE`),
-  calls the real GET routes through FastAPI's `TestClient`, and writes the
-  responses as JSON. The output is deterministic, and
+  request time. The graph's fingerprint must equal the manifest's. The result
+  is one of `ready`, `mismatch`, `unavailable` or `unverified`; entity,
+  search, reasoning and agent routes serve only when it is `ready`, and
+  `GET /ready` explains any other state. There is no automatic fallback from
+  Snowflake to the offline copy.
+- **Snapshot path.** `python -m medgraph.snapshot` selects the offline source
+  (the 002 schema in SQLite, with `ILIKE` rewritten to `LIKE`), requires the
+  same verification to pass, calls the real GET routes through FastAPI's
+  `TestClient`, and writes the responses as JSON. `manifest.json` names the
+  dataset and graph fingerprints it was built from. The output is deterministic, and
   `backend/tests/test_snapshot.py` fails if the committed files are stale.
 
-The graph path does not read from Snowflake. Both paths use seed 42, so the
-IDs line up, but a row edited by hand in Snowflake would not reach the
-reasoner. [ADR 0004](../adr/0004-two-read-paths-from-one-seed.md) records why.
+Entity reads and reasoning therefore always describe the same rows. A row
+edited by hand in Snowflake makes the API report `mismatch` and close the
+knowledge routes at its next start. A change made after a successful start is
+not detected until the API restarts. [ADR 0005](../adr/0005-canonical-source-and-verified-graph.md)
+records the decision; it supersedes [ADR 0004](../adr/0004-two-read-paths-from-one-seed.md).
 
 ## 4. Ontology and domain model
 

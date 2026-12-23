@@ -1,97 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 780" width="1420" height="780" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 800" width="1420" height="800" role="img" aria-labelledby="t d">
 <title id="t">MedGraph data and knowledge lifecycle</title>
-<desc id="d">One seeded generator feeds three paths: a Snowflake load for live entity reads, an in-memory RDF graph that the reasoner extends with proofs, and a static snapshot.</desc>
+<desc id="d">One seeded generator produces the rows and a committed expected manifest. At startup the API reads one selected source, checks every row against the manifest, and builds the graph from those same rows. Knowledge routes serve only when that check passes.</desc>
 <defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="grey-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="teal-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
-<rect width="1420" height="780" fill="#ffffff"/>
+<rect width="1420" height="800" fill="#ffffff"/>
 <text x="40.0" y="46.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="650" fill="#171717" text-anchor="start">Data and knowledge lifecycle</text>
-<text x="40.0" y="70.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#525252" text-anchor="start">One seeded generator, three paths. Every ID is shared across all three.</text>
-<rect x="40" y="320" width="230" height="130" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="56.0" y="346.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">SOURCE</text>
-<text x="56.0" y="364.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">generate_dataset(42)</text>
-<text x="56.0" y="383.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">synthetic_data.py</text>
-<text x="56.0" y="399.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">254 entities in 9 tables</text>
-<text x="56.0" y="416.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">plus relationship rows</text>
-<text x="330.0" y="106.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">WAREHOUSE PATH: LIVE ENTITY READS AND SEARCH</text>
-<text x="330.0" y="316.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">GRAPH PATH: REASONING, INSIDE THE API PROCESS</text>
-<text x="330.0" y="606.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">SNAPSHOT PATH: INPUT TO THE STATIC BUILD</text>
-<rect x="330" y="120" width="220" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="40.0" y="70.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#525252" text-anchor="start">One source at a time, verified against a committed manifest before anything is served.</text>
+<rect x="40" y="300" width="230" height="130" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="56.0" y="326.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">SOURCE</text>
+<text x="56.0" y="344.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">generate_dataset(42)</text>
+<text x="56.0" y="363.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">synthetic_data.py</text>
+<text x="56.0" y="379.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">254 entities in 9 tables</text>
+<text x="56.0" y="396.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">plus relationship rows</text>
+<text x="330.0" y="106.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">BUILD TIME: LOAD THE WAREHOUSE (SEPARATELY AUTHORIZED), WRITE THE EXPECTED MANIFEST</text>
+<text x="330.0" y="286.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">API STARTUP</text>
+<text x="330.0" y="466.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">SERVING: DECIDED BY READINESS</text>
+<text x="330.0" y="636.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#737373" text-anchor="start">SNAPSHOT: THE SAME CHECK, ON THE OFFLINE SOURCE</text>
+<rect x="330" y="120" width="220" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="346.0" y="148.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">load_snowflake</text>
 <text x="346.0" y="167.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Runs 002 DDL, then</text>
 <text x="346.0" y="183.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">TRUNCATE and INSERT</text>
-<rect x="610" y="120" width="240" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<rect x="610" y="120" width="240" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <line x1="610" y1="130" x2="850" y2="130" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="626.0" y="154.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snowflake tables</text>
 <text x="626.0" y="173.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">CORE: 9 entity tables</text>
 <text x="626.0" y="189.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ONTOLOGY.ENTITY_RELATIONSHIPS</text>
-<rect x="910" y="120" width="210" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="926.0" y="148.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">repository.py</text>
-<text x="926.0" y="167.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">SELECT with bound</text>
-<text x="926.0" y="183.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">parameters, limit 500</text>
-<rect x="1180" y="120" width="200" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="1196.0" y="148.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">API and tools</text>
-<text x="1196.0" y="167.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/entities, /search</text>
-<text x="1196.0" y="183.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">3 agent tools</text>
-<path d="M550.0,170.0 L610.0,170.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M850.0,170.0 L910.0,170.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M1120.0,170.0 L1180.0,170.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<rect x="330" y="330" width="220" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="346.0" y="358.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">build_asserted_graph</text>
-<text x="346.0" y="377.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Rows become RDF triples</text>
-<text x="346.0" y="393.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">(classes, properties)</text>
-<rect x="610" y="330" width="240" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<line x1="610" y1="340" x2="850" y2="340" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="626.0" y="364.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Asserted graph</text>
-<text x="626.0" y="383.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">854 triples</text>
-<text x="626.0" y="399.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">never modified by reasoning</text>
-<rect x="910" y="330" width="210" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="926.0" y="358.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Reasoner</text>
-<text x="926.0" y="377.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">R1 transitivity</text>
-<text x="926.0" y="393.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">R2 inverses, R3 subclass</text>
-<rect x="1180" y="330" width="200" height="100" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
-<line x1="1180" y1="340" x2="1380" y2="340" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="1196.0" y="364.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Inferred + proofs</text>
-<text x="1196.0" y="383.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">800 triples, one proof</text>
-<text x="1196.0" y="399.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">each; GET /reason</text>
-<path d="M550.0,380.0 L610.0,380.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M850.0,380.0 L910.0,380.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M1120.0,380.0 L1180.0,380.0" fill="none" stroke="#0f766e" stroke-width="1.3" marker-end="url(#teal)"/>
-<rect x="610" y="470" width="240" height="76" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<line x1="610" y1="480" x2="850" y2="480" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="626.0" y="504.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">ontology/shapes.ttl</text>
-<text x="626.0" y="523.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">SHACL, 4 node shapes</text>
-<rect x="910" y="470" width="210" height="76" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<line x1="910" y1="480" x2="1120" y2="480" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="926.0" y="504.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">ontology/medgraph.ttl</text>
-<text x="926.0" y="523.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Classes, properties, axioms</text>
-<path d="M730.0,470.0 L730.0,430.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
-<rect x="733.53" y="441.575" width="116.94000000000001" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
-<text x="792.0" y="456.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">validated in tests</text>
-<path d="M1015.0,470.0 L1015.0,430.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<rect x="1021.51" y="441.575" width="46.980000000000004" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
-<text x="1045.0" y="456.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">axioms</text>
-<rect x="330" y="620" width="220" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="346.0" y="648.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">medgraph.snapshot</text>
-<text x="346.0" y="667.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">CLI, run by hand</text>
-<text x="346.0" y="683.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">deterministic output</text>
-<rect x="610" y="620" width="240" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<line x1="610" y1="630" x2="850" y2="630" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="626.0" y="654.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">SQLite in memory</text>
-<text x="626.0" y="673.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Same 002 DDL, same rows</text>
-<text x="626.0" y="689.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ILIKE rewritten to LIKE</text>
-<rect x="910" y="620" width="210" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="926.0" y="648.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Real API routes</text>
-<text x="926.0" y="667.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">FastAPI TestClient</text>
-<text x="926.0" y="683.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">GET only</text>
-<rect x="1180" y="620" width="200" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
-<line x1="1180" y1="630" x2="1380" y2="630" stroke="#d4d4d4" stroke-width="1.2"/>
-<text x="1196.0" y="654.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snapshot JSON</text>
-<text x="1196.0" y="673.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">519 files under</text>
-<text x="1196.0" y="689.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">web/public/snapshot</text>
-<path d="M550.0,670.0 L610.0,670.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M850.0,670.0 L910.0,670.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M1120.0,670.0 L1180.0,670.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M270.0,355.0 L300.0,355.0 L300.0,170.0 L330.0,170.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M270.0,385.0 L330.0,385.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<path d="M270.0,415.0 L300.0,415.0 L300.0,670.0 L330.0,670.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
-<text x="40.0" y="758.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">The graph is built from the generator, not read back from Snowflake. Both use seed 42, so a Snowflake row and a graph node with the same ID describe the same record.</text>
+<rect x="910" y="120" width="210" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="926.0" y="148.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">manifest --write</text>
+<text x="926.0" y="167.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Row digests, graph and</text>
+<text x="926.0" y="183.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ontology fingerprints</text>
+<rect x="1180" y="120" width="200" height="90" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<line x1="1180" y1="130" x2="1380" y2="130" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="1196.0" y="154.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Expected manifest</text>
+<text x="1196.0" y="173.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">data/manifests/</text>
+<text x="1196.0" y="189.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">medgraph-v1-seed42.json</text>
+<path d="M550.0,165.0 L610.0,165.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M1120.0,165.0 L1180.0,165.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="330" y="300" width="220" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<line x1="330" y1="310" x2="550" y2="310" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="346.0" y="334.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Selected source</text>
+<text x="346.0" y="353.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">MEDGRAPH_SOURCE: snowflake</text>
+<text x="346.0" y="369.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">or offline (SQLite copy)</text>
+<rect x="610" y="300" width="240" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="626.0" y="328.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">reconcile.verify</text>
+<text x="626.0" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">SELECT every table, compare</text>
+<text x="626.0" y="363.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">each row with the manifest</text>
+<rect x="910" y="300" width="210" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="926.0" y="328.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Graph + reasoner</text>
+<text x="926.0" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Built from the same rows;</text>
+<text x="926.0" y="363.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">graph fingerprint checked</text>
+<rect x="1180" y="300" width="200" height="100" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="1196.0" y="328.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Readiness</text>
+<text x="1196.0" y="347.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ready, mismatch,</text>
+<text x="1196.0" y="363.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">unavailable, unverified</text>
+<path d="M550.0,350.0 L610.0,350.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M850.0,350.0 L910.0,350.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="844.85" y="332.15" width="70.30000000000001" height="35.7" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="880.0" y="346.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">only if</text>
+<text x="880.0" y="361.6" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">rows match</text>
+<path d="M1120.0,350.0 L1180.0,350.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M680.0,210.0 L680.0,250.0 L500.0,250.0 L500.0,300.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="578.69" y="239.575" width="93.62" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="625.5" y="254.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">read-only role</text>
+<path d="M1280.0,210.0 L1280.0,260.0 L790.0,260.0 L790.0,300.0" fill="none" stroke="#737373" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#grey)"/>
+<rect x="1100.445" y="249.575" width="111.11" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="1156.0" y="264.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">expected identity</text>
+<rect x="330" y="480" width="220" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="346.0" y="508.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Knowledge routes</text>
+<text x="346.0" y="527.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/entities  /search</text>
+<text x="346.0" y="543.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/reason  /agent</text>
+<rect x="610" y="480" width="240" height="100" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<text x="626.0" y="508.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f766e" text-anchor="start">Ready</text>
+<text x="626.0" y="527.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Serve the verified source</text>
+<text x="626.0" y="543.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">and the graph built from it</text>
+<rect x="910" y="480" width="210" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="926.0" y="508.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Not ready</text>
+<text x="926.0" y="527.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">503, no fallback to</text>
+<text x="926.0" y="543.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">another source</text>
+<rect x="1180" y="480" width="200" height="100" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="1196.0" y="508.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">/health and /ready</text>
+<text x="1196.0" y="527.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Liveness: always 200</text>
+<text x="1196.0" y="543.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Readiness: status, why</text>
+<path d="M550.0,515.0 L610.0,515.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M550.0,555.0 L580.0,555.0 L580.0,595.0 L1015.0,595.0 L1015.0,580.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M1280.0,400.0 L1280.0,480.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="330" y="650" width="220" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="346.0" y="678.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">medgraph.snapshot</text>
+<text x="346.0" y="697.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Selects offline, then</text>
+<text x="346.0" y="713.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">requires ready</text>
+<rect x="610" y="650" width="240" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="626.0" y="678.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Real API routes</text>
+<text x="626.0" y="697.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">FastAPI TestClient</text>
+<text x="626.0" y="713.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">GET only</text>
+<rect x="910" y="650" width="210" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<line x1="910" y1="660" x2="1120" y2="660" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="926.0" y="684.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snapshot JSON</text>
+<text x="926.0" y="703.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">519 files; manifest.json</text>
+<text x="926.0" y="719.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">names the dataset</text>
+<rect x="1180" y="650" width="200" height="90" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
+<line x1="1180" y1="660" x2="1380" y2="660" stroke="#d4d4d4" stroke-width="1.2"/>
+<text x="1196.0" y="684.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Recorded agent runs</text>
+<text x="1196.0" y="703.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Recorded only from a</text>
+<text x="1196.0" y="719.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ready API, with identity</text>
+<path d="M550.0,695.0 L610.0,695.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M850.0,695.0 L910.0,695.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M270.0,330.0 L300.0,330.0 L300.0,165.0 L330.0,165.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M155.0,300.0 L155.0,92.0 L1015.0,92.0 L1015.0,120.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<path d="M270.0,370.0 L330.0,370.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<rect x="273.595" y="351.575" width="52.81" height="20.85" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2"/>
+<text x="300.0" y="366.1" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#525252" text-anchor="middle">offline</text>
+<path d="M270.0,410.0 L300.0,410.0 L300.0,695.0 L330.0,695.0" fill="none" stroke="#737373" stroke-width="1.3" marker-end="url(#grey)"/>
+<text x="40.0" y="778.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#737373" text-anchor="start">The graph is never built from the generator at run time: it is built from the rows the API just read and verified, so entity reads and reasoning always describe the same dataset.</text>
 </svg>

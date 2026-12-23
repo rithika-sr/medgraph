@@ -106,6 +106,7 @@ cp .env.example backend/.env
 | `SNOWFLAKE_ROLE` | setup and loader | An admin role, for example the one that ran the setup SQL |
 | `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE`, `SNOWFLAKE_SCHEMA` | `snowflake_client.py` | `MEDGRAPH_WH`, `MEDGRAPH_DB`, `CORE` after setup |
 | `SNOWFLAKE_API_ROLE` | `repository.py` | Role the API uses; defaults to `MEDGRAPH_READER` |
+| `MEDGRAPH_SOURCE` | `reconcile.py`, `repository.py` | `snowflake` (default) or `offline`, the seed-42 rows in in-memory SQLite. No automatic fallback between them |
 | `LLM_BASE_URL` | agent | Default `http://localhost:11434/v1` (Ollama) |
 | `LLM_MODEL` | agent | Default `qwen2.5:7b` |
 | `LLM_API_KEY` | agent | Ollama ignores it, but the client needs a non-empty value |
@@ -128,7 +129,7 @@ cp web/.env.example web/.env.local
 
 | Variable | Effect |
 | --- | --- |
-| `MEDGRAPH_SNOWFLAKE_IT=1` | Run the live Snowflake tests |
+| `MEDGRAPH_SNOWFLAKE_IT=1` | Run the live Snowflake tests (the suite then reads Snowflake; otherwise `tests/conftest.py` selects the offline source) |
 | `MEDGRAPH_LLM_IT=1` | Run the live agent tests |
 
 ## 5. Installation
@@ -154,8 +155,13 @@ cd web && npm install
 
 ## 6. Running in live mode
 
-Live mode needs the API, and the API needs Snowflake (section 8) for entity
-routes and Ollama (section 11) for the agent.
+Live mode needs the API, and the API needs a verified data source and Ollama
+(section 11) for the agent. At startup the API reads every table of its source
+and compares it with `data/manifests/medgraph-v1-seed42.json`. Entity, search,
+reasoning and agent routes answer 503 until that check passes. With the
+default `MEDGRAPH_SOURCE=snowflake` that means Snowflake must hold dataset v1
+(section 8). To run without Snowflake, start the API with
+`MEDGRAPH_SOURCE=offline`.
 
 Terminal 1, the model:
 
@@ -183,7 +189,8 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. The footer shows "API connected" when
-`GET /health` answers. The API only accepts browser requests from
+`GET /ready` reports `ready`, and "Data mismatch", "Data source unavailable"
+or "Data unverified" otherwise; hover it for the reason. The API only accepts browser requests from
 `http://localhost:3000`, so use that port.
 
 ## 7. Running in static mode
@@ -243,17 +250,27 @@ uv run python -m medgraph.load_snowflake --dry-run
 ```
 
 ```bash
-uv run python -m medgraph.manifest --compare-snowflake
+uv run python -m medgraph.reconcile --source snowflake
 ```
 
-The last one is read-only and exits 0 only when Snowflake holds exactly the
-generated dataset.
+The last one is read-only (SELECT through `MEDGRAPH_READER`). It prints each
+table's missing, unexpected and changed rows and exits 0 ready, 1 mismatch,
+2 unavailable or 3 unverified. `--source offline` checks the SQLite copy;
+`--json` prints the full report. `medgraph.manifest --compare-snowflake` runs
+the same check.
+
+**The expected manifest.** `data/manifests/medgraph-v1-seed42.json` is the
+identity the API checks against. It is generated, committed and reviewed:
+`uv run python -m medgraph.manifest --write` rewrites it and
+`--check` fails if it is out of date. Rewrite it only on purpose, after a
+deliberate change to the generator, schema, ontology or reasoner.
 
 **After changing the generator or the catalog:**
 
 1. Run `uv run pytest` (counts, SHACL, the validator and its invalid
    fixtures, stability and determinism are tested). Update the pinned
-   fingerprint in `test_manifest.py` deliberately.
+   fingerprint in `test_manifest.py` deliberately, and rewrite the expected
+   manifest (`uv run python -m medgraph.manifest --write`).
 2. Reload Snowflake (see
    [SNOWFLAKE_RELOAD_PLAN.md](engineering/SNOWFLAKE_RELOAD_PLAN.md) for the
    checks around it).
@@ -386,8 +403,11 @@ uv run python -m medgraph.snapshot --agent-examples
 | `npm run lint` | `web/` | ESLint |
 | `npm run build` | `web/` | TypeScript and the production build |
 
-The offline backend suite needs no credentials or network: 156 tests pass and
-23 live tests are skipped by default. Live tests run with
+The offline backend suite needs no credentials or network: 298 tests pass and
+23 live tests are skipped by default. `tests/test_reconcile.py` injects faults
+(changed values, equal counts with other contents, missing and unexpected
+rows, mixed versions, a stale ontology or graph, an unreadable source) into
+the offline copy and checks the verdict and the HTTP behaviour. Live tests run with
 `MEDGRAPH_SNOWFLAKE_IT=1` (needs section 8) and `MEDGRAPH_LLM_IT=1` (needs
 section 11). Live agent tests depend on the model's behaviour, so when one
 fails, read the trace it prints before changing code.
@@ -404,7 +424,8 @@ make it pass.
 | --- | --- | --- |
 | Footer says the API is not connected | API not running, or the page is not on port 3000 | Start the API; use `http://localhost:3000` |
 | Browser console shows a CORS error | Web app on another port or host | Use `http://localhost:3000`, which is the only allowed origin |
-| Entity pages error, `/reason` works | Snowflake not configured or unreachable | Check `backend/.env`, then `uv run python -m medgraph.snowflake_client` |
+| Footer says "Data mismatch" and pages show a 503 | The source holds other data than the expected manifest (for example Snowflake still holds v0) | `uv run python -m medgraph.reconcile` names the tables; reload as in SNOWFLAKE_RELOAD_PLAN.md, or run with `MEDGRAPH_SOURCE=offline` |
+| Footer says "Data source unavailable" | Snowflake not configured or unreachable at startup | Check `backend/.env`, then `uv run python -m medgraph.snowflake_client`; the API retries every 30 seconds |
 | `POST /agent` returns 503 | Ollama not running, or the model is not pulled | `ollama pull qwen2.5:7b`, then `OLLAMA_CONTEXT_LENGTH=8192 ollama serve` |
 | `POST /agent` returns 504 | The model took longer than 60 seconds | Retry; close other heavy processes; check the context length |
 | Agent answers "I don't know." | The grounding check withheld an answer, or a tool found nothing | Read the trace on the agent page; this is the intended behaviour |

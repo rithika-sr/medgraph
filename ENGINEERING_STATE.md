@@ -56,15 +56,15 @@ read-only role.
 | F-03 | The agent's "grounded" label rests on an ID-only check | High | Mission 04 |
 | F-04 | Service procedures are isolated from the graph | Medium | Resolved, Mission 01 |
 | F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Resolved, Mission 01 |
-| F-06 | Article and procedure text is sampled generic sentences | Medium | Text resolved, Mission 01; per-record UI notice open, Mission 02 |
-| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Fingerprint and read-only check, Mission 01; startup check open, Mission 02 |
+| F-06 | Article and procedure text is sampled generic sentences | Medium | Resolved: text Mission 01, per-record notice Mission 02 |
+| F-07 | No version or fingerprint ties Snowflake to the graph | Medium | Resolved locally, Mission 02 (startup reconciliation, graph from verified rows); live check after the reload |
 | F-08 | The agent timeout does not stop the work; no concurrency bound | Medium (High if hosted) | Mission 10 |
 | F-09 | No logging, request IDs or metrics | Medium | Mission 10 |
 | F-10 | Frontend and contract quality gates are missing | Medium | Mission 10 |
 | F-11 | Hosted live agent prerequisites are absent | High for hosting | Mission 11 |
 | F-12 | Reasoner profile and headline count need precise wording | Low | Mission 00 (docs) |
 | F-13 | pytest emits one benign warning | Low | Mission 10 |
-| F-14 | Snowflake holds dataset v0 while the code generates v1 | Medium until reloaded | Authorized reload ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
+| F-14 | Snowflake holds dataset v0 while the code generates v1 | Low since Mission 02 (detected, fails closed) | Reload awaiting authorization ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
 
 ---
 
@@ -230,6 +230,9 @@ read-only role.
   C-14 rejects v0 template text and text naming another system. Not done: the
   per-record synthetic notice on article and procedure pages (a UI change,
   deferred to Mission 02; the site footer still marks all data synthetic).
+- **Status (Mission 02): resolved.** Knowledge article and service procedure
+  pages show a per-record synthetic notice, also on direct visits. Verified
+  on the static build.
 
 ## F-07: No version or fingerprint ties Snowflake to the graph
 
@@ -256,6 +259,12 @@ read-only role.
   overall fingerprint. The snapshot manifest carries it, and
   `--compare-snowflake` checks Snowflake read-only. Open for Mission 02: the
   API startup check and the fingerprint on `/health`.
+- **Status (Mission 02): resolved locally.**
+  - The API reads one source, compares every row with the committed expected manifest, and builds the graph from those rows.
+  - Seed 7 or v0 rows now give `mismatch` and a 503 on every knowledge route. This is tested, and was observed against Snowflake.
+  - The identity is on `GET /ready`; `/health` keeps its contract.
+  - A change made after a successful start is still not detected until restart (Mission 10).
+  - See ADR 0005.
 
 ## F-08: The agent timeout does not stop the work
 
@@ -374,8 +383,11 @@ read-only role.
 - **Remediation:** Reload per
   [SNOWFLAKE_RELOAD_PLAN.md](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md) after
   explicit authorization.
-- **Verification:** `uv run python -m medgraph.manifest --compare-snowflake`
+- **Verification:** `uv run python -m medgraph.reconcile --source snowflake`
   exits 0, then the live suite passes.
+- **Status (Mission 02): contained, not resolved.** The mix can no longer be
+  served: with Snowflake at v0 the API reports `mismatch` and answers 503.
+  The read-only preflight is complete; the reload awaits authorization.
 
 ## Open verification items
 
@@ -383,8 +395,13 @@ Carried from Mission 00 and assigned to missions:
 
 | Item | Status | Assigned |
 | --- | --- | --- |
-| Live LLM suite (8 tests) | Blocked: Ollama not running on 2026-12-23. Agent changes in Mission 01 (one enum value, one prompt line) are covered by offline scripted-model tests only | Before Mission 02 work starts, after the Snowflake reload |
+| Live LLM suite (8 tests) | Done in Mission 02: 8 passed against the offline v1 source. Rerun on the Snowflake source after the reload | After the reload |
+| Live Snowflake suite on v1 | Not run: Snowflake holds v0 | After the reload (Mission 02 live portion) |
 | Docker image and `docker compose up` | Not built | Mission 10 |
 | Python dependency vulnerability scan | Not run (no audit tool installed) | Mission 10 |
 | Concurrency and agent timeout behaviour | Not tested (F-08) | Mission 10 |
-| Re-recording the FSE-001 agent example | Removed as stale in Mission 01; needs Ollama | With the live LLM suite |
+| Re-recording the FSE-001 agent example | Done in Mission 02 from a verified v1 API | done |
+| API contract drift (`/ready` and other types are hand-written in `web/lib/api.ts`) | Open | Mission 10 |
+| Source change after a successful verification goes unnoticed until restart | Open | Mission 10 |
+| Loader connects as `ACCOUNTADMIN` with secondary roles `ALL` | Open | Mission 11 |
+| Authentication and rate limiting for a hosted API | Open (F-11) | Mission 11 |

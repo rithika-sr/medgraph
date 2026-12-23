@@ -1,9 +1,10 @@
 # Project state
 
 What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: Mission 01, 2026-12-23. The Mission 00 and
-Mission 01 commits are local on `main` and not pushed; `origin/main` and the
-hosted demo are still at `d7634b9`.
+of every mission. Last update: Mission 02, 2026-12-23. The Mission 00, 01
+and 02 commits are local on `main` and not pushed; `origin/main` and the
+hosted demo are still at `d7634b9`. Mission 02 is complete for local
+engineering only; its live verification waits for the Snowflake reload.
 
 - Findings with evidence: [ENGINEERING_STATE.md](ENGINEERING_STATE.md)
 - Planned work: [ROADMAP.md](ROADMAP.md)
@@ -31,23 +32,42 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Seeded synthetic data generator, dataset v1 (254 entities, 74 relationships) | Implemented | Scenario catalog `scenarios.py`; stability, determinism and 50-seed tests |
 | Independent dataset validator (21 rules) | Implemented | `python -m medgraph.validation`; 0 violations on seed 42; 20 invalid fixtures caught |
 | Ground truth v1 (answer key, 24 seed questions) | Implemented | `data/ground_truth/v1/`, hand-authored; checked by rules G-01 to G-04 |
-| Dataset manifest and fingerprint | Implemented | `python -m medgraph.manifest`; in the snapshot manifest |
+| Dataset identity contract and committed expected manifest | Implemented | `data/manifests/medgraph-v1-seed42.json`; `python -m medgraph.manifest --check`; typed canonicalization `medgraph-canon/1` |
+| Source reconciliation (`ready`, `mismatch`, `unavailable`, `unverified`) | Implemented; live verified for `mismatch` and `unavailable` | `python -m medgraph.reconcile`; `tests/test_reconcile.py`; read-only run against Snowflake (v0) on 2026-12-23 |
+| API readiness: `/ready`, 503 on knowledge routes unless verified, graph built from the verified rows | Implemented, locally verified | Controlled-failure cases A to E in the Mission 02 record |
 | OWL ontology (16 object properties) and SHACL shapes (6) | Implemented | `test_ontology.py`, `test_synthetic_data.py` (pySHACL) |
 | Snowflake setup, loader, read-only role | Live verified on v0 (Mission 00) | Not re-run in Mission 01; the loader gained an offline `--dry-run` |
-| Snowflake contents match the generator | **No: Snowflake holds v0** (F-14) | Read-only fingerprint check on 2026-12-23. Reload plan prepared, not executed |
+| Snowflake contents match the generator | **No: Snowflake holds v0** (F-14) | `reconcile --source snowflake` on 2026-12-23: `mismatch`. The API now refuses to serve it. Preflight verified; reload awaits authorization |
 | RDF graph and rule reasoner (854 asserted, 800 inferred; v0 had 865 and 813) | Implemented | `test_reasoner.py`, validator rule I-01; profile in `docs/evaluation/REASONER_PROFILE.md` |
-| Entity, search and reasoning API routes | Implemented; live verified on v0 only | Offline route tests pass; live tests wait for the reload |
+| Entity, search and reasoning API routes | Implemented; locally verified on v1 (offline source); live verified on v0 only (Mission 00) | Offline route tests pass; live tests wait for the reload |
 | Agent loop, tools and grounding check | Implemented | 20 offline agent tests with a scripted model; ID-only limits in F-03 |
-| Agent against the local model | Blocked in Mission 00 | Ollama was not running; the 8 live LLM tests were skipped. A live run was last observed on 2026-12-23 while capturing `agent-part-0004.jpg` and `agent-sys-999.jpg` (one run per question, before this mission) |
-| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs. The local v1 snapshot keeps 2: the FSE-001 run was stale and was removed. A test replays recorded tool calls |
+| Agent against the local model | Live verified (Mission 02) | 8 of 8 live LLM tests passed on 2026-12-23 with `qwen2.5:7b`, offline v1 source, one run each |
+| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs. The local v1 snapshot has 3 runs recorded on 2026-12-23 from a verified v1 API, with dataset identity; a test replays recorded tool calls |
 | Static snapshot generator | Implemented | Regenerated for v1; `test_snapshot.py` checks freshness |
-| Web app, live mode | Locally verified | Dev server and API running; footer "API connected" |
+| Web app, live mode | Locally verified before Mission 02 | Footer now reads `/ready`; against Snowflake v0 it will show "Data mismatch" until the reload. Not re-checked in the browser in live mode |
 | Web app, static mode on Vercel | Live verified (v0) | Serves the v0 snapshot; not redeployed in Mission 01 |
-| Web app, static mode with v1 | Locally verified | Static production build on 2026-12-23; screenshots recaptured |
+| Web app, static mode with v1 | Locally verified | Static production build on 2026-12-23 (Mission 02): article and procedure notices, 3 recorded runs, no calls to port 8000 |
+| Synthetic notice on article and procedure pages | Implemented, locally verified | Mission 02; static build |
 | Docker image and compose file | Implemented, not verified | `DEPLOYMENT.md` states it has not been built; not built in this mission |
 | Frontend automated tests | Planned | None exist (F-10) |
 | Hosted live agent | Planned | Requirements in `docs/security/HOSTED_LIVE_AGENT.md` |
 | MedGraph 2.0 capabilities (question corpus, retrieval, coverage, claim verification) | Planned | `ROADMAP.md` |
+
+## Verification results, Mission 02 (2026-12-23)
+
+| Check | Result |
+| --- | --- |
+| `cd backend && uv run pytest -q` | 298 passed, 23 skipped, 1 warning (F-13) |
+| `MEDGRAPH_LLM_IT=1 uv run pytest -k live tests/test_agent.py tests/test_agent_api.py` | 8 passed (local Ollama, offline v1 source) |
+| `uv run python -m medgraph.validation --seed 42` | 0 violations |
+| `uv run python -m medgraph.manifest --check` | up to date |
+| `uv run python -m medgraph.reconcile --source offline` | `ready`, exit 0 |
+| `uv run python -m medgraph.reconcile --source snowflake` (read-only) | `mismatch`, exit 1: v0 found |
+| `cd web && npm run lint && npm run build`, static build | Pass |
+| `npm audit` | 0 vulnerabilities |
+| Live Snowflake suite | Not run: waits for the reload |
+
+Details are in the [Mission 02 record](docs/missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
 
 ## Verification results, Mission 01 (2026-12-23)
 

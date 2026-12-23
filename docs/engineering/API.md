@@ -29,19 +29,59 @@ example `PART-0004` or `SYS-005`.
 | Method and path | Reads | Purpose |
 | --- | --- | --- |
 | `GET /health` | nothing | Liveness |
-| `GET /entities/{class_name}` | Snowflake | List entities of a class |
-| `GET /entities/{class_name}/{entity_id}` | Snowflake | One entity with its relationships |
-| `GET /search` | Snowflake | Substring search over names and titles |
-| `GET /reason/{class_name}/{entity_id}` | in-memory graph | Asserted and inferred facts with proofs |
-| `POST /agent` | LLM, Snowflake, graph | Ask the grounded agent |
+| `GET /ready` | last source verification | Readiness and the dataset identity being served |
+| `GET /entities/{class_name}` | source | List entities of a class |
+| `GET /entities/{class_name}/{entity_id}` | source | One entity with its relationships |
+| `GET /search` | source | Substring search over names and titles |
+| `GET /reason/{class_name}/{entity_id}` | verified graph | Asserted and inferred facts with proofs |
+| `POST /agent` | LLM, source, graph | Ask the grounded agent |
+
+"Source" is the one data source `MEDGRAPH_SOURCE` selects: `snowflake`
+(default) or `offline`. The last four routes answer 503 unless the source was
+verified as the expected dataset; see `GET /ready`.
 
 ### `GET /health`
 
-Touches neither Snowflake nor the LLM.
+Liveness only. Touches neither the data source nor the LLM. Unchanged since
+version 0.1.0.
 
 ```json
 {"status": "ok"}
 ```
+
+### `GET /ready`
+
+200 when the source matches the expected manifest, 503 otherwise. Both carry
+the same body. It holds no host, account, user, role or connection details,
+and a read failure is reported by exception type only.
+
+```json
+{
+  "status": "ready",
+  "mode": "offline",
+  "checked_at": "2026-12-23T10:00:00+00:00",
+  "source_available": true,
+  "dataset": {"id": "medgraph-synthetic-field-service", "version": "v1", "seed": 42,
+              "fingerprint": "44b905ca...", "graph_fingerprint": "0809864c...",
+              "ontology_fingerprint": "fad3bfec...", "reasoner_profile": "medgraph-reasoner/1: ..."},
+  "found": {"fingerprint": "44b905ca...", "known_as": null},
+  "graph": {"ready": true, "asserted": 854, "inferred": 800, "fingerprint": "0809864c..."},
+  "validation": {"status": "passed", "scope": "expected dataset, checked when the manifest was written"},
+  "agent_runtime": {"provider": "openai-compatible", "model": "qwen2.5:7b", "status": "reachable"},
+  "reasons": []
+}
+```
+
+| `status` | Meaning |
+| --- | --- |
+| `ready` | Every table matches row for row, and the graph built from those rows matches the manifest |
+| `mismatch` | The source was read but holds other data (each table's missing, unexpected and changed rows are counted in `reasons`), or the ontology or reasoner changed since the manifest was written |
+| `unavailable` | The source could not be read |
+| `unverified` | No expected manifest, an unreadable one, or an invalid `MEDGRAPH_SOURCE` |
+
+A ready result is kept until the API restarts. Any other result is checked
+again at most every 30 seconds, on the next request. The full per-table
+report is printed by `uv run python -m medgraph.reconcile`.
 
 ### `GET /entities/{class_name}?limit=50`
 
@@ -177,8 +217,10 @@ answer was withheld because it named an ID that no tool returned.
 | 400 | Unknown class | `Unknown class 'Gadget'. Expected one of: Department, ...` |
 | 404 | Entity not found | `Part PART-9999 not found` |
 | 422 | Validation failed (ID pattern, limits, extra body fields) | FastAPI's list of validation errors |
+| 503 | The source is not verified (any knowledge route) | `knowledge service not ready: source mismatch. See GET /ready.` |
 | 503 | The LLM is unreachable or returned an error | `agent unavailable: cannot reach the LLM at ...` |
 | 504 | The agent took longer than 60 seconds | `agent timed out after 60s (...)` |
 
-Entity and search routes return a 500 if Snowflake is not configured or not
-reachable; `/health` and `/reason` do not need it.
+If the source cannot be read at startup, knowledge routes answer 503. If it
+was verified and later becomes unreachable, entity and search routes return a
+500 for that request; `/health`, `/ready` and `/reason` keep answering.

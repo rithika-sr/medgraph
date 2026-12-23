@@ -1,6 +1,6 @@
 # ADR 0004: Two read paths from one seeded generator
 
-- Status: Accepted
+- Status: Superseded by [ADR 0005](0005-canonical-source-and-verified-graph.md) (Mission 02)
 - Recorded: 2026-12-23, after the fact.
 
 ## Context

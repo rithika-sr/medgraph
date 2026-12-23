@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 760" width="1360" height="760" role="img" aria-labelledby="t d">
 <title id="t">MedGraph containers</title>
-<desc id="d">Inside MedGraph: a Next.js web app, a FastAPI service with an agent, a repository and an in-memory knowledge graph, plus a snapshot generator that writes static JSON.</desc>
+<desc id="d">Inside MedGraph: a Next.js web app, a FastAPI service with an agent, a repository and an in-memory knowledge graph built from verified source rows, plus a snapshot generator.</desc>
 <defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="grey-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#737373"/></marker><marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="teal-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
 <rect width="1360" height="760" fill="#ffffff"/>
 <text x="40.0" y="46.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="650" fill="#171717" text-anchor="start">Containers and components</text>
@@ -29,8 +29,9 @@
 <rect x="330" y="340" width="300" height="110" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="346.0" y="366.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">CONTAINER</text>
 <text x="346.0" y="384.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">FastAPI service</text>
-<text x="346.0" y="403.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/entities  /search  /reason</text>
-<text x="346.0" y="419.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/agent  /health   (port 8000)</text>
+<text x="346.0" y="403.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/entities  /search  /reason  /agent</text>
+<text x="346.0" y="419.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">503 unless the source is verified</text>
+<text x="346.0" y="436.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">/health  /ready   (port 8000)</text>
 <rect x="710" y="340" width="300" height="110" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="726.0" y="366.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">COMPONENT</text>
 <text x="726.0" y="384.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Agent</text>
@@ -40,21 +41,21 @@
 <rect x="330" y="510" width="300" height="130" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="346.0" y="536.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">COMPONENT</text>
 <text x="346.0" y="554.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Knowledge graph + reasoner</text>
-<text x="346.0" y="573.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">rdflib, built once in memory from</text>
-<text x="346.0" y="589.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">generate_dataset(seed=42) and the</text>
+<text x="346.0" y="573.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">rdflib, built at startup from the</text>
+<text x="346.0" y="589.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">verified source rows and the</text>
 <text x="346.0" y="606.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">ontology. Serves /reason and 2 tools.</text>
 <rect x="710" y="510" width="300" height="130" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="726.0" y="536.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">COMPONENT</text>
 <text x="726.0" y="554.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Repository</text>
-<text x="726.0" y="573.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">repository.py: bound-parameter</text>
-<text x="726.0" y="589.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">SQL, secondary roles disabled.</text>
-<text x="726.0" y="606.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Serves /entities, /search, 3 tools.</text>
+<text x="726.0" y="573.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Bound-parameter SELECT on the one</text>
+<text x="726.0" y="589.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">selected source (Snowflake or the</text>
+<text x="726.0" y="606.4" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">offline copy). /entities, /search, 3 tools.</text>
 <rect x="1110" y="150" width="210" height="120" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="1126.0" y="176.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">BUILD-TIME CLI</text>
 <text x="1126.0" y="194.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">Snapshot generator</text>
 <text x="1126.0" y="213.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">python -m medgraph.snapshot</text>
 <text x="1126.0" y="229.7" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">Runs the real GET routes</text>
-<text x="1126.0" y="246.3" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">on an SQLite copy, locally</text>
+<text x="1126.0" y="246.3" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#525252" text-anchor="start">on the verified offline source</text>
 <rect x="1110" y="300" width="210" height="110" rx="10" fill="#f7f7f7" stroke="#d4d4d4" stroke-width="1.2"/>
 <text x="1126.0" y="326.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#737373" text-anchor="start">EXTERNAL</text>
 <text x="1126.0" y="344.0" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#171717" text-anchor="start">LLM endpoint</text>
