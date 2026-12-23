@@ -9,8 +9,9 @@ summarised in ``limitations``; they do not appear in ``answer``.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
-from typing import Any
+from typing import Any, Callable
 
 from medgraph.verification.contracts import (
     AgentResponse,
@@ -70,11 +71,25 @@ def render_claim(result: ClaimResult, view: TrustedView, ledger: EvidenceLedger)
     """Template text for one supported claim. Labels are rendered as the IDs they resolved to."""
     c: Claim = result.claim
     t = c.claim_type
-    sid = c.subject.strip() if t == "nonexistence" else resolve(c.subject, ledger)[0]
+    sid = c.subject.strip() if t in ("nonexistence", "name_not_found") else resolve(c.subject, ledger)[0]
     if t == "existence":
         return f"{name(sid, view)} is a {view.class_of(sid)} in the dataset."
     if t == "nonexistence":
         return f"{c.subject} was not found in the dataset."
+    if t == "name_not_found":
+        searched = f' (no name or title contains "{c.object}")' if c.object else ""
+        return f'No entity in the dataset is named "{c.subject}"{searched}.'
+    if t == "non_membership":
+        return f"{name(sid, view)} is not a {norm_class(c.object)[4:]}."
+    if t == "no_section":
+        section = c.predicate
+        if view.class_of(sid) in ("KnowledgeArticle", "ServiceProcedure"):
+            return f'{name(sid, view)} has no "{section}" section.'
+        docs = sorted({i for i in (view.listing(sid, "med:documents", "incoming")
+                                   | view.listing(sid, "med:appliesTo", "incoming"))})
+        checked = f" (checked: {', '.join(docs)})" if docs else " (no article or procedure covers it)"
+        return f'No article or procedure for {name(sid, view)} has a "{section}" section{checked}.'
+
     if t == "classification" or (t == "relationship" and norm_predicate(c.predicate) == "rdf:type"):
         cls = norm_class(c.object)[4:]
         return f"{name(sid, view)} is a {cls}." + _proof_text(result.proof)
@@ -96,12 +111,18 @@ def render_claim(result: ClaimResult, view: TrustedView, ledger: EvidenceLedger)
         lead = "The complete list" if c.scope == "complete" else "Including"
         if c.direction == "outgoing":
             return f"{lead}: {name(sid, view)} {phrase} {listed}."
-        return f"{lead}: {listed} {phrase} {name(sid, view)}."
+        if len(items) == 1:
+            return f"{lead}: {listed} {phrase} {name(sid, view)}."
+        what = "complete list" if c.scope == "complete" else "list includes"
+        return (f"The {what} of entities with the fact \"<entity> {phrase} {name(sid, view)}\": {listed}."
+                if c.scope == "complete" else
+                f"Including these entities with the fact \"<entity> {phrase} {name(sid, view)}\": {listed}.")
     if t == "count":
         qualifier = "at least " if c.scope == "at_least" else "exactly "
+        n = int(c.object)
         if c.direction == "outgoing":
-            return f"{name(sid, view)} {phrase} {qualifier}{int(c.object)} entities."
-        return f"{qualifier.capitalize()}{int(c.object)} entities {phrase} {name(sid, view)}."
+            return f"Number of facts \"{name(sid, view)} {phrase} <entity>\": {qualifier}{n}."
+        return f"Number of facts \"<entity> {phrase} {name(sid, view)}\": {qualifier}{n}."
     if t == "quotation":
         section = c.predicate or "text"
         text = f'{name(sid, view)}, section "{section}", says: "{str(c.object).strip()}"'
@@ -137,10 +158,28 @@ def _withheld_note(r: ClaimResult) -> str:
     return f"Withheld {c.claim_type} claim {c.claim_id} about {c.subject or 'nothing'}: {r.status} ({r.reason})."
 
 
+def _f15_once(text: str) -> str:
+    """Show the F-15 notice once, after the last revision note it qualifies."""
+    if text.count(F15_NOTE) <= 1:
+        return text
+    head, _, tail = text.rpartition(F15_NOTE)
+    return re.sub(r"\s+", " ", head.replace(F15_NOTE, "") + F15_NOTE + tail).strip()
+
+
 def respond(plan: AnswerPlan | None, ledger: EvidenceLedger, view: TrustedView, *, trace: list[dict],
             steps: int, failure: str | None = None,
-            failure_status: str = "verification_failed") -> AgentResponse:
-    """Verify the plan's claims and apply the response policy."""
+            failure_status: str = "verification_failed", prefix: str = "",
+            gaps: list[str] | None = None,
+            relevance: Callable[[list[ClaimResult]], dict[str, Any]] | None = None) -> AgentResponse:
+    """Verify the plan's claims and apply the response policy.
+
+    ``prefix`` (a deterministic route's "Yes." or "No.") is shown before the
+    supported claims only when every claim is supported. ``gaps`` are fixed
+    statements of what the answer does not cover; with them, an answer whose
+    claims are all supported is ``partially_answered``. ``relevance`` judges
+    the supported claims against the question (understanding/relevance.py):
+    a claim it marks off-question stays in ``claims`` but is not shown.
+    """
     identity = view.identity or None
     base_limits = [
         f"Checked against tool results from this request and dataset {view.version} "
@@ -182,6 +221,21 @@ def respond(plan: AnswerPlan | None, ledger: EvidenceLedger, view: TrustedView, 
     for r in supported:
         r.rendered = render_claim(r, view, ledger)
     withheld = [_withheld_note(r) for r in results if r.status != "supported"]
+    judged = relevance(results) if relevance else None
+    off = set(judged["off_question"]) if judged else set()
+    if off:
+        withheld += [f"Not shown: claim {r.claim.claim_id} is verified but does not address the question "
+                     f"({judged['claims'][r.claim.claim_id]['reason']})." for r in supported if r.claim.claim_id in off]
+        if not [r for r in supported if r.claim.claim_id not in off]:
+            out = build("insufficient_evidence", f"{DONT_KNOW} The verified statements do not answer the question "
+                        "asked, so they are not shown.", results, withheld)
+            out.relevance = judged
+            return out
+        results_shown = [r for r in supported if r.claim.claim_id not in off]
+        out = build("partially_answered", " ".join(r.rendered for r in results_shown)
+                    + " Some statements were not shown.", results, withheld)
+        out.relevance = judged
+        return out
     if not plan.claims:
         return build("insufficient_evidence", f"{DONT_KNOW} The tools returned no information that answers this.", [], [])
     if not supported:
@@ -189,9 +243,12 @@ def respond(plan: AnswerPlan | None, ledger: EvidenceLedger, view: TrustedView, 
                      f"{DONT_KNOW} No statement in the draft answer could be verified, so none is shown.",
                      results, withheld)
     text = " ".join(r.rendered for r in supported)
-    if all(r.claim.claim_type == "nonexistence" for r in supported) and len(supported) == len(results):
+    if all(r.claim.claim_type in ("nonexistence", "name_not_found") for r in supported) \
+            and len(supported) == len(results):
         return build("not_found", f"{DONT_KNOW} {text}", results, [])
     if len(supported) == len(results):
-        return build("answered", text, results, [])
+        if gaps:
+            return build("partially_answered", prefix + _f15_once(text), results, list(gaps))
+        return build("answered", prefix + _f15_once(text), results, [])
     return build("partially_answered",
                  f"{text} Some statements could not be verified and are not shown.", results, withheld)

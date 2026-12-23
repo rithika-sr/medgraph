@@ -25,7 +25,7 @@ from medgraph.verification.contracts import (
     ClaimResult,
     Evidence,
 )
-from medgraph.verification.ledger import SECTION_LABELS, EvidenceLedger
+from medgraph.verification.ledger import SECTION_LABELS, EvidenceLedger, split_sections
 from medgraph.verification.trusted import ATTRIBUTES, TrustedView
 
 VERIFIER_VERSION = "claim-verifier/1"
@@ -408,6 +408,91 @@ def _quotation(claim: Claim, pool: Pool, view: TrustedView) -> Outcome:
                    "not an exact quotation of the retrieved text; paraphrase is not checked", sections[:1], "open")
 
 
+def _non_membership(claim: Claim, pool: Pool, view: TrustedView) -> Outcome:
+    sid, _ = resolve(claim.subject, pool.ledger)
+    require_entity(sid, view)
+    cls = norm_class(claim.object)
+    known = set(view.ontology.superclasses) | {c for s in view.ontology.superclasses.values() for c in s}
+    if cls not in known and cls[4:] not in view.entity_class.values():
+        raise _Reject("invalid_reference", f"{cls} is not a class in the ontology")
+    if cls in view.types(sid):
+        return Outcome("contradicted", f"the dataset types {sid} as {cls}", world="closed")
+    listing = _listing(pool, sid, "rdf:type", "outgoing")
+    if listing is not None and listing.content["complete"]:
+        _check_listing(listing, view)
+        return Outcome("supported", f"the complete class listing of {sid} does not include {cls}", [listing],
+                       "closed")
+    for kind in ("entity_record", "entity_mention"):
+        hits, _ = pool.find(kind, lambda c: c["id"] == sid)
+        if hits:
+            stated = norm_class(hits[0].content["class"])
+            if norm_class(f"med:{view.class_of(sid)}") != stated:
+                raise _Reject("verification_error", f"{hits[0].evidence_id} gives {sid} another class than the dataset")
+            return Outcome("supported", f"{sid} is a {stated}, and the ontology does not make a {stated} a {cls}",
+                           hits[:1], "closed")
+    return Outcome("insufficient_evidence", f"no tool in this request returned the class of {sid}")
+
+
+def _name_not_found(claim: Claim, pool: Pool, view: TrustedView) -> Outcome:
+    name = str(claim.subject or "").strip()
+    if len(name) < 2:
+        raise _Reject("invalid_reference", "the claim names nothing")
+    labels = {i: norm_text(label) for i, label in view.labels().items()}
+    exact = sorted(i for i, label in labels.items() if label == norm_text(name))
+    if exact:
+        return Outcome("contradicted", f"{', '.join(exact)} has this name", world="closed")
+    queries = [norm_text(claim.object)] if claim.object else []
+    misses, _ = pool.find("no_match", lambda c: c["scope"] == "entity names or titles" and len(norm_text(c["query"])) >= 2
+                          and norm_text(c["query"]) in norm_text(name)
+                          and (not queries or norm_text(c["query"]) in queries))
+    if not misses:
+        return Outcome("insufficient_evidence", f"no search in this request looked for a part of {name!r} and found nothing")
+    query = norm_text(misses[0].content["query"])
+    hit = sorted(i for i, label in labels.items() if query in label)
+    if hit:
+        raise _Reject("verification_error", f"the search reported no match for {query!r}, but {hit[0]} contains it")
+    return Outcome("supported", f"no entity name or title contains {misses[0].content['query']!r}", misses[:1],
+                   "closed")
+
+
+def _sections_of(doc: str, view: TrustedView) -> list[str]:
+    return [label for label, _ in split_sections((view.record(doc) or {}).get("body_text") or "")]
+
+
+def _no_section(claim: Claim, pool: Pool, view: TrustedView) -> Outcome:
+    sid, _ = resolve(claim.subject, pool.ledger)
+    require_entity(sid, view)
+    matches = [s for s in SECTION_LABELS if s.casefold() == (claim.predicate or "").strip().casefold()]
+    if not matches:
+        raise _Reject("invalid_reference", f"{claim.predicate!r} is not a section of an article or procedure")
+    section = matches[0]
+    used: list[Evidence] = []
+    if view.class_of(sid) in DOCUMENT_CLASSES:
+        docs = [sid]
+    else:
+        docs = []
+        for predicate in ("med:documents", "med:appliesTo"):
+            listing = _listing(pool, sid, predicate, "incoming")
+            if listing is None or not listing.content["complete"]:
+                return Outcome("insufficient_evidence", f"no complete incoming {predicate} listing for {sid} in this "
+                               "request, so other documents cannot be ruled out", world="open")
+            _check_listing(listing, view)
+            used.append(listing)
+            docs += listing.content["items"]
+    for doc in sorted(set(docs)):
+        outlines, _ = pool.find("document_outline", lambda c: c["doc"] == doc)
+        if not outlines:
+            return Outcome("insufficient_evidence", f"no tool in this request returned the outline of {doc}",
+                           used, "open")
+        if outlines[0].content["sections"] != _sections_of(doc, view):
+            raise _Reject("verification_error", f"outline {outlines[0].evidence_id} disagrees with the dataset for {doc}")
+        if section in outlines[0].content["sections"]:
+            return Outcome("contradicted", f"{doc} has a {section} section", used + outlines[:1], "closed")
+        used.append(outlines[0])
+    where = f"{len(set(docs))} document(s) checked" if docs else "no document documents or applies to it"
+    return Outcome("supported", f"no {section} section for {sid}: {where}", used, "closed")
+
+
 RULES = {
     "existence": _existence,
     "nonexistence": _nonexistence,
@@ -418,6 +503,9 @@ RULES = {
     "collection": _collection,
     "count": _count,
     "quotation": _quotation,
+    "non_membership": _non_membership,
+    "name_not_found": _name_not_found,
+    "no_section": _no_section,
 }
 assert set(RULES) == set(IMPLEMENTED_CLAIM_TYPES)
 
@@ -451,6 +539,8 @@ def verify_claim(claim: Claim, ledger: EvidenceLedger, view: TrustedView) -> Cla
             return result("stale_evidence", f"{ref} comes from another dataset than the one verified")
         if ev.evidence_type == "absence" and ctype != "nonexistence":
             return result("invalid_reference", f"{ref} is a not-found result, which is not evidence for this claim")
+        if ev.evidence_type == "no_match" and ctype != "name_not_found":
+            return result("invalid_reference", f"{ref} is a search that found nothing, which is not evidence for this claim")
     try:
         outcome = RULES[ctype](claim, Pool(claim, ledger), view)
     except _Reject as r:

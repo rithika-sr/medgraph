@@ -82,6 +82,10 @@ def summarize(ev: Evidence) -> str:
         return f"{c['doc']} {c['section']}: {c['text']}"
     if t == "absence":
         return f"{c['id']} not found as {c['class']}"
+    if t == "document_outline":
+        return f"{c['doc']} sections: {', '.join(c['sections']) or 'none'}"
+    if t == "no_match":
+        return f"no {c['scope']} contain {c['query']!r}"
     return json.dumps(c, default=str)
 
 
@@ -148,10 +152,40 @@ class EvidenceLedger:
             "get_entity": self._from_entity,
             "reason_about": self._from_reasoning,
             "get_relationship": self._from_relationship,
-            "search_entities": lambda c, t, a, r: self._from_mentions(c, t, r, "matches"),
+            "search_entities": self._from_search,
+            "search_knowledge": self._from_knowledge,
             "list_entities": lambda c, t, a, r: self._from_mentions(c, t, r, "entities"),
         }.get(tool)
         return handler(call_id, tool, args, result) if handler else []
+
+    def _from_search(self, call_id: str, tool: str, args: dict, result: dict) -> list[Evidence]:
+        if not result.get("matches") and not result.get("truncated"):
+            q = str(args.get("query", ""))
+            return [self._add("no_match", q, {"query": q, "scope": "entity names or titles"}, call_id, tool,
+                              "result.matches")]
+        return self._from_mentions(call_id, tool, result, "matches")
+
+    def _from_knowledge(self, call_id: str, tool: str, args: dict, result: dict) -> list[Evidence]:
+        """Each result: a mention of the document, its returned sections, and its about-facts."""
+        results = result.get("results", [])
+        if not results:
+            q = str(args.get("query", ""))
+            return [self._add("no_match", q, {"query": q, "scope": "article or procedure sections in scope"},
+                              call_id, tool, "result.results")]
+        out: list[Evidence] = []
+        for i, r in enumerate(results):
+            doc = r["doc"]
+            out.append(self._add("entity_mention", doc, {"id": doc, "class": r["class"], "label": r["title"]},
+                                 call_id, tool, f"result.results[{i}]"))
+            for j, sec in enumerate(r.get("sections", [])):
+                out.append(self._add("document_section", doc,
+                                     {"doc": doc, "section": sec["section"], "text": sec["text"]},
+                                     call_id, tool, f"result.results[{i}].sections[{j}]"))
+            for j, about in enumerate(r.get("about", [])):
+                out.append(self._add("fact", doc, {"s": doc, "p": about["predicate"], "o": about["id"],
+                                                   "source": "asserted"}, call_id, tool,
+                                     f"result.results[{i}].about[{j}]"))
+        return out
 
     def _from_mentions(self, call_id: str, tool: str, result: dict, key: str) -> list[Evidence]:
         return [
@@ -175,6 +209,11 @@ class EvidenceLedger:
             s, o = (eid, other) if direction == "outgoing" else (other, eid)
             out.append(self._add("fact", s, {"s": s, "p": predicate, "o": o, "source": "asserted"},
                                  call_id, tool, f"result.relationships[{i}]"))
+        if entity.get("body_text") is not None:
+            # Registered last, so the IDs of the items above are unchanged from Mission 04.
+            labels = [label for label, _text in split_sections(entity.get("body_text") or "")]
+            out.append(self._add("document_outline", eid, {"doc": eid, "sections": labels}, call_id, tool,
+                                 "result.entity.body_text"))
         return out
 
     def _listing(self, call_id: str, tool: str, subject: str, predicate: str, direction: str,

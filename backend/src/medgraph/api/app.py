@@ -257,7 +257,7 @@ async def ask_agent(body: AgentQuestion) -> AgentResponse:
         # answer() is synchronous (blocking LLM + tool calls): run it in a worker
         # thread so the server stays responsive, and bound the total wait.
         result = await asyncio.wait_for(asyncio.to_thread(answer, body.question), timeout=AGENT_TIMEOUT_S)
-        return AgentResponse(**{k: result[k] for k in AgentResponse.model_fields})
+        return AgentResponse(**{k: result[k] for k in AgentResponse.model_fields if k in result})
     except TimeoutError:
         raise HTTPException(
             status_code=504,

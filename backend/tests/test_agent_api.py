@@ -106,8 +106,10 @@ def test_agent_endpoint_returns_the_cli_shape_without_internal_fields(monkeypatc
     response = client.post("/agent", json={"question": "anything"})
     assert response.status_code == 200
     body = response.json()
+    # agent-response/3 (Mission 05A) adds route, question, relevance, completeness and execution, all optional.
     assert set(body) == {"response_status", "answer", "claims", "citations", "verification_summary",
-                         "limitations", "dataset_identity", "trace", "steps", "grounded"}
+                         "limitations", "dataset_identity", "trace", "steps", "grounded",
+                         "route", "question", "relevance", "completeness", "execution"}
     assert body["grounded"] is False and body["steps"] == 2
     assert body["trace"][0]["tool"] == "get_entity"
     assert "PART-9999" not in response.text

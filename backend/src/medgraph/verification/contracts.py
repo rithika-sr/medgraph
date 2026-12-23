@@ -25,6 +25,10 @@ IMPLEMENTED_CLAIM_TYPES: tuple[str, ...] = (
     "collection",       # the items S predicate X: a subset of them, or the complete list
     "count",            # how many S predicate X: exact, or a lower bound
     "quotation",        # document D, section Sec, contains this exact text
+    # Added in Mission 05A (ADR 0008) for the deterministic routes; each is closed-world.
+    "non_membership",   # X is not of class C (complete class listing, or the ontology hierarchy)
+    "name_not_found",   # no entity name or title contains the searched text (closed world over labels)
+    "no_section",       # no document about X (or document X itself) has section Sec
 )
 
 # Named so that a model proposing them gets a clear, typed refusal rather than a
@@ -69,6 +73,9 @@ class Claim(BaseModel):
     - collection: subject, predicate, direction, object = list of IDs, scope subset|complete.
     - count: subject, predicate, direction, object = integer, scope exact|at_least.
     - quotation: subject = document ID, predicate = section name or None, object = exact text.
+    - non_membership: subject, object = class CURIE.
+    - name_not_found: subject = the name as the user wrote it, object = the text searched for.
+    - no_section: subject = equipment or document ID, predicate = section name.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -94,6 +101,8 @@ EvidenceType = Literal[
     "entity_mention",    # an ID, class and label from a search or list result
     "document_section",  # one labelled section of an article or procedure body
     "absence",           # a tool reported that an entity was not found
+    "document_outline",  # the section labels one article or procedure has
+    "no_match",          # a search that matched nothing: content {"query", "scope"}
 ]
 
 
@@ -102,6 +111,8 @@ class Evidence(BaseModel):
 
     ``absence`` items record a not-found result. They can support only a
     nonexistence claim; for every other claim type they are not evidence.
+    ``no_match`` items record a search that found nothing. They can support
+    only a name_not_found claim.
     Tool errors never produce evidence.
     """
 
@@ -202,3 +213,9 @@ class AgentResponse(BaseModel):
     trace: list[dict[str, Any]]
     steps: int
     grounded: bool
+    # Mission 05A (agent-response/3). Optional, so agent-response/2 records still validate.
+    route: dict[str, Any] | None = None         # how the answer was produced: deterministic route or model-assisted
+    question: dict[str, Any] | None = None      # the QuestionSpec: requested, resolved references, ambiguities
+    relevance: dict[str, Any] | None = None     # structural relevance of each supported claim
+    completeness: dict[str, Any] | None = None  # what was asked, what was answered, what is missing and why
+    execution: dict[str, Any] | None = None     # timings and counts for this request
