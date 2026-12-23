@@ -1,0 +1,91 @@
+{
+  "version": "v1",
+  "catalog_version": "v1",
+  "seed": 42,
+  "provenance": {
+    "method": "authored",
+    "author": "project owner, Mission 01",
+    "authored_on": "2026-12-23",
+    "note": "Written by hand from the scenario design (which part each article series is about, which component each symptom implicates). Not generated from graph output or by calling the generator. The validator compares emitted data against this file."
+  },
+  "articles": [
+    {"id": "KA-001", "scenario": "SC-01", "version": 1, "part_id": "PART-0005", "part": "Gantry bearing", "model": "CT Scanner Model CX-64", "supersedes": null, "current": false},
+    {"id": "KA-002", "scenario": "SC-08", "version": 1, "part_id": "PART-0013", "part": "ECG input board", "model": "Patient Monitor Model PM-8", "supersedes": null, "current": true},
+    {"id": "KA-003", "scenario": "SC-04", "version": 1, "part_id": "PART-0002", "part": "Tube cooling pump", "model": "CT Scanner Model CX-64", "supersedes": null, "current": false},
+    {"id": "KA-004", "scenario": "SC-06", "version": 1, "part_id": "PART-0011", "part": "Receive coil", "model": "MRI System Model MR-15", "supersedes": null, "current": false},
+    {"id": "KA-005", "scenario": "SC-12", "version": 1, "part_id": "PART-0032", "part": "Transducer probe", "model": "Ultrasound System Model US-5", "supersedes": null, "current": true},
+    {"id": "KA-006", "scenario": "SC-11", "version": 1, "part_id": "PART-0025", "part": "Oxygen cell", "model": "Ventilator Model VT-2", "supersedes": null, "current": false},
+    {"id": "KA-007", "scenario": "SC-14", "version": 1, "part_id": "PART-0040", "part": "Conductivity sensor", "model": "Dialysis System Model DS-7", "supersedes": null, "current": true},
+    {"id": "KA-008", "scenario": "SC-01", "version": 2, "part_id": "PART-0005", "part": "Gantry bearing", "model": "CT Scanner Model CX-64", "supersedes": "KA-001", "current": false},
+    {"id": "KA-009", "scenario": "SC-16", "version": 1, "part_id": "PART-0044", "part": "Sample probe", "model": "Lab Analyzer Model LA-9", "supersedes": null, "current": true},
+    {"id": "KA-010", "scenario": "SC-02", "version": 1, "part_id": "PART-0001", "part": "Detector array", "model": "CT Scanner Model CX-64", "supersedes": null, "current": true},
+    {"id": "KA-011", "scenario": "SC-10", "version": 1, "part_id": "PART-0017", "part": "Battery pack", "model": "Patient Monitor Model PM-8", "supersedes": null, "current": false},
+    {"id": "KA-012", "scenario": "SC-05", "version": 1, "part_id": "PART-0007", "part": "Cryo compressor", "model": "MRI System Model MR-15", "supersedes": null, "current": true},
+    {"id": "KA-013", "scenario": "SC-17", "version": 1, "part_id": "PART-0042", "part": "Reagent pump", "model": "Lab Analyzer Model LA-9", "supersedes": null, "current": true},
+    {"id": "KA-014", "scenario": "SC-01", "version": 3, "part_id": "PART-0005", "part": "Gantry bearing", "model": "CT Scanner Model CX-64", "supersedes": "KA-008", "current": false},
+    {"id": "KA-015", "scenario": "SC-13", "version": 1, "part_id": "PART-0033", "part": "Probe connector", "model": "Ultrasound System Model US-5", "supersedes": null, "current": true},
+    {"id": "KA-016", "scenario": "SC-04", "version": 2, "part_id": "PART-0002", "part": "Tube cooling pump", "model": "CT Scanner Model CX-64", "supersedes": "KA-003", "current": true},
+    {"id": "KA-017", "scenario": "SC-09", "version": 1, "part_id": "PART-0016", "part": "Display panel", "model": "Patient Monitor Model PM-8", "supersedes": null, "current": true},
+    {"id": "KA-018", "scenario": "SC-07", "version": 1, "part_id": "PART-0008", "part": "Chiller valve", "model": "MRI System Model MR-15", "supersedes": null, "current": true},
+    {"id": "KA-019", "scenario": "SC-06", "version": 2, "part_id": "PART-0011", "part": "Receive coil", "model": "MRI System Model MR-15", "supersedes": "KA-004", "current": true},
+    {"id": "KA-020", "scenario": "SC-15", "version": 1, "part_id": "PART-0038", "part": "Dialysate heater", "model": "Dialysis System Model DS-7", "supersedes": null, "current": true},
+    {"id": "KA-021", "scenario": "SC-11", "version": 2, "part_id": "PART-0025", "part": "Oxygen cell", "model": "Ventilator Model VT-2", "supersedes": "KA-006", "current": true},
+    {"id": "KA-022", "scenario": "SC-03", "version": 1, "part_id": "PART-0004", "part": "Collimator assembly", "model": "CT Scanner Model CX-64", "supersedes": null, "current": true},
+    {"id": "KA-023", "scenario": "SC-10", "version": 2, "part_id": "PART-0017", "part": "Battery pack", "model": "Patient Monitor Model PM-8", "supersedes": "KA-011", "current": true},
+    {"id": "KA-024", "scenario": "SC-18", "version": 1, "part_id": "PART-0045", "part": "Photometer lamp", "model": "Lab Analyzer Model LA-9", "supersedes": null, "current": true},
+    {"id": "KA-025", "scenario": "SC-01", "version": 4, "part_id": "PART-0005", "part": "Gantry bearing", "model": "CT Scanner Model CX-64", "supersedes": "KA-014", "current": true}
+  ],
+  "procedures": [
+    {"id": "PROC-001", "part_id": "PART-0041", "part": "Cuvette rotor", "model": "Lab Analyzer Model LA-9"},
+    {"id": "PROC-002", "part_id": "PART-0011", "part": "Receive coil", "model": "MRI System Model MR-15"},
+    {"id": "PROC-003", "part_id": "PART-0032", "part": "Transducer probe", "model": "Ultrasound System Model US-5"},
+    {"id": "PROC-004", "part_id": "PART-0004", "part": "Collimator assembly", "model": "CT Scanner Model CX-64"},
+    {"id": "PROC-005", "part_id": "PART-0005", "part": "Gantry bearing", "model": "CT Scanner Model CX-64"},
+    {"id": "PROC-006", "part_id": "PART-0011", "part": "Receive coil", "model": "MRI System Model MR-15"},
+    {"id": "PROC-007", "part_id": "PART-0035", "part": "Drain valve", "model": "Dialysis System Model DS-7"},
+    {"id": "PROC-008", "part_id": "PART-0043", "part": "Wash station", "model": "Lab Analyzer Model LA-9"},
+    {"id": "PROC-009", "part_id": "PART-0008", "part": "Chiller valve", "model": "MRI System Model MR-15"},
+    {"id": "PROC-010", "part_id": "PART-0038", "part": "Dialysate heater", "model": "Dialysis System Model DS-7"},
+    {"id": "PROC-011", "part_id": "PART-0005", "part": "Gantry bearing", "model": "CT Scanner Model CX-64"},
+    {"id": "PROC-012", "part_id": "PART-0003", "part": "X-ray tube", "model": "CT Scanner Model CX-64"}
+  ],
+  "system_symptom_components": {
+    "note": "Component each system-level symptom implicates. A system incident names no component; if the implicated component is not installed in that system, the root cause is unknown (insufficient evidence).",
+    "CT Scanner Model CX-64": {"Ring artifacts in reconstructed images": "Detector array", "Tube overheating warning": "Tube cooling pump", "Gantry rotation noise": "Gantry bearing"},
+    "MRI System Model MR-15": {"Helium level dropping": "Cryo compressor", "Image ghosting": "Receive coil", "Gradient amplifier fault": "Gradient coil"},
+    "Patient Monitor Model PM-8": {"Intermittent ECG lead-off alarms": "ECG input board", "Display flicker": "Display panel", "NIBP readings inconsistent": "NIBP pump"},
+    "Infusion Pump Model IP-3": {"False occlusion alarms": "Occlusion sensor", "Air-in-line alarm with no air present": "Air-in-line detector", "Flow rate drift": "Peristaltic mechanism"},
+    "Ventilator Model VT-2": {"Low tidal volume alarm": "Flow sensor", "Oxygen concentration drift": "Oxygen cell", "Turbine overheating": "Turbine blower"},
+    "Ultrasound System Model US-5": {"Dropout lines in image": "Transducer probe", "Probe not recognized": "Probe connector", "System reboots during scan": "Power distribution unit"},
+    "Dialysis System Model DS-7": {"Conductivity out of range": "Conductivity sensor", "Fluid pump pressure alarm": "Fluid pump module", "Dialysate temperature too low": "Dialysate heater"},
+    "Lab Analyzer Model LA-9": {"Calibration failure": "Photometer lamp", "Sample aspiration error": "Sample probe", "Reagent temperature out of range": "Incubator heater"}
+  },
+  "responsible_departments": {
+    "CT Scanner Model CX-64": "DEPT-001", "MRI System Model MR-15": "DEPT-001", "Ultrasound System Model US-5": "DEPT-001",
+    "Patient Monitor Model PM-8": "DEPT-002",
+    "Infusion Pump Model IP-3": "DEPT-004", "Ventilator Model VT-2": "DEPT-004",
+    "Lab Analyzer Model LA-9": "DEPT-005",
+    "Dialysis System Model DS-7": "DEPT-006"
+  },
+  "gaps": [
+    {"kind": "system_without_articles", "model": "Infusion Pump Model IP-3", "system_id": "SYS-004", "note": "Deliberate: no knowledge article documents any IP-3 part."},
+    {"kind": "part_without_articles", "part_id": "PART-0024", "part": "Exhalation valve", "model": "Ventilator Model VT-2", "note": "Has an incident but no article and no procedure."}
+  ],
+  "positive_examples": [
+    ["KA-022", "DOCUMENTS", "PART-0004"],
+    ["KA-025", "SUPERSEDES", "KA-014"],
+    ["KA-016", "SUPERSEDES", "KA-003"],
+    ["PROC-004", "APPLIES_TO", "PART-0004"],
+    ["PROC-011", "APPLIES_TO", "PART-0005"],
+    ["PART-0004", "DEPENDS_ON", "PART-0005"]
+  ],
+  "negative_examples": [
+    {"edge": ["KA-006", "DOCUMENTS", "PART-0004"], "why": "v0 linked an MRI receive coil article to the CT collimator."},
+    {"edge": ["KA-025", "DOCUMENTS", "PART-0004"], "why": "KA-025 is about the gantry bearing."},
+    {"edge": ["KA-019", "SUPERSEDES", "KA-016"], "why": "Different article series (receive coil vs tube cooling pump)."},
+    {"edge": ["KA-003", "SUPERSEDES", "KA-016"], "why": "Wrong direction: the older article cannot supersede the newer one."},
+    {"edge": ["KA-025", "SUPERSEDES", "KA-001"], "why": "Only consecutive revisions are asserted; this one is inferred (R1), never stated."},
+    {"edge": ["PROC-004", "APPLIES_TO", "PART-0005"], "why": "PROC-004 is about the collimator assembly."},
+    {"edge": ["KA-001", "DOCUMENTS", "SYS-001"], "why": "Articles document one part, never a whole system."}
+  ]
+}
