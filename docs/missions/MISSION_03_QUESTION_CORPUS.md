@@ -166,7 +166,22 @@ Snowflake was not touched.
 
 ## 11. Commits
 
-Recorded after committing; see the end of this file.
+Local on `main`, not pushed. Each was checked out alone in a clean worktree
+and passed `uv run pytest` (298 passed for the first three, 340 for the last
+two). From `7df7e9b` on, the corpus rebuilds byte for byte; from `5e1834c`
+on, `corpus check` reports 0 violations.
+
+| Commit | Message |
+| --- | --- |
+| `dd78967` | feat(corpus): question data contract, intent taxonomy and annotation guidelines |
+| `5af0eba` | feat(corpus): derive information needs and answer keys from dataset v1 |
+| `7df7e9b` | feat(corpus): grouped splits, demand log and frozen benchmark bench-v1 |
+| `5e1834c` | test(corpus): 24 validation rules, invalid fixtures and corpus tests |
+| `c61691b` | docs: Mission 03 corpus quality report, record and project state |
+
+The brief suggested five commits in a slightly different order. Splits and
+the freeze manifest are produced by one module (`build.py`) together with the
+corpus files, so they share a commit. Validation is committed with its tests.
 
 ## 12. Next mission
 
