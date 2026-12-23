@@ -365,5 +365,84 @@ def test_incidents_that_affect_a_system_are_listed():
 
 def test_articles_about_the_parts_of_a_system_are_not_answered_with_the_parts():
     spec = understand("Which knowledge articles document parts of SYS-007?", knowledge_index())
-    assert spec.requested.intent == "open"  # two hops: left to the model-assisted path
+    # Mission 05A left this to the model (intent "open"); Mission 05 reads it as a typed two-hop query.
+    # Either way it is never the one-hop hasPart relationship.
+    assert spec.requested.intent == "compose" and spec.requested.predicate is None
+    q = spec.requested.query
+    assert q.operation == "traverse" and q.subjects == ["SYS-007"]
+    assert (q.first.predicate, q.first.direction) == ("med:hasPart", "outgoing")
+    assert [(h.predicate, h.direction) for h in q.second] == [("med:documents", "incoming")]
     assert understand("What are the parts of SYS-007?", knowledge_index()).requested.predicate == "med:hasPart"
+
+
+# --- Mission 05: typed compositional queries ---------------------------------------------------
+
+
+def _ask(question):
+    from medgraph.agent.agent import answer
+    return answer(question, client=None)
+
+
+def test_two_hop_articles_of_a_systems_parts_are_complete_and_verified():
+    r = _ask("Which knowledge articles document parts of SYS-007?")
+    assert r["route"]["name"] == "traverse" and r["response_status"] == "answered"
+    assert r["verification_summary"]["withheld"] == 0 and r["relevance"]["status"] == "relevant"
+    k = knowledge_index()
+    parts = k.parts_of_system["SYS-007"]
+    expected = {d.id for p in parts for d in k.docs_about(p) if d.class_name == "KnowledgeArticle"}
+    assert expected and all(d in r["answer"] for d in expected)
+    # every part gets a statement: a complete list of its articles, or that it has none
+    claims = [c["claim"] for c in r["claims"]]
+    assert {c["subject"] for c in claims if c["predicate"] == "med:documents"} == set(parts)
+
+
+def test_comparing_the_parts_of_two_systems_lists_both_in_full_with_counts():
+    r = _ask("Compare the parts of SYS-001 and SYS-002")
+    assert r["route"]["name"] == "compare_relations" and r["response_status"] == "answered"
+    claims = [c["claim"] for c in r["claims"]]
+    counts = {c["subject"]: c["object"] for c in claims if c["claim_type"] == "count"}
+    k = knowledge_index()
+    assert counts == {"SYS-001": len(k.parts_of_system["SYS-001"]), "SYS-002": len(k.parts_of_system["SYS-002"])}
+
+
+def test_an_unordered_attribute_comparison_returns_both_values_and_states_the_gap():
+    r = _ask("Is PART-0004 more critical than PART-0005?")
+    assert r["route"]["name"] == "compare_attribute" and r["response_status"] == "partially_answered"
+    claims = [c["claim"] for c in r["claims"]]
+    assert {(c["subject"], c["predicate"]) for c in claims} == {("PART-0004", "criticality"),
+                                                                ("PART-0005", "criticality")}
+    assert "more critical than" not in r["answer"] and "less critical" not in r["answer"]
+    assert any("no order for criticality" in note for note in r["limitations"])
+    assert r["completeness"]["status"] == "partial"
+
+
+def test_composed_queries_need_resolved_entities_of_the_right_class():
+    from medgraph.understanding.compose import GraphQuery
+
+    k = knowledge_index()
+    assert understand("Compare the parts of SYS-001 and SYS-999", k).requested.intent != "compose"
+    assert understand("Is PART-0004 more critical than SYS-001?", k).requested.intent != "compose"
+    assert understand("Which articles document parts of PART-0004?", k).requested.intent != "compose"
+    with pytest.raises(ValueError):
+        GraphQuery(operation="compare_attribute", subjects=["PART-0004", "PART-0004"], attribute="criticality",
+                   pattern="x")
+    with pytest.raises(ValueError):
+        GraphQuery(operation="traverse", subjects=["SYS-001"], pattern="x")
+
+
+def test_a_traverse_over_too_many_intermediate_entities_falls_back(monkeypatch):
+    from medgraph.understanding import compose
+
+    spec = understand("Which knowledge articles document parts of SYS-007?", knowledge_index())
+    q = spec.requested.query.model_copy(update={"max_intermediate": 2})
+    spec.requested = spec.requested.model_copy(update={"query": q})
+    from medgraph.agent.router import route
+    from medgraph.agent.runner import ToolRunner
+    from medgraph.verification.ledger import EvidenceLedger
+    from medgraph.verification.trusted import dataset_view
+
+    view = dataset_view()
+    ledger = EvidenceLedger(dict(knowledge_index().identity))
+    routed, why = route(spec, ToolRunner(ledger, []), ledger, view, knowledge_index())
+    assert routed is None and "more than the limit" in why
+    assert compose.MAX_INTERMEDIATE == 20

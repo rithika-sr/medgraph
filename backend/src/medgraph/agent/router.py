@@ -22,6 +22,7 @@ from typing import Any
 
 from medgraph.agent.runner import ToolRunner
 from medgraph.agent.tools import RELATIONSHIP_PREDICATES, ToolArgumentError
+from medgraph.understanding.compose import ORDERED_ATTRIBUTES, GraphQuery
 from medgraph.understanding.knowledge import KnowledgeIndex
 from medgraph.understanding.resolve import ID_PREFIXES, Reference, singular, tokens
 from medgraph.understanding.spec import QuestionSpec
@@ -462,6 +463,79 @@ def _versions(ctx: Context) -> Routed:
                   completeness={"status": "complete", "asked": ["which revision is current"], "missing": []})
 
 
+COMPARE_WORD = {"criticality": "critical", "severity": "severe"}
+
+
+def _listing_claims(ctx: Context, eid: str, predicate: str, direction: str, count: bool = False) -> dict[str, Any]:
+    """One relationship listing as claims: a complete collection (and its count), or none. Returns the listing."""
+    cls = ctx.index.classes.get(eid)
+    if cls is None:
+        raise _Fallback(f"{eid} is not in the verified rows")
+    result, ids = ctx.call("get_relationship", class_name=cls, entity_id=eid, predicate=predicate,
+                           direction=direction)
+    listing = ctx.listing(ids, eid, predicate, direction)
+    if listing is None or not listing.content["complete"]:
+        raise _Fallback(f"no complete listing for {direction} {predicate} of {eid}")
+    c = listing.content
+    if c["total"] == 0:
+        ctx.claim("no_relationship", eid, [listing.evidence_id], predicate=predicate, direction=direction)
+    else:
+        ctx.claim("collection", eid, [listing.evidence_id], predicate=predicate, direction=direction,
+                  object=list(c["items"]), scope="complete")
+        if count:
+            ctx.claim("count", eid, [listing.evidence_id], predicate=predicate, direction=direction,
+                      object=c["total"], scope="exact")
+        for item in c["items"]:  # members inferred by a chain (R1) get their own claim, with the proof
+            s, o = (eid, item) if direction == "outgoing" else (item, eid)
+            fact = ctx.fact(ids, s, predicate, o)
+            if fact is not None and fact.content.get("rule") == "R1":
+                ctx.claim("relationship", s, [fact.evidence_id], predicate=predicate, object=o, basis="inferred")
+    return c
+
+
+def _compose(ctx: Context, query: GraphQuery) -> Routed:
+    """Execute a typed graph query (understanding/compose.py) with read-only tool calls; every step is a claim."""
+    if query.operation == "compare_attribute":
+        attribute = query.attribute or ""
+        for s in query.subjects:
+            result, ids = ctx.call("get_entity", class_name=ctx.index.classes.get(s), entity_id=s)
+            records = ctx.items(ids, "entity_record")
+            if not records or records[0].content["fields"].get(attribute) is None:
+                raise _Fallback(f"no {attribute} recorded for {s}")
+            ctx.claim("attribute", s, [records[0].evidence_id], predicate=attribute,
+                      object=records[0].content["fields"][attribute])
+        word = COMPARE_WORD.get(attribute, attribute)
+        asked = [f"the {attribute} of {s}" for s in query.subjects] + [f"whether one is more {word} than the other"]
+        if attribute not in ORDERED_ATTRIBUTES:
+            gap = (f"The dataset defines no order for {attribute} values (the ontology types {attribute} as plain "
+                   f"text), so whether one is more {word} than the other is not stated.")
+            return Routed("compare_attribute", _plan("answer", ctx.claims), f"two {attribute} values, no order",
+                          gaps=[gap], completeness={"status": "partial", "asked": asked,
+                                                    "missing": [f"an order of {attribute} values in the ontology"]})
+        raise _Fallback(f"ordered comparison of {attribute} is not implemented")
+    first = query.first
+    assert first is not None
+    if query.operation == "compare_relations":
+        for s in query.subjects:
+            _listing_claims(ctx, s, first.predicate, first.direction, count=True)
+        return Routed("compare_relations", _plan("answer", ctx.claims),
+                      f"{first.direction} {first.predicate} of two entities, side by side",
+                      completeness={"status": "complete", "missing": [],
+                                    "asked": [f"{first.direction} {first.predicate} of {s}" for s in query.subjects]})
+    # traverse: subject -> first hop -> second hop(s) from each intermediate entity
+    subject = query.subjects[0]
+    middle = _listing_claims(ctx, subject, first.predicate, first.direction)["items"]
+    if len(middle) > query.max_intermediate:
+        raise _Fallback(f"{len(middle)} intermediate entities, more than the limit of {query.max_intermediate}")
+    for m in middle:
+        for hop in query.second:
+            _listing_claims(ctx, m, hop.predicate, hop.direction)
+    asked = [f"{first.direction} {first.predicate} of {subject}"] + \
+        [f"{h.direction} {h.predicate} of each" for h in query.second]
+    return Routed("traverse", _plan("answer", ctx.claims), "two relationship steps, each listed in full",
+                  completeness={"status": "complete", "asked": asked, "missing": []})
+
+
 def route(spec: QuestionSpec, runner: ToolRunner, ledger: EvidenceLedger, view: TrustedView,
           index: KnowledgeIndex) -> tuple[Routed | None, str]:
     """A routed answer plan, or (None, why) to use the model-assisted path."""
@@ -495,6 +569,8 @@ def route(spec: QuestionSpec, runner: ToolRunner, ledger: EvidenceLedger, view: 
         if req.intent in ("relationship", "count") and subject is not None and subject.status == "resolved":
             return _relationship(ctx, subject, req.predicate or "", req.direction or "outgoing",
                                  req.intent == "count"), ""
+        if req.intent == "compose" and req.query is not None:
+            return _compose(ctx, req.query), ""
         if req.intent == "versions":
             return _versions(ctx), ""
         if req.intent == "document":

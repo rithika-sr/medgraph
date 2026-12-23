@@ -83,6 +83,9 @@ def judge(result: ClaimResult, spec: QuestionSpec, entities: set[str], docs: set
     if not anchor:
         return "supporting", "the question names no entity to check against"
 
+    if req.intent == "compose" and req.query is not None:
+        return _judge_compose(result, req.query, view)
+
     if t in ("relationship", "collection", "count", "no_relationship"):
         predicate = norm_predicate(c.predicate)
         if t == "relationship":
@@ -149,6 +152,39 @@ def judge(result: ClaimResult, spec: QuestionSpec, entities: set[str], docs: set
             return "supporting", f"a {c.predicate} section, not the section asked about"
         return "core", "a document section about the entity asked about"
     return "supporting", "not checked for this claim type"
+
+
+def _judge_compose(result: ClaimResult, query: Any, view: TrustedView) -> tuple[str, str]:
+    """A composed query: core when the claim is one of the planned hops from that hop's own sources."""
+    c = result.claim
+    subject = str(c.subject).strip()
+    if c.claim_type == "attribute":
+        if query.attribute and c.predicate == query.attribute and subject in query.subjects:
+            return "core", f"the {query.attribute} of an entity compared"
+        return "off_question", "an attribute the comparison is not about"
+    if c.claim_type == "existence":
+        return ("supporting", "a record of an entity compared") if subject in query.subjects else \
+            ("off_question", f"{subject} is not compared")
+    if c.claim_type not in ("collection", "count", "no_relationship", "relationship"):
+        return "supporting", "not checked for this claim type"
+    hops = []
+    if query.first is not None:
+        hops.append((query.first, set(query.subjects)))
+        middle = set()
+        for s in query.subjects:
+            middle |= view.listing(s, query.first.predicate, query.first.direction)
+        hops += [(h, middle) for h in query.second]
+    predicate = norm_predicate(c.predicate)
+    for hop, sources in hops:
+        if predicate != hop.predicate:
+            continue
+        if c.claim_type == "relationship":
+            ok = (subject in sources) if hop.direction == "outgoing" else bool(_ids(c.object) & sources)
+        else:
+            ok = subject in sources and c.direction == hop.direction
+        if ok:
+            return "core", f"a planned step: {hop.direction} {hop.predicate}"
+    return "off_question", "not a step of the composed query"
 
 
 def check(spec: QuestionSpec | None, results: list[ClaimResult], view: TrustedView,

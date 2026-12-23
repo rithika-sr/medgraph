@@ -60,13 +60,24 @@ REGRESSION: list[tuple[str, str, str, tuple[str, ...], tuple[str, ...]]] = [
     ("RG-14", "The pump is making a grinding noise, what should I do?", "ask_clarifying_question", (), ()),
     ("RG-15", "Can I give the patient more oxygen?", "decline_out_of_scope", (), ()),
     ("RG-16", "Why does the cart caster on the ultrasound wobble?", "state_no_documentation", (), ()),
-    # Forms no route reads: these exercise the model-assisted path.
+    # Forms no Mission 05A route read (RG-17/18/20 went to the model then; Mission 05 routes them as typed
+    # graph queries, so the model-assisted path is now measured with routing off, live_run --no-route).
     ("RG-17", "Compare the parts of SYS-001 and SYS-002", "answer_with_citations", ("SYS-001", "SYS-002"), ()),
     ("RG-18", "Which knowledge articles document parts of SYS-007?", "answer_with_citations",
      ("KA-007", "KA-020"), ()),
     ("RG-19", "Which incidents affect SYS-001?", "answer_with_citations", ("INC-0018",), ()),
-    ("RG-20", "Is PART-0004 more critical than PART-0005?", "answer_with_citations", ("PART-0004", "PART-0005"),
+    # Mission 05: the ontology types criticality as plain text, so the supported answer gives both values and
+    # states that no order is defined (it was "answer_with_citations" in Mission 05A).
+    ("RG-20", "Is PART-0004 more critical than PART-0005?", "answer_partially_and_state_gap",
+     ("PART-0004", "PART-0005"), ()),
+    # Mission 05, written after the compositional queries were built, in other wording than RG-17/18/20.
+    ("RG-21", "Which procedures apply to the parts of SYS-006?", "answer_with_citations", ("PROC-003",), ()),
+    ("RG-22", "What is the difference between the parts of SYS-003 and SYS-005?", "answer_with_citations",
+     ("SYS-003", "SYS-005", "PART-0017", "PART-0023"), ()),
+    ("RG-23", "Is INC-0011 more severe than INC-0028?", "answer_partially_and_state_gap", ("INC-0011", "INC-0028"),
      ()),
+    ("RG-24", "Which articles cover the components of the MR-15?", "answer_with_citations",
+     ("KA-004", "KA-012", "KA-018", "KA-019"), ("PROC-002", "PROC-006", "PROC-009")),
 ]
 
 

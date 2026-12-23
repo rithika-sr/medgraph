@@ -23,13 +23,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from medgraph.understanding.compose import GraphQuery, read as read_graph_query
 from medgraph.understanding.knowledge import KnowledgeIndex
 from medgraph.understanding.resolve import Reference, Resolution, resolve
 
 SPEC_VERSION = "question-spec/1"
 
 Intent = Literal["lookup", "classification", "relationship", "count", "document", "versions", "out_of_scope",
-                 "open"]
+                 "compose", "open"]
 Shape = Literal["yes_no", "list", "count", "record", "explanation", "procedure", "versions", "none"]
 
 OUT_OF_SCOPE_RE = re.compile(
@@ -109,6 +110,7 @@ class Requested(BaseModel):
     sections: list[str] = Field(default_factory=list)  # document sections the answer needs
     subject_ref: int | None = None  # index into references of the entity asked about
     pattern: str | None = None  # which rule read it (for traces and evaluation)
+    query: GraphQuery | None = None  # intent "compose": the typed graph query (compose.py)
 
 
 class QuestionSpec(BaseModel):
@@ -171,6 +173,14 @@ def understand(question: str, index: KnowledgeIndex, resolution: Resolution | No
 
     if OUT_OF_SCOPE_RE.search(question):
         spec.requested = Requested(intent="out_of_scope", pattern="out_of_scope_terms")
+        return spec
+
+    # Two-hop walks and comparisons over resolved references (Mission 05): a typed graph query.
+    graph_query = read_graph_query(question, refs, index)
+    if graph_query is not None:
+        first = next(i for i, r in enumerate(refs) if r.entity_id == graph_query.subjects[0])
+        spec.requested = Requested(intent="compose", shape="list", subject_ref=first, pattern=graph_query.pattern,
+                                   query=graph_query)
         return spec
 
     # Forms about one named entity (an ID, or a system or site named in full).

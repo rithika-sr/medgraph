@@ -250,7 +250,7 @@ def main() -> None:
     suite = argv[argv.index("--suite") + 1] if "--suite" in argv else "dev"
     if suite == "regression":
         questions = regression_rows()
-        selection = f"Mission 05A regression suite ({len(REGRESSION)} questions, written for Mission 05A)"
+        selection = f"regression suite ({len(REGRESSION)} questions: RG-01 to RG-20 written for Mission 05A, RG-21 on for Mission 05)"
     else:
         questions = select(load_dev())
         selection = f"first {PER_CLASS} dev questions per answerability class, by question_id"
