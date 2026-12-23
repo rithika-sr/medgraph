@@ -59,3 +59,25 @@ def test_import_validates_and_appends_without_touching_the_packet(tmp_path):
         review.import_sheet(sheet, "alice", tmp_path / "other.jsonl")
     assert review.PACKET.read_bytes() == before
     assert not review.LOG.exists()
+
+
+def test_first_batch_is_the_first_dev_rows_by_id(tmp_path):
+    out = tmp_path / "batch.csv"
+    assert review.export("dev", out, batch=10) == 10
+    ids = [r["question_id"] for r in csv.DictReader(out.open())]
+    assert ids == sorted(r["question_id"] for r in review.packet_rows("dev"))[:10]
+    assert all(r["split"] == "dev" for r in csv.DictReader(out.open()))
+    with pytest.raises(review.ReviewError, match="at least 1"):
+        review.export("dev", out, batch=0)
+
+
+def test_status_counts_progress_and_is_complete_only_when_every_row_is_reviewed(tmp_path):
+    log = tmp_path / "review_log.jsonl"
+    empty = review.status(log)
+    assert empty["dev"] == {"rows": 58, "reviewed": 0, "missing": 58}
+    assert empty["protected"]["rows"] == 22 and empty["complete"] is False
+    dev_ids = sorted(r["question_id"] for r in review.packet_rows("dev"))
+    log.write_text(json.dumps({"question_id": dev_ids[0], "verdict": "agree"}) + "\n"
+                   + json.dumps({"question_id": "QC-99999", "verdict": "agree"}) + "\n")
+    s = review.status(log)
+    assert s["dev"]["reviewed"] == 1 and s["unknown_ids"] == ["QC-99999"] and s["complete"] is False

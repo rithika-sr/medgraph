@@ -12,8 +12,12 @@ annotations, and it records no review by itself.
 - ``export --side protected``: held-out and challenge rows, for a separate
   reviewer only. Needs ``--protected-reviewer`` and a path outside the
   repository, so the answers are not left where implementation work reads.
+- ``export --side dev --batch N``: the first N rows by question ID, so a
+  review can start with a small batch.
 - ``import --sheet PATH --reviewer INITIALS``: validates the marks and appends
   one log line per reviewed row.
+- ``status``: how many packet rows are reviewed, per side, and whether the
+  review is complete. It reads only question IDs and splits from the packet.
 
 Marks per row (one value each; leave a row blank to skip it):
   intent: correct | incorrect
@@ -46,6 +50,7 @@ MARKS = {
     "expected_claim": ("correct", "incorrect"),
 }
 _SPLIT = re.compile(r'"split":\s*"([^"]+)"')
+_QID = re.compile(r'"question_id":\s*"([^"]+)"')
 _INITIALS = re.compile(r"^[A-Z]{2,4}$")
 
 
@@ -63,7 +68,8 @@ def packet_rows(side: str, packet: Path = PACKET) -> list[dict[str, Any]]:
     return rows
 
 
-def export(side: str, out: Path, *, protected_reviewer: bool = False, packet: Path = PACKET) -> int:
+def export(side: str, out: Path, *, protected_reviewer: bool = False, packet: Path = PACKET,
+           batch: int | None = None) -> int:
     if side not in ("dev", "protected"):
         raise ReviewError("side must be dev or protected")
     out = out.resolve()
@@ -73,6 +79,10 @@ def export(side: str, out: Path, *, protected_reviewer: bool = False, packet: Pa
         if REPO.resolve() in out.parents:
             raise ReviewError("write the protected sheet outside the repository")
     rows = packet_rows(side, packet)
+    if batch is not None:
+        if batch < 1:
+            raise ReviewError("batch must be at least 1")
+        rows = sorted(rows, key=lambda r: r["question_id"])[:batch]
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -129,6 +139,29 @@ def import_sheet(sheet: Path, reviewer: str, log: Path = LOG, packet: Path = PAC
     return len(entries)
 
 
+def status(log: Path = LOG, packet: Path = PACKET) -> dict[str, Any]:
+    """Review progress per side. Reads only IDs and splits, never protected answers."""
+    sides: dict[str, set[str]] = {"dev": set(), "protected": set()}
+    for line in packet.read_text(encoding="utf-8").splitlines():
+        qid, split = _QID.search(line), _SPLIT.search(line)
+        if qid and split:
+            sides["protected" if split.group(1) in PROTECTED else "dev"].add(qid.group(1))
+    entries = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line] \
+        if log.exists() else []
+    reviewed = {e["question_id"] for e in entries}
+    unknown = sorted(reviewed - sides["dev"] - sides["protected"])
+    out: dict[str, Any] = {}
+    for side, ids in sides.items():
+        out[side] = {"rows": len(ids), "reviewed": len(ids & reviewed), "missing": len(ids - reviewed)}
+    verdicts: dict[str, int] = {}
+    for e in entries:
+        verdicts[e["verdict"]] = verdicts.get(e["verdict"], 0) + 1
+    out["verdicts"] = dict(sorted(verdicts.items()))
+    out["unknown_ids"] = unknown
+    out["complete"] = not unknown and all(v["missing"] == 0 for k, v in out.items() if k in sides)
+    return out
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m medgraph.evaluation.review")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -136,13 +169,17 @@ def main(argv: list[str] | None = None) -> None:
     ex.add_argument("--side", choices=("dev", "protected"), required=True)
     ex.add_argument("--out", type=Path, required=True)
     ex.add_argument("--protected-reviewer", action="store_true")
+    ex.add_argument("--batch", type=int, default=None, help="only the first N rows by question ID")
     im = sub.add_parser("import")
     im.add_argument("--sheet", type=Path, required=True)
     im.add_argument("--reviewer", required=True)
+    sub.add_parser("status")
     args = parser.parse_args(argv)
     if args.command == "export":
-        n = export(args.side, args.out, protected_reviewer=args.protected_reviewer)
+        n = export(args.side, args.out, protected_reviewer=args.protected_reviewer, batch=args.batch)
         print(f"wrote {n} rows to {args.out}")
+    elif args.command == "status":
+        print(json.dumps(status(), indent=1))
     else:
         print(f"logged {import_sheet(args.sheet, args.reviewer)} reviewed rows to {LOG}")
 

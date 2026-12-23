@@ -18,6 +18,14 @@ Code: `backend/src/medgraph/evaluation/review.py`. Tests:
    cd backend && uv run python -m medgraph.evaluation.review export --side dev --out /path/outside/repo/dev_review.csv
    ```
 
+   To start small (Mission 05A), export a first batch: the first 20 dev rows
+   by question ID. A later batch is the full dev export; rows already in the
+   log are refused on import, so nothing is counted twice.
+
+   ```bash
+   cd backend && uv run python -m medgraph.evaluation.review export --side dev --batch 20 --out /path/outside/repo/dev_batch_01.csv
+   ```
+
 2. Export the protected side only for a reviewer who does no implementation
    work. The flag is required and the output path must be outside the
    repository, so held-out and challenge answers are not left where
@@ -48,6 +56,18 @@ Code: `backend/src/medgraph/evaluation/review.py`. Tests:
    The import validates every mark, refuses question IDs outside the packet
    and rows already logged, and appends one line per reviewed row to
    `review_log.jsonl`. It never edits the packet or the annotations.
+
+5. Check progress. `status` reads only question IDs and splits from the
+   packet, so it is safe to run during development. The review is complete
+   only when every dev and protected row has a log entry and the log has no
+   unknown IDs.
+
+   ```bash
+   cd backend && uv run python -m medgraph.evaluation.review status
+   ```
+
+   As of Mission 05A: 0 of 58 dev rows and 0 of 22 protected rows reviewed;
+   complete is false. No review has been done, and none is reported.
 
 ## Verdicts
 
