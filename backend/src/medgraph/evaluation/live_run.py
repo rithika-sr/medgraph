@@ -226,14 +226,15 @@ def run_config(records: list[dict[str, Any]]) -> dict[str, Any]:
     fingerprints = sorted({r.get("dataset_fingerprint") or "" for r in records} - {""})
     return {"model": config.model, "endpoint_host": urlparse(config.base_url).hostname, "temperature": 0,
             "max_steps": defaults.get("max_steps"), "deadline_s": defaults.get("deadline_s"),
-            "citation_policy": defaults.get("citation_policy"), "route": defaults.get("route"),
+            "citation_policy": defaults.get("citation_policy"),
             "commit": commit, "uncommitted_source_changes": dirty, "dataset_fingerprints": fingerprints}
 
 
 def main() -> None:
     """Run the 26 selected dev questions, or with --suite regression the Mission 05A regression suite.
 
-    --write saves the report; --tag NAME adds a suffix for repeat runs.
+    --write saves the report; --tag NAME adds a suffix for repeat runs. --no-route sends every
+    question to the model-assisted path, to measure that path on its own (tag "model_only").
     """
     from medgraph.agent.agent import LLMConfig
     from medgraph.evaluation.reliability import REGRESSION, regression_rows
@@ -249,10 +250,18 @@ def main() -> None:
     else:
         questions = select(load_dev())
         selection = f"first {PER_CLASS} dev questions per answerability class, by question_id"
+    no_route = "--no-route" in argv
+    if no_route:
+        from functools import partial
+
+        from medgraph.agent.agent import answer
+
+        tag = tag or "model_only"
+        selection += "; routing off: every question on the model-assisted path"
     started = time.monotonic()
-    records = run(questions)
+    records = run(questions, ask=partial(answer, route=False) if no_route else None)
     report = {"kind": label, "model": LLMConfig.from_env().model, "suite": suite, "selection": selection,
-              "config": run_config(records),
+              "config": {**run_config(records), "route": not no_route},
               "wall_seconds": round(time.monotonic() - started, 1),
               "summary": summarize(records), "records": records}
     print(json.dumps(report["summary"], indent=1))

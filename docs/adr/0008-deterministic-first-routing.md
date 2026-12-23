@@ -108,6 +108,41 @@ it).
   a semantic sense, only that it comes from the requested section of a
   document about the resolved entity.
 
+## As built (Mission 05A)
+
+Details that the decision above left open, and what changed while building:
+
+- **Resolution rules added on dev failures.** After the first routed run on
+  the dev split: three device-type synonyms (IV pump, bedside monitor,
+  chemistry analyser), verb stopwords, a modifier rule (a part word whose
+  preceding content word is not in that part's name, "gradient coil", is a
+  part the dataset does not have and is reported unresolved), a head rule
+  (the modifier rule applies only to the last word of a phrase, so in "ECG
+  leads off" the word ECG still resolves to the ECG input board), and out-of-system part words (a word that matches parts only
+  on another system than the one named) become an unresolved part, never the
+  other system's part. These were tuned on dev; dev scores overstate
+  generalisation. The first-pass results are kept
+  (`docs/evaluation/reliability/component_results_first_pass.json`).
+- **Document routes.** Retrieval leads to a part only through a Symptom or
+  Purpose section with at least two matched terms. For an unresolved part
+  phrase, a symptom match counts only if the matched part's name contains the
+  phrase's head word ("incubator heater" is never answered from the reagent
+  pump article). Current revisions are quoted first; an older revision is
+  quoted only for a section the current ones lack, together with the
+  supersession facts.
+- **Version routes** list the part's articles, state for each current
+  revision that nothing supersedes it and what it supersedes, and quote a
+  matched "still/interim/limit" passage plus later revision notes (F-15: a
+  note is not article content and the answer says so once).
+- **Two-hop questions** ("articles about the parts of SYS-007") are not
+  routed. They go to the model-assisted path rather than getting a one-hop
+  answer about the wrong thing.
+- **Relevance** sorts each supported claim into core, supporting or
+  off_question. For a version question, supersession facts are core.
+- **Citation repair** is implemented as an opt-in policy
+  (`citation_policy="repair"`) and is off by default; the comparison is in
+  `docs/evaluation/reliability/REPORT.md`.
+
 ## Extension points
 
 - New intents: a pattern in `understanding/spec.py` and a route in
