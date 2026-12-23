@@ -108,6 +108,10 @@ export type AgentTraceEntry = {
   args: Record<string, unknown> | string;
   result?: Record<string, unknown>;
   error?: string;
+  /** "route": a deterministic route made the call; "model": the model asked for it. */
+  origin?: "route" | "model";
+  /** The same call already ran in this request; its result was reused. */
+  cached?: boolean;
 };
 
 /** Claim types the verifier checks (backend medgraph.verification.contracts). */
@@ -190,9 +194,42 @@ export type AgentAnswer = {
   trace: AgentTraceEntry[];
   steps: number;
   grounded: boolean;
+  /** agent-response/3: how the answer was produced. "deterministic" made no model call. */
+  route: { kind: "deterministic" | "model"; name: string; reason: string };
+  question: ({ references: AgentReference[] } & Record<string, unknown>) | null;
+  relevance: { status: "relevant" | "partially_relevant" | "not_relevant" | "not_checked"; off_question: string[] };
+  completeness: {
+    status: "complete" | "partial" | "not_started" | "none";
+    asked?: string[];
+    answered?: string[];
+    missing?: string[];
+    unavailable?: string[];
+  } | null;
+  execution: { total_ms: number; model_calls: number; tool_calls: number; source_queries: number } & Record<string, unknown>;
 };
 
-const AGENT_FIELDS = ["response_status", "answer", "claims", "citations", "verification_summary", "limitations"] as const;
+/** One thing the question named, as the resolver read it. */
+export type AgentReference = {
+  text: string;
+  kind: string;
+  status: "resolved" | "ambiguous" | "unresolved" | "not_found";
+  entity_id: string | null;
+  candidates: string[];
+};
+
+// agent-response/3. An older backend lacks route, relevance and completeness and is refused with a message.
+const AGENT_FIELDS = [
+  "response_status",
+  "answer",
+  "claims",
+  "citations",
+  "verification_summary",
+  "limitations",
+  "route",
+  "relevance",
+  "completeness",
+  "execution",
+] as const;
 
 /** Reject a response in another shape (an older backend, say) instead of showing it as verified. */
 export function parseAgentAnswer(data: unknown): AgentAnswer {

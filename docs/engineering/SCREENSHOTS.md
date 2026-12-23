@@ -55,8 +55,28 @@ The script waits for fonts and for a page-specific ready condition, writes a
 PNG, and converts it to JPEG (quality 82) with `sips`, which ships with macOS.
 On another OS, replace that step with any PNG to JPEG converter.
 
+### Agent shots from the recorded runs (Mission 05A)
+
+The two agent shots can also be taken from a static build, which shows the
+recorded runs in `web/public/snapshot/agent-examples.json` with the
+"Recorded example run, not a live call" label. This needs no API, no
+Snowflake and no model, and does not touch a running dev server. The script
+picks the example chip by its question text, so the same shots work in both
+modes:
+
+```bash
+cd web && NEXT_PUBLIC_DATA_MODE=static npm run build && npx next start -p 3100
+```
+
+```bash
+BASE_URL=http://localhost:3100 node scripts/capture-screenshots.mjs agent-part-0004 agent-sys-999
+```
+
+Since Mission 05A both questions are answered by a deterministic route, so
+the shots show "Direct query" and no model call, whether live or recorded.
+
 ## Check before committing
 
-Open every image. Agent shots depend on a live model, so confirm the answer
-is grounded and the trace is visible. Confirm nothing is mid-animation and
+Open every image. For agent shots, confirm the answer, its verified facts
+and the trace are visible, and whether the shot is live or recorded. Confirm nothing is mid-animation and
 that no image shows credentials, local paths, or account names.

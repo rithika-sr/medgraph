@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LinkedIds } from "@/components/linked-ids";
 import { TripleView } from "@/components/term";
 import type { AgentTraceEntry } from "@/lib/api";
 import { isClassName } from "@/lib/api";
@@ -38,6 +39,12 @@ function TraceStep({ index, entry }: { index: number; entry: AgentTraceEntry }) 
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
         <span className="text-xs tabular-nums text-faint">{index}</span>
         <span data-testid="trace-tool" className="font-mono text-sm font-medium">{entry.tool}</span>
+        {entry.origin && (
+          <span data-testid="trace-origin" className="text-xs text-faint">
+            {entry.origin === "route" ? "by the router" : "by the model"}
+            {entry.cached ? ", reused from an earlier identical call" : ""}
+          </span>
+        )}
         <Args args={entry.args} />
       </div>
       <div className="mt-3 text-sm">
@@ -95,9 +102,40 @@ function ResultView({ tool, result }: { tool: string; result: Json }) {
       return <EntityList items={asArray(result.matches)} truncated={result.truncated} />;
     case "list_entities":
       return <EntityList items={asArray(result.entities)} truncated={result.truncated} />;
+    case "search_knowledge":
+      return <PassageList results={asArray(result.results)} />;
     default:
       return <p className="text-muted">See the raw result below.</p>;
   }
+}
+
+/** Ranked passages from search_knowledge. A score orders results; it is not evidence that a passage is right. */
+function PassageList({ results }: { results: unknown[] }) {
+  if (!results.length) return <p className="text-muted">No passage matched.</p>;
+  return (
+    <ol data-testid="passages" className="space-y-1.5">
+      {results.slice(0, 5).map((r, i) => {
+        const doc = r as Json;
+        const sections = asArray(doc.sections) as Json[];
+        return (
+          <li key={i} className="text-[13px]">
+            <span className="font-mono">
+              <LinkedIds text={String(doc.doc)} />
+            </span>
+            {(doc.version as Json | undefined)?.current === false && (
+              <span className="ml-1.5 text-xs text-amber-800">superseded</span>
+            )}
+            {sections[0] && (
+              <span className="text-muted">
+                {" "}
+                · {String(sections[0].section)}: {String(sections[0].text).slice(0, 140)}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 function FoundBadge({ found }: { found: boolean }) {

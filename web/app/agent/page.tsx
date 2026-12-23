@@ -44,8 +44,9 @@ function Shell({ children }: { children: ReactNode }) {
           <header className="pb-12 pt-14 text-center sm:pt-24">
             <h1 className="text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">Ask the graph.</h1>
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted text-pretty">
-              A local model calls five read-only tools and proposes claims. Code checks each claim against the tool
-              results and the dataset; only checked claims are shown, with their evidence. Every call is listed.
+              Clear questions are answered straight from the graph. Others go to a local model that calls six
+              read-only tools and proposes claims. Code checks every claim against the tool results and the dataset;
+              only checked claims are shown, with their evidence. Every call is listed.
             </p>
           </header>
           {children}
@@ -306,6 +307,8 @@ function AgentResult({ result }: { result: AgentAnswer }) {
             {result.steps} {result.steps === 1 ? "step" : "steps"}
           </span>
         </p>
+        <RouteLine result={result} />
+        <Coverage result={result} />
       </div>
 
       {verified.length > 0 && (
@@ -351,6 +354,52 @@ function AgentResult({ result }: { result: AgentAnswer }) {
 
       <TraceView trace={result.trace} />
     </div>
+  );
+}
+
+/** One line: a direct verified query, or a model-assisted answer. */
+function RouteLine({ result }: { result: AgentAnswer }) {
+  const direct = result.route.kind === "deterministic";
+  return (
+    <p data-testid="route" data-route={result.route.kind} data-route-name={result.route.name} className="mt-2 text-[13px] text-muted">
+      <span
+        className={`mr-2 inline-block rounded-md px-2 py-0.5 text-[11.5px] font-medium ${
+          direct ? "bg-accent-50 text-accent-700" : "bg-mist text-ink"
+        }`}
+      >
+        {direct ? "Direct query" : "Model-assisted"}
+      </span>
+      {direct
+        ? `Answered from the graph without a model call (${result.route.reason}).`
+        : `A local model chose the tools and proposed the claims; ${result.execution.model_calls} model ${
+            result.execution.model_calls === 1 ? "call" : "calls"
+          }.`}
+    </p>
+  );
+}
+
+/** What part of the question the verified claims cover. Shown only when it is not simply complete. */
+function Coverage({ result }: { result: AgentAnswer }) {
+  const missing = result.completeness?.missing ?? [];
+  const unavailable = result.completeness?.unavailable ?? [];
+  const unresolved = (result.question?.references ?? []).filter((r) => r.status === "unresolved");
+  const offQuestion = result.relevance.off_question.length;
+  const notes: string[] = [];
+  if (result.completeness?.status === "partial" && missing.length) notes.push(`Not answered: ${missing.join(", ")}.`);
+  for (const note of unavailable) notes.push(`Not in the dataset: ${note}.`);
+  for (const r of unresolved) notes.push(`"${r.text}" matches nothing in the dataset; it was not replaced with a similar name.`);
+  if (offQuestion) {
+    notes.push(`${offQuestion} verified ${offQuestion === 1 ? "fact was" : "facts were"} off the question and ${
+      offQuestion === 1 ? "is" : "are"
+    } not shown in the answer.`);
+  }
+  if (!notes.length) return null;
+  return (
+    <ul data-testid="coverage" className="mt-2 space-y-0.5 text-[13px] text-muted">
+      {notes.map((n) => (
+        <li key={n}>{n}</li>
+      ))}
+    </ul>
   );
 }
 
