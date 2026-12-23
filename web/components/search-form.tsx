@@ -1,22 +1,34 @@
 import Form from "next/form";
 
-/** Submits to /search?q=… with client-side navigation (built into Next, no extra lib). */
-export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
+/** Submits to /search?q=... with client-side navigation (built into Next, no extra lib). */
+export function SearchForm({ defaultValue = "", autoFocus = false }: { defaultValue?: string; autoFocus?: boolean }) {
   return (
-    <Form action="/search" className="flex w-full max-w-xl gap-2" role="search">
+    <Form action="/search" role="search" className="group relative w-full max-w-2xl">
+      <svg
+        aria-hidden
+        viewBox="0 0 20 20"
+        className="pointer-events-none absolute left-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-faint"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      >
+        <circle cx="8.5" cy="8.5" r="5.5" />
+        <path d="M13 13l4 4" strokeLinecap="round" />
+      </svg>
       <input
         name="q"
         type="search"
         required
         maxLength={100}
         defaultValue={defaultValue}
-        placeholder="Search names and titles, e.g. pump"
+        autoFocus={autoFocus}
+        placeholder="Search sites, systems, parts, incidents"
         aria-label="Search entities"
-        className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-accent-500 dark:border-neutral-700 dark:bg-neutral-900"
+        className="h-14 w-full rounded-full border border-line bg-paper pl-12 pr-28 text-base shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-faint focus:border-line-strong focus:shadow-[0_0_0_4px_rgba(11,12,12,0.05)]"
       />
       <button
         type="submit"
-        className="rounded-md bg-accent-700 px-4 py-2 text-sm font-medium text-white hover:bg-accent-800 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
+        className="absolute right-2 top-1/2 h-10 -translate-y-1/2 rounded-full bg-ink px-5 text-sm font-medium text-paper transition hover:bg-ink/85"
       >
         Search
       </button>

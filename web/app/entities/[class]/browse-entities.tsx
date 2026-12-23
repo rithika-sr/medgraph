@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 
+import { Container } from "@/components/container";
+import { EntityRows } from "@/components/entity-rows";
 import { PageHeader } from "@/components/page-header";
 import { ErrorMessage, Loading, Notice } from "@/components/status";
 import { CLASS_NAMES, isClassName, listEntities } from "@/lib/api";
@@ -21,45 +23,38 @@ export function BrowseEntities() {
 
   if (!valid) {
     return (
-      <Notice title={`Unknown entity type "${className}"`}>
-        Known types: <span className="font-mono">{CLASS_NAMES.join(", ")}</span>. <Link href="/explore" className="underline">Back to Explore</Link>
-      </Notice>
+      <Container className="pt-20">
+        <Notice title={`There is no record type called "${className}".`}>
+          Known types: <span className="font-mono">{CLASS_NAMES.join(", ")}</span>.{" "}
+          <Link href="/explore" className="text-ink underline underline-offset-4">Back to Explore</Link>
+        </Notice>
+      </Container>
     );
   }
 
+  const count = state.status === "ok" ? state.data.length : null;
   return (
-    <main className="space-y-4">
-      <PageHeader
-        crumbs={[{ label: "Explore", href: "/explore" }, { label: className, mono: true }]}
-        eyebrow={className}
-        title={CLASS_INFO[className].title}
-        description={`${CLASS_INFO[className].blurb}. Read live from Snowflake.`}
-      />
+    <main>
+      <Container>
+        <PageHeader
+          crumbs={[{ label: "Explore", href: "/explore" }, { label: CLASS_INFO[className].title }]}
+          title={CLASS_INFO[className].title}
+          description={`${CLASS_INFO[className].blurb}.`}
+          aside={
+            count !== null && (
+              <p className="text-sm text-muted">
+                <span className="text-ink tabular-nums">{count}</span> {count === 1 ? "record" : "records"}
+                {count === LIMIT && ` (first ${LIMIT})`}
+              </p>
+            )
+          }
+        />
 
-      {state.status === "loading" && <Loading what={CLASS_INFO[className].title.toLowerCase()} />}
-      {state.status === "error" && <ErrorMessage title={`Could not load ${className} entities`} error={state.error} />}
-      {state.status === "ok" && state.data.length === 0 && <Notice title="No entities of this type." />}
-      {state.status === "ok" && state.data.length > 0 && (
-        <>
-          <p className="text-sm text-neutral-500">
-            {state.data.length} {state.data.length === 1 ? "entity" : "entities"}
-            {state.data.length === LIMIT && ` (first ${LIMIT})`}
-          </p>
-          <ul data-testid="entity-list" className="divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">
-            {state.data.map((entity) => (
-              <li key={entity.id}>
-                <Link
-                  href={`/entity/${className}/${entity.id}`}
-                  className="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-neutral-50 sm:flex-row sm:gap-4 dark:hover:bg-neutral-900"
-                >
-                  <span className="w-28 shrink-0 font-mono text-sm text-accent-700 dark:text-accent-300">{entity.id}</span>
-                  <span className="text-sm">{entity.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        {state.status === "loading" && <Loading what={CLASS_INFO[className].title.toLowerCase()} />}
+        {state.status === "error" && <ErrorMessage title={`Could not load ${CLASS_INFO[className].title.toLowerCase()}`} error={state.error} />}
+        {state.status === "ok" && state.data.length === 0 && <Notice title="No records of this type." />}
+        {state.status === "ok" && state.data.length > 0 && <EntityRows rows={state.data} testId="entity-list" />}
+      </Container>
     </main>
   );
 }

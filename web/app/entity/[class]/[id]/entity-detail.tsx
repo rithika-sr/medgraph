@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 
+import { Container } from "@/components/container";
+import { EntityGraph } from "@/components/entity-graph";
+import { GraphLegend } from "@/components/graph-legend";
 import { Breadcrumbs, SectionHeading } from "@/components/page-header";
 import { ErrorMessage, Loading, Notice } from "@/components/status";
 import {
@@ -12,11 +15,15 @@ import {
   ENTITY_ID_PATTERN,
   getEntity,
   isClassName,
+  listEntities,
   reason,
+  type ClassName,
   type EntityDetail as EntityRecord,
+  type Reasoning,
 } from "@/lib/api";
 import { CLASS_INFO } from "@/lib/classes";
-import { humanize } from "@/lib/rdf";
+import { labelMap, neighborsFrom } from "@/lib/graph";
+import { humanize, parseTerm } from "@/lib/rdf";
 import { useApi } from "@/lib/use-api";
 import { Relationships } from "./relationships";
 import { ReasoningView } from "./reasoning-view";
@@ -37,17 +44,24 @@ export function EntityDetail() {
 
   if (!validClass) {
     return (
-      <Notice title={`Unknown entity type "${className}"`}>
-        Known types: <span className="font-mono">{CLASS_NAMES.join(", ")}</span>. <Link href="/explore" className="underline">Back to Explore</Link>
-      </Notice>
+      <Container className="pt-20">
+        <Notice title={`There is no record type called "${className}".`}>
+          Known types: <span className="font-mono">{CLASS_NAMES.join(", ")}</span>.{" "}
+          <Link href="/explore" className="text-ink underline underline-offset-4">Back to Explore</Link>
+        </Notice>
+      </Container>
     );
   }
   if (!validId) {
     return (
-      <Notice title={`"${id}" is not a valid entity ID`}>
-        IDs look like <span className="font-mono">SYS-005</span> or <span className="font-mono">PART-0023</span>.{" "}
-        <Link href={`/entities/${className}`} className="underline">Browse {className}</Link>
-      </Notice>
+      <Container className="pt-20">
+        <Notice title={`"${id}" is not a valid ID.`}>
+          IDs look like <span className="font-mono">SYS-005</span> or <span className="font-mono">PART-0023</span>.{" "}
+          <Link href={`/entities/${className}`} className="text-ink underline underline-offset-4">
+            Browse {CLASS_INFO[className].title.toLowerCase()}
+          </Link>
+        </Notice>
+      </Container>
     );
   }
 
@@ -55,54 +69,74 @@ export function EntityDetail() {
     s.status === "error" && s.error instanceof ApiError && s.error.status === 404;
   if (notFound(entity)) {
     return (
-      <Notice title={`${className} ${id} not found`}>
-        There is no entity with this ID. <Link href={`/entities/${className}`} className="underline">Browse {className}</Link>
-      </Notice>
+      <Container className="pt-20">
+        <Notice title={`${className} ${id} not found`}>
+          There is no record with this ID.{" "}
+          <Link href={`/entities/${className}`} className="text-ink underline underline-offset-4">
+            Browse {CLASS_INFO[className].title.toLowerCase()}
+          </Link>
+        </Notice>
+      </Container>
     );
   }
 
   return (
-    <main className="space-y-8">
-      <Breadcrumbs
-        crumbs={[
-          { label: "Explore", href: "/explore" },
-          { label: CLASS_INFO[className].title, href: `/entities/${className}` },
-          { label: id, mono: true },
-        ]}
-      />
+    <main>
+      <Container>
+        <div className="pt-14 sm:pt-20">
+          <Breadcrumbs
+            crumbs={[
+              { label: "Explore", href: "/explore" },
+              { label: CLASS_INFO[className].title, href: `/entities/${className}` },
+              { label: id, mono: true },
+            ]}
+          />
+        </div>
 
-      <section aria-labelledby="entity-heading">
-        {entity.status === "loading" && <Loading what="entity" />}
-        {entity.status === "error" && <ErrorMessage title={`Could not load ${className} ${id}`} error={entity.error} />}
-        {entity.status === "ok" && <EntityHeader record={entity.data} />}
-      </section>
+        <section aria-labelledby="entity-heading" className="pb-16 pt-8">
+          {entity.status === "loading" && <Loading what="record" />}
+          {entity.status === "error" && <ErrorMessage title={`Could not load ${className} ${id}`} error={entity.error} />}
+          {entity.status === "ok" && <EntityHeader record={entity.data} />}
+        </section>
 
-      <section aria-labelledby="relationships-heading" className="space-y-3">
-        <SectionHeading
-          id="relationships-heading"
-          title="Relationships"
-          description="Entities directly linked to this one in the source tables, grouped by relationship and direction."
-        />
-        {entity.status === "loading" && <Loading what="relationships" />}
-        {entity.status === "error" && <p className="text-sm text-neutral-500">Unavailable (entity failed to load).</p>}
-        {entity.status === "ok" && <Relationships relationships={entity.data.relationships} />}
-      </section>
+        <section aria-labelledby="relationships-heading" className="space-y-8">
+          <SectionHeading
+            id="relationships-heading"
+            title="Connections"
+            aside={
+              <span className="text-[13px]">
+                <GraphLegend />
+              </span>
+            }
+          />
+          {entity.status === "loading" && <Loading what="connections" />}
+          {entity.status === "error" && <p className="text-sm text-muted">Unavailable, because the record failed to load.</p>}
+          {entity.status === "ok" && (
+            <Connections
+              className={className}
+              id={id}
+              record={entity.data}
+              reasoning={reasoning.status === "ok" ? reasoning.data : null}
+            />
+          )}
+        </section>
 
-      <section aria-labelledby="reasoning-heading" className="space-y-3">
-        <SectionHeading
-          id="reasoning-heading"
-          title="Reasoning"
-          description="What the knowledge graph states about this entity, and what the reasoner derives from it. Open any inferred fact to see its proof."
-        />
-        {reasoning.status === "loading" && <Loading what="reasoning" />}
-        {reasoning.status === "error" &&
-          (notFound(reasoning) ? (
-            <Notice title="No knowledge-graph facts for this entity." />
-          ) : (
-            <ErrorMessage title="Could not load reasoning" error={reasoning.error} />
-          ))}
-        {reasoning.status === "ok" && <ReasoningView key={reasoning.data.entity} reasoning={reasoning.data} />}
-      </section>
+        <section aria-labelledby="reasoning-heading" className="mt-24 space-y-8">
+          <SectionHeading
+            id="reasoning-heading"
+            title="Reasoning"
+            description="What the data states, and what the reasoner derives from it."
+          />
+          {reasoning.status === "loading" && <Loading what="reasoning" />}
+          {reasoning.status === "error" &&
+            (notFound(reasoning) ? (
+              <Notice title="No knowledge-graph facts for this record." />
+            ) : (
+              <ErrorMessage title="Could not load reasoning" error={reasoning.error} />
+            ))}
+          {reasoning.status === "ok" && <ReasoningView key={reasoning.data.entity} reasoning={reasoning.data} />}
+        </section>
+      </Container>
     </main>
   );
 }
@@ -111,30 +145,113 @@ const HIDDEN_KEYS = new Set(["id", "class"]);
 
 function EntityHeader({ record }: { record: EntityRecord }) {
   const { id, class: className, ...fields } = record.entity;
-  const attributes = Object.entries(fields).filter(([key]) => !HIDDEN_KEYS.has(key));
   // Label: the first descriptive (non-ID) text field, e.g. model_name or name.
-  const label = attributes.find(([key, value]) => !key.endsWith("_id") && typeof value === "string")?.[1] as
-    | string
-    | undefined;
+  const label = Object.entries(fields).find(
+    ([key, value]) => !HIDDEN_KEYS.has(key) && !key.endsWith("_id") && typeof value === "string",
+  )?.[1] as string | undefined;
+  // The ID and the label are already the heading, so their columns are left out.
+  const attributes = Object.entries(fields).filter(
+    ([key, value]) => !HIDDEN_KEYS.has(key) && value !== id && !(label !== undefined && value === label),
+  );
   return (
-    <div className="space-y-4">
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent-700 dark:text-accent-300">{className}</p>
-        <h1 id="entity-heading" className="mt-1 flex flex-wrap items-baseline gap-x-3 text-3xl font-semibold tracking-tight">
-          <span className="font-mono">{id}</span>
-          {label && <span className="font-normal text-neutral-700 dark:text-neutral-300">{label}</span>}
+    <div className="space-y-12">
+      <div className="space-y-4">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <span>{isClassName(className) ? CLASS_INFO[className].singular : className}</span>
+          <span aria-hidden className="text-line-strong">/</span>
+          <span className="font-mono text-ink">{id}</span>
+        </p>
+        <h1 id="entity-heading" className="max-w-4xl text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-balance sm:text-6xl">
+          {label ?? <span className="font-mono">{id}</span>}
         </h1>
       </div>
       {attributes.length > 0 && (
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm dark:border-neutral-800 dark:bg-neutral-950">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-px overflow-hidden rounded-[20px] bg-line ring-1 ring-line">
           {attributes.map(([key, value]) => (
-            <div key={key} className="contents">
-              <dt className="text-neutral-500">{humanize(key)}</dt>
-              <dd className="font-mono break-all">{value === null || value === undefined ? "—" : String(value)}</dd>
+            <div key={key} className="bg-paper px-5 py-4">
+              <dt className="text-xs text-muted">{humanize(key)}</dt>
+              <dd className="mt-1.5 break-words text-[15px]">
+                <AttributeValue name={key} value={value} />
+              </dd>
             </div>
           ))}
         </dl>
       )}
+    </div>
+  );
+}
+
+/** IDs in attributes become links; long text stays readable; dates read as dates. */
+function AttributeValue({ name, value }: { name: string; value: unknown }) {
+  if (value === null || value === undefined || value === "") return <span className="text-faint">None</span>;
+  const text = String(value);
+  if (name.endsWith("_id") && ENTITY_ID_PATTERN.test(text)) return <span className="font-mono">{text}</span>;
+  if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(text)) {
+    const date = new Date(text.length === 10 ? `${text}T00:00:00` : text);
+    return (
+      <time dateTime={text}>
+        {date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+        {text.length > 10 && (
+          <span className="text-muted"> {date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</span>
+        )}
+      </time>
+    );
+  }
+  return <span className={text.length > 60 ? "text-sm leading-relaxed" : ""}>{text}</span>;
+}
+
+/** The record as a small graph, with names fetched for its neighbours, plus the full list. */
+function Connections({
+  className,
+  id,
+  record,
+  reasoning,
+}: {
+  className: ClassName;
+  id: string;
+  record: EntityRecord;
+  reasoning: Reasoning | null;
+}) {
+  const classes = useMemo(() => {
+    const set = new Set<ClassName>(record.relationships.map((r) => r.class));
+    for (const fact of reasoning?.inferred ?? []) {
+      for (const term of [fact.triple.s, fact.triple.o]) {
+        const parsed = parseTerm(term);
+        if (parsed.kind === "entity") set.add(parsed.className);
+      }
+    }
+    return [...set].sort();
+  }, [record, reasoning]);
+  const labelsRequest = useMemo(
+    () => () => Promise.all(classes.map((c) => listEntities(c, 500))).then((lists) => labelMap(lists.flat())),
+    [classes],
+  );
+  const labels = useApi(labelsRequest);
+  const curie = reasoning?.entity ?? `id:${className}/${id}`;
+  const neighbors = neighborsFrom(curie, record.relationships, reasoning?.inferred ?? [], labels.status === "ok" ? labels.data : undefined);
+  const label = Object.entries(record.entity).find(([key, value]) => !["id", "class"].includes(key) && !key.endsWith("_id") && typeof value === "string")?.[1] as
+    | string
+    | undefined;
+
+  if (neighbors.length === 0) return <Notice title="No connected records." />;
+  return (
+    <div className="space-y-6">
+      <div className="rounded-[24px] bg-mist px-2 py-8 sm:px-6 sm:py-10">
+        <EntityGraph center={{ id, class: className, label: label && label.length <= 26 ? label : undefined }} neighbors={neighbors} />
+      </div>
+      <details className="group rounded-[20px] ring-1 ring-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm [&::-webkit-details-marker]:hidden">
+          <span>
+            All {record.relationships.length} stated {record.relationships.length === 1 ? "connection" : "connections"}
+          </span>
+          <span aria-hidden className="text-faint transition-transform duration-300 group-open:rotate-90">
+            →
+          </span>
+        </summary>
+        <div className="border-t border-line px-5 py-5">
+          <Relationships relationships={record.relationships} />
+        </div>
+      </details>
     </div>
   );
 }

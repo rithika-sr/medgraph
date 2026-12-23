@@ -1,48 +1,124 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fbfbfa;
-  --foreground: #1c1f1e;
-}
-
 /*
- * One restrained accent ("spruce", a muted green-teal), used for brand,
- * links, focus, and everything the reasoner or agent derived. Neutral greys
- * carry the rest.
+ * Light only. Ink on white, a warm grey scale for structure, and one accent
+ * (a deep teal) reserved for what the system derived: inferred facts,
+ * grounded answers, focus. Everything else stays monochrome.
  */
 @theme {
-  --color-accent-50: #eff6f5;
-  --color-accent-100: #d9eae8;
-  --color-accent-200: #b4d5d1;
-  --color-accent-300: #86b8b3;
-  --color-accent-400: #5b9893;
-  --color-accent-500: #3f7c77;
-  --color-accent-600: #32645f;
-  --color-accent-700: #2a524e;
-  --color-accent-800: #234341;
-  --color-accent-900: #1d3735;
-  --color-accent-950: #0f201f;
+  --color-ink: #0b0c0c;
+  --color-paper: #ffffff;
+  --color-mist: #f6f6f4;
+  --color-line: #e8e8e5;
+  --color-line-strong: #d6d6d2;
+  --color-muted: #6b6c69;
+  --color-faint: #9a9b97;
+
+  --color-accent-50: #eef6f5;
+  --color-accent-100: #d6ebe8;
+  --color-accent-200: #aed6d0;
+  --color-accent-300: #7dbab2;
+  --color-accent-400: #4f9b92;
+  --color-accent-500: #2f7f76;
+  --color-accent-600: #22675f;
+  --color-accent-700: #1c534d;
+  --color-accent-800: #18433f;
+  --color-accent-900: #143633;
+  --color-accent-950: #0a1f1d;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+:root {
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0c0e0e;
-    --foreground: #e8eae9;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01", "ss03";
+}
+
+::selection {
+  background: var(--color-accent-100);
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent-500);
-  outline-offset: 2px;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* --- Motion (CSS only; nothing moves for people who ask for less) ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.9s var(--ease-out-soft) both;
+    animation-delay: var(--delay, 0s);
+  }
+  .fade-in {
+    animation: fade 0.8s ease-out both;
+    animation-delay: var(--delay, 0s);
+  }
+  .draw {
+    stroke-dasharray: var(--len, 400);
+    animation: draw 1.1s var(--ease-out-soft) both;
+    animation-delay: var(--delay, 0s);
+  }
+  .flow {
+    animation: flow 1.4s linear infinite;
+  }
+
+  /* Sections ease in as they scroll into view, where the browser supports it. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+  }
 }

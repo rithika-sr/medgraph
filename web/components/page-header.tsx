@@ -6,17 +6,17 @@ export type Crumb = { label: string; href?: string; mono?: boolean };
 /** Breadcrumb trail; the last crumb is the current page. */
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
-      <ol className="flex flex-wrap items-center gap-x-1.5">
+    <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
+      <ol className="flex flex-wrap items-center gap-x-2">
         {crumbs.map((crumb, i) => (
-          <li key={`${i}-${crumb.label}`} className="flex items-center gap-x-1.5">
-            {i > 0 && <span aria-hidden className="text-neutral-300 dark:text-neutral-700">/</span>}
+          <li key={`${i}-${crumb.label}`} className="flex items-center gap-x-2">
+            {i > 0 && <span aria-hidden className="text-line-strong">/</span>}
             {crumb.href ? (
-              <Link href={crumb.href} className={`hover:text-neutral-800 hover:underline dark:hover:text-neutral-200 ${crumb.mono ? "font-mono" : ""}`}>
+              <Link href={crumb.href} className={`transition-colors hover:text-ink ${crumb.mono ? "font-mono" : ""}`}>
                 {crumb.label}
               </Link>
             ) : (
-              <span aria-current="page" className={`text-neutral-700 dark:text-neutral-300 ${crumb.mono ? "font-mono" : ""}`}>
+              <span aria-current="page" className={`text-ink ${crumb.mono ? "font-mono" : ""}`}>
                 {crumb.label}
               </span>
             )}
@@ -27,38 +27,54 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   );
 }
 
-/** Standard page header: optional breadcrumbs and eyebrow, title, one-line explainer. */
+/** Page header: optional breadcrumbs, a large title, one short line. */
 export function PageHeader({
   crumbs,
   eyebrow,
   title,
   description,
+  aside,
 }: {
   crumbs?: Crumb[];
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
+  aside?: ReactNode;
 }) {
   return (
-    <header className="space-y-3">
+    <header className="space-y-6 pb-10 pt-14 sm:pt-20">
       {crumbs && <Breadcrumbs crumbs={crumbs} />}
-      <div className="space-y-1.5">
-        {eyebrow && (
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent-700 dark:text-accent-300">{eyebrow}</p>
-        )}
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="max-w-3xl text-neutral-600 dark:text-neutral-400">{description}</p>}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-3xl space-y-4">
+          {eyebrow && <p className="text-sm text-muted">{eyebrow}</p>}
+          <h1 className="text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">{title}</h1>
+          {description && <p className="max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
+        </div>
+        {aside}
       </div>
     </header>
   );
 }
 
-/** Section heading with a one-line explainer, used inside pages. */
-export function SectionHeading({ id, title, description }: { id: string; title: string; description?: ReactNode }) {
+/** Section heading with an optional short line, used inside pages. */
+export function SectionHeading({
+  id,
+  title,
+  description,
+  aside,
+}: {
+  id: string;
+  title: string;
+  description?: ReactNode;
+  aside?: ReactNode;
+}) {
   return (
-    <div className="space-y-0.5">
-      <h2 id={id} className="text-lg font-semibold tracking-tight">{title}</h2>
-      {description && <p className="text-sm text-neutral-500">{description}</p>}
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+      <div className="space-y-1">
+        <h2 id={id} className="scroll-mt-20 text-xl font-semibold tracking-[-0.02em]">{title}</h2>
+        {description && <p className="text-sm text-muted">{description}</p>}
+      </div>
+      {aside}
     </div>
   );
 }

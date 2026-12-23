@@ -1,18 +1,23 @@
 import Link from "next/link";
 
-/** Text wordmark with a small three-node graph glyph (drawn here, no image asset). */
+/** The mark: two stated links (solid) and one derived link (dashed), drawn inline. */
+export function Mark({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none">
+      <path d="M6 17 L12 6 L18 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M6.5 18.5 H17.5" stroke="var(--color-accent-500)" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="2 2.4" />
+      <circle cx="12" cy="6" r="2.6" fill="currentColor" />
+      <circle cx="6" cy="17" r="2.6" fill="currentColor" />
+      <circle cx="18" cy="17" r="2.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function Wordmark() {
   return (
-    <Link href="/" aria-label="MedGraph home" className="flex items-center gap-2 font-semibold tracking-tight">
-      <svg aria-hidden viewBox="0 0 20 20" className="h-5 w-5 text-accent-600 dark:text-accent-400">
-        <path d="M5 14 L10 5 L15 14 Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-        <circle cx="10" cy="5" r="2.4" fill="currentColor" />
-        <circle cx="5" cy="14" r="2.4" fill="currentColor" />
-        <circle cx="15" cy="14" r="2.4" className="fill-background" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-      <span>
-        Med<span className="text-accent-700 dark:text-accent-300">Graph</span>
-      </span>
+    <Link href="/" aria-label="MedGraph home" className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
+      <Mark />
+      <span>MedGraph</span>
     </Link>
   );
 }

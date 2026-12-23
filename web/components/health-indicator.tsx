@@ -18,7 +18,7 @@ function StaticIndicator() {
       title="This hosted demo reads a built-in snapshot of the synthetic data. No backend is running."
       className="flex items-center gap-1.5"
     >
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-neutral-400" />
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-faint" />
       <span>Static snapshot</span>
     </span>
   );
@@ -29,7 +29,7 @@ function LiveIndicator() {
   const state = useApi(request);
   const ok = state.status === "ok" && state.data.status === "ok";
   const failed = state.status === "error" || (state.status === "ok" && !ok);
-  const label = ok ? "API connected" : failed ? "API unreachable" : "Checking API…";
+  const label = ok ? "API connected" : failed ? "API unreachable" : "Checking API";
   return (
     <span
       data-testid="backend-status"
@@ -39,7 +39,7 @@ function LiveIndicator() {
     >
       <span
         aria-hidden
-        className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-accent-500" : failed ? "bg-red-500" : "bg-neutral-400"}`}
+        className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-accent-500" : failed ? "bg-red-500" : "bg-faint"}`}
       />
       <span>{label}</span>
     </span>

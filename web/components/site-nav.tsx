@@ -8,7 +8,7 @@ import { NAV, navSection } from "@/lib/site";
 /** Nav links; `current` marks the active section ("" while the path is unknown). */
 export function NavLinks({ current }: { current: string }) {
   return (
-    <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+    <nav aria-label="Main" className="-mr-2 flex items-center overflow-x-auto text-[13px] sm:text-sm">
       {NAV.map(({ href, label }) => {
         const active = current === href;
         return (
@@ -16,11 +16,9 @@ export function NavLinks({ current }: { current: string }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 ${
-              active
-                ? "bg-accent-50 font-medium text-accent-800 dark:bg-accent-950 dark:text-accent-200"
-                : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
-            }`}
+            className={`whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors sm:px-3 ${
+              active ? "text-ink" : "text-muted hover:text-ink"
+            } ${href === "/about" ? "hidden sm:inline" : ""}`}
           >
             {label}
           </Link>

@@ -1,10 +1,10 @@
 "use client";
 
 // Single-turn agent screen: one question in, one grounded answer + tool trace out.
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
-import { PageHeader } from "@/components/page-header";
-import { ErrorMessage, Loading, Notice } from "@/components/status";
+import { Container } from "@/components/container";
+import { ErrorMessage, Loading } from "@/components/status";
 import { ApiError, ask, DATA_MODE, recordedAgentExamples, type AgentAnswer, type RecordedAgentRun } from "@/lib/api";
 import { SITE } from "@/lib/site";
 import { useApi } from "@/lib/use-api";
@@ -19,11 +19,26 @@ type State =
   | { status: "ok"; question: string; result: AgentAnswer }
   | { status: "error"; question: string; error: unknown };
 
-const DESCRIPTION =
-  "Ask about sites, systems, parts, incidents or engineers. The agent answers only from read-only tools and shows every call it made. If a draft cites an entity no tool returned, it is withheld.";
-
 export default function AgentPage() {
   return DATA_MODE === "static" ? <RecordedAgent /> : <LiveAgent />;
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <main>
+      <Container>
+        <div className="mx-auto max-w-3xl">
+          <header className="pb-12 pt-14 text-center sm:pt-24">
+            <h1 className="text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">Ask the graph.</h1>
+            <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-muted">
+              Plain questions, answered only from read-only tools. Every call it makes is shown.
+            </p>
+          </header>
+          {children}
+        </div>
+      </Container>
+    </main>
+  );
 }
 
 function LiveAgent() {
@@ -51,69 +66,61 @@ function LiveAgent() {
   }
 
   return (
-    <main className="space-y-6">
-      <PageHeader
-        eyebrow="Grounded agent"
-        title="Ask the agent"
-        description={DESCRIPTION}
+    <Shell>
+      <form onSubmit={onSubmit} className="relative">
+        <input
+          name="question"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={MAX_LENGTH}
+          placeholder="What does PART-0004 depend on?"
+          aria-label="Question for the agent"
+          className="h-16 w-full rounded-full border border-line bg-paper pl-6 pr-20 text-[17px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-faint focus:border-line-strong focus:shadow-[0_0_0_4px_rgba(11,12,12,0.05)]"
+        />
+        <button
+          type="submit"
+          disabled={busy || !input.trim()}
+          aria-label={busy ? "Asking" : "Ask"}
+          className="absolute right-2.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-paper transition hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-line-strong"
+        >
+          {busy ? (
+            <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-paper" />
+          ) : (
+            <svg aria-hidden viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M10 15V5M5.5 9.5L10 5l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
+      </form>
+      <Examples
+        label="Try"
+        questions={EXAMPLES}
+        disabled={busy}
+        onPick={(example) => {
+          setInput(example);
+          void submit(example);
+        }}
       />
 
-      <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
-        <form onSubmit={onSubmit} className="flex w-full max-w-2xl gap-2">
-          <input
-            name="question"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            maxLength={MAX_LENGTH}
-            placeholder="e.g. What does PART-0004 depend on?"
-            aria-label="Question for the agent"
-            className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-accent-500 dark:border-neutral-700 dark:bg-neutral-900"
-          />
-          <button
-            type="submit"
-            disabled={busy || !input.trim()}
-            className="rounded-md bg-accent-700 px-4 py-2 text-sm font-medium text-white hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
-          >
-            {busy ? "Asking…" : "Ask"}
-          </button>
-        </form>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-neutral-500">Try:</span>
-          {EXAMPLES.map((example) => (
-            <button
-              key={example}
-              type="button"
-              data-testid="example-chip"
-              disabled={busy}
-              onClick={() => {
-                setInput(example);
-                void submit(example);
-              }}
-              className="rounded-full border border-neutral-300 px-3 py-1 text-xs hover:border-neutral-500 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
-            >
-              {example}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section data-testid="agent-result" data-state={state.status} aria-live="polite" className="space-y-4">
+      <section data-testid="agent-result" data-state={state.status} aria-live="polite" className="mt-16">
         {state.status === "idle" && (
-          <p className="text-sm text-neutral-500">
-            Ask a question or pick an example above. Answers come from a local model and can take a few seconds.
-          </p>
+          <p className="text-center text-sm text-muted">Answers come from a local model and take a few seconds.</p>
         )}
         {state.status !== "idle" && <AskedQuestion question={state.question} />}
         {state.status === "loading" && (
-          <p data-testid="thinking" className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <p data-testid="thinking" className="mt-8 flex items-center gap-2.5 text-[15px] text-muted">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-accent-500" />
-            Thinking… (the local model can take a few seconds)
+            Looking it up
           </p>
         )}
-        {state.status === "error" && <AgentError error={state.error} />}
+        {state.status === "error" && (
+          <div className="mt-8">
+            <AgentError error={state.error} />
+          </div>
+        )}
         {state.status === "ok" && <AgentResult result={state.result} />}
       </section>
-    </main>
+    </Shell>
   );
 }
 
@@ -124,59 +131,51 @@ function RecordedAgent() {
   const [selected, setSelected] = useState<RecordedAgentRun | null>(null);
 
   return (
-    <main className="space-y-6">
-      <PageHeader eyebrow="Grounded agent" title="Ask the agent" description={DESCRIPTION} />
-
-      <div data-testid="static-agent-notice">
-        <Notice title="The live agent is not running in this hosted demo.">
-          <p>
-            The live agent runs locally against a local model; this hosted demo shows the explorer and reasoning.
-            {SITE.repoUrl ? (
-              <>
-                {" "}See the{" "}
-                <a href={SITE.repoUrl} className="text-accent-700 hover:underline dark:text-accent-400">repo</a>{" "}
-                to run the agent.
-              </>
-            ) : (
-              " See the repo to run the agent."
-            )}
-          </p>
-          <p className="mt-2">Below are recorded runs of the three example questions. They are not live calls.</p>
-        </Notice>
+    <Shell>
+      <div data-testid="static-agent-notice" className="rounded-[24px] bg-mist px-6 py-5 text-[15px] leading-relaxed">
+        <p className="font-medium">The live agent is not running in this hosted demo.</p>
+        <p className="mt-1.5 text-muted">
+          The live agent runs locally against a local model. This hosted demo shows the explorer and reasoning.
+          {SITE.repoUrl ? (
+            <>
+              {" "}See the{" "}
+              <a href={SITE.repoUrl} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                repo
+              </a>{" "}
+              to run the agent.
+            </>
+          ) : (
+            " See the repo to run the agent."
+          )}
+        </p>
+        <p className="mt-1.5 text-muted">Below are recorded runs of three questions. They are not live calls.</p>
       </div>
 
-      {examples.status === "loading" && <Loading what="recorded runs" />}
-      {examples.status === "error" && <ErrorMessage title="Could not load the recorded runs." error={examples.error} />}
+      {examples.status === "loading" && (
+        <div className="mt-8">
+          <Loading what="recorded runs" />
+        </div>
+      )}
+      {examples.status === "error" && (
+        <div className="mt-8">
+          <ErrorMessage title="Could not load the recorded runs." error={examples.error} />
+        </div>
+      )}
       {examples.status === "ok" && (
         <>
-          <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-neutral-500">View a recorded run:</span>
-              {examples.data.runs.map((run) => (
-                <button
-                  key={run.question}
-                  type="button"
-                  data-testid="example-chip"
-                  aria-pressed={selected?.question === run.question}
-                  onClick={() => setSelected(run)}
-                  className="rounded-full border border-neutral-300 px-3 py-1 text-xs hover:border-neutral-500 hover:bg-neutral-50 aria-pressed:border-accent-500 dark:border-neutral-700 dark:hover:bg-neutral-900"
-                >
-                  {run.question}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section data-testid="agent-result" data-state={selected ? "recorded" : "idle"} aria-live="polite" className="space-y-4">
+          <Examples
+            label="Recorded"
+            questions={examples.data.runs.map((r) => r.question)}
+            selected={selected?.question}
+            onPick={(q) => setSelected(examples.data.runs.find((r) => r.question === q) ?? null)}
+          />
+          <section data-testid="agent-result" data-state={selected ? "recorded" : "idle"} aria-live="polite" className="mt-16">
             {selected === null ? (
-              <p className="text-sm text-neutral-500">Pick a question above to see how the agent answered it.</p>
+              <p className="text-center text-sm text-muted">Pick a question to see how the agent answered it.</p>
             ) : (
               <>
                 <AskedQuestion question={selected.question} />
-                <p
-                  data-testid="recorded-label"
-                  className="inline-block rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-                >
+                <p data-testid="recorded-label" className="mt-6 text-xs text-faint">
                   Recorded example run · not a live call · {examples.data.model} · {examples.data.recorded_on}
                 </p>
                 <AgentResult result={selected.result} />
@@ -185,28 +184,64 @@ function RecordedAgent() {
           </section>
         </>
       )}
-    </main>
+    </Shell>
+  );
+}
+
+function Examples({
+  label,
+  questions,
+  onPick,
+  disabled = false,
+  selected,
+}: {
+  label: string;
+  questions: string[];
+  onPick: (question: string) => void;
+  disabled?: boolean;
+  selected?: string;
+}) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+      <span className="mr-1 text-[13px] text-faint">{label}</span>
+      {questions.map((q) => (
+        <button
+          key={q}
+          type="button"
+          data-testid="example-chip"
+          disabled={disabled}
+          aria-pressed={selected === undefined ? undefined : selected === q}
+          onClick={() => onPick(q)}
+          className="rounded-full px-3.5 py-1.5 text-[13px] text-muted ring-1 ring-line transition hover:text-ink hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:ring-ink"
+        >
+          {q}
+        </button>
+      ))}
+    </div>
   );
 }
 
 function AskedQuestion({ question }: { question: string }) {
   return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">Question</p>
-      <p data-testid="asked-question" className="mt-0.5">{question}</p>
+    <div className="flex justify-end">
+      <p
+        data-testid="asked-question"
+        className="max-w-[85%] rounded-[20px] rounded-br-md bg-ink px-5 py-3 text-[15px] leading-relaxed text-paper"
+      >
+        {question}
+      </p>
     </div>
   );
 }
 
 function AgentResult({ result }: { result: AgentAnswer }) {
   return (
-    <div className="space-y-4">
+    <div className="mt-8 space-y-10">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">Answer</p>
-        <p data-testid="agent-answer" className="mt-1 whitespace-pre-wrap text-lg leading-relaxed">
+        <p data-testid="agent-answer" className="whitespace-pre-wrap text-2xl leading-[1.45] tracking-[-0.015em] sm:text-[28px]">
           {result.answer}
         </p>
-        <div className="mt-2 flex items-center gap-3 text-xs">
+        <div className="mt-5 flex items-center gap-4 text-[13px]">
           <span
             data-testid="grounded-badge"
             data-grounded={result.grounded}
@@ -215,15 +250,20 @@ function AgentResult({ result }: { result: AgentAnswer }) {
                 ? "Every entity ID in the answer appears in a tool result."
                 : "The draft named IDs no tool returned, so it was withheld."
             }
-            className={`rounded-full px-2 py-0.5 font-medium ${
-              result.grounded
-                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400"
-                : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-400"
-            }`}
+            className={`flex items-center gap-1.5 font-medium ${result.grounded ? "text-accent-700" : "text-amber-700"}`}
           >
+            {result.grounded ? (
+              <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <span aria-hidden>!</span>
+            )}
             {result.grounded ? "grounded" : "ungrounded"}
           </span>
-          <span data-testid="agent-steps" className="font-mono text-neutral-500">steps: {result.steps}</span>
+          <span data-testid="agent-steps" className="text-muted">
+            steps: {result.steps}
+          </span>
         </div>
       </div>
       <TraceView trace={result.trace} />
@@ -236,20 +276,16 @@ function AgentError({ error }: { error: unknown }) {
   let detail = error instanceof Error ? error.message : String(error);
   if (error instanceof ApiError) {
     detail = error.detail;
-    if (error.status === 503) title = "The agent is unavailable — is Ollama running locally?";
-    else if (error.status === 504) title = "The model took too long; try again.";
-    else if (error.status === 422) title = "That question was not accepted (1–500 characters).";
-    else if (error.status === 0) title = "Cannot reach the MedGraph backend — is it running on :8000?";
+    if (error.status === 503) title = "The agent is unavailable. Is Ollama running locally?";
+    else if (error.status === 504) title = "The model took too long. Try again.";
+    else if (error.status === 422) title = "That question was not accepted (1 to 500 characters).";
+    else if (error.status === 0) title = "Cannot reach the MedGraph backend. Is it running on :8000?";
     else title = `The agent request failed (HTTP ${error.status}).`;
   }
   return (
-    <div
-      role="alert"
-      data-testid="agent-error"
-      className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400"
-    >
-      <p className="font-medium">{title}</p>
-      <p className="mt-1 break-words font-mono text-xs">{detail}</p>
+    <div role="alert" data-testid="agent-error" className="rounded-[20px] border border-red-200 bg-red-50/60 px-5 py-4 text-sm">
+      <p className="font-medium text-red-900">{title}</p>
+      <p className="mt-1 break-words font-mono text-xs text-red-800/80">{detail}</p>
     </div>
   );
 }

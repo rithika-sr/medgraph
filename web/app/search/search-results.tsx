@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
+import { Container } from "@/components/container";
+import { EntityRows } from "@/components/entity-rows";
 import { PageHeader } from "@/components/page-header";
 import { SearchForm } from "@/components/search-form";
 import { ErrorMessage, Loading, Notice } from "@/components/status";
@@ -18,41 +19,31 @@ export function SearchResults() {
   const state = useApi(request);
 
   return (
-    <main className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Explore", href: "/explore" }, { label: "Search" }]}
-        title="Search"
-        description="Case-insensitive match on entity names and titles."
-      />
-      {/* key: reset the input when the URL's query changes */}
-      <SearchForm key={q} defaultValue={q} />
+    <main>
+      <Container>
+        <PageHeader crumbs={[{ label: "Explore", href: "/explore" }, { label: "Search" }]} title="Search." />
+        {/* key: reset the input when the URL's query changes */}
+        <SearchForm key={q} defaultValue={q} autoFocus={!q} />
 
-      {state.status === "idle" && <Notice title="Type a name or title and press Search." />}
-      {state.status === "loading" && <Loading what="results" />}
-      {state.status === "error" && <ErrorMessage title="Search failed" error={state.error} />}
-      {state.status === "ok" && state.data.length === 0 && <Notice title={`No matches for "${q}".`} />}
-      {state.status === "ok" && state.data.length > 0 && (
-        <section className="space-y-2">
-          <p className="text-sm text-neutral-500">
-            {state.data.length} {state.data.length === 1 ? "match" : "matches"} for &quot;{q}&quot;
-            {state.data.length === LIMIT && ` (first ${LIMIT})`}
-          </p>
-          <ul data-testid="search-results" className="divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">
-            {state.data.map((hit) => (
-              <li key={`${hit.class}/${hit.id}`}>
-                <Link
-                  href={`/entity/${hit.class}/${hit.id}`}
-                  className="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-neutral-50 sm:flex-row sm:items-baseline sm:gap-4 dark:hover:bg-neutral-900"
-                >
-                  <span className="w-28 shrink-0 font-mono text-sm text-accent-700 dark:text-accent-300">{hit.id}</span>
-                  <span className="w-44 shrink-0 font-mono text-xs text-neutral-500">{hit.class}</span>
-                  <span className="text-sm">{hit.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        <div className="mt-14">
+          {state.status === "idle" && <p className="text-sm text-muted">Names and titles, any part of the word.</p>}
+          {state.status === "loading" && <Loading what="results" />}
+          {state.status === "error" && <ErrorMessage title="Search failed" error={state.error} />}
+          {state.status === "ok" && state.data.length === 0 && (
+            <Notice title={`Nothing matches "${q}".`}>Try a part, a model, or a symptom, such as pump or sensor.</Notice>
+          )}
+          {state.status === "ok" && state.data.length > 0 && (
+            <section className="space-y-5">
+              <p className="text-sm text-muted">
+                <span className="text-ink tabular-nums">{state.data.length}</span> {state.data.length === 1 ? "match" : "matches"} for{" "}
+                <span className="text-ink">&ldquo;{q}&rdquo;</span>
+                {state.data.length === LIMIT && ` (first ${LIMIT})`}
+              </p>
+              <EntityRows rows={state.data} showClass testId="search-results" />
+            </section>
+          )}
+        </div>
+      </Container>
     </main>
   );
 }

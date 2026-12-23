@@ -1,17 +1,18 @@
 import { Suspense } from "react";
 
+import { Container } from "@/components/container";
 import { ActiveNav, NavLinks } from "@/components/site-nav";
 import { Wordmark } from "@/components/wordmark";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-10 border-b border-neutral-200 bg-background/90 backdrop-blur dark:border-neutral-800">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
+      <Container className="flex h-14 items-center justify-between gap-6">
         <Wordmark />
         <Suspense fallback={<NavLinks current="" />}>
           <ActiveNav />
         </Suspense>
-      </div>
+      </Container>
     </header>
   );
 }

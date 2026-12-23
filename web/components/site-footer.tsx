@@ -1,31 +1,34 @@
 import Link from "next/link";
 
+import { Container } from "@/components/container";
 import { HealthIndicator } from "@/components/health-indicator";
+import { Mark } from "@/components/wordmark";
 import { SITE } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-neutral-200 dark:border-neutral-800">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-6 py-5 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          Synthetic demo data. Built by {SITE.author}.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href="/about" className="hover:text-neutral-800 hover:underline dark:hover:text-neutral-200">
-            How this works
+    <footer className="mt-24 border-t border-line">
+      <Container className="flex flex-col gap-6 py-10 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <Mark className="h-4 w-4 text-ink" />
+          <p>
+            Synthetic data, invented for this demo. Built by {SITE.author}.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/about" className="transition-colors hover:text-ink">
+            How it works
           </Link>
           {SITE.repoUrl ? (
-            <a href={SITE.repoUrl} className="hover:text-neutral-800 hover:underline dark:hover:text-neutral-200">
-              Source &amp; README
+            <a href={SITE.repoUrl} className="transition-colors hover:text-ink">
+              Source on GitHub
             </a>
           ) : (
-            <span data-testid="repo-placeholder" title="The public repository link will be added when it is published.">
-              Source &amp; README: link coming soon
-            </span>
+            <span data-testid="repo-placeholder">Source: link coming soon</span>
           )}
           <HealthIndicator />
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }
