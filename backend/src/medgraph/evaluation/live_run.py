@@ -237,7 +237,8 @@ def run_config(records: list[dict[str, Any]]) -> dict[str, Any]:
 def main() -> None:
     """Run the 26 selected dev questions, or with --suite regression the Mission 05A regression suite.
 
-    --write saves the report; --tag NAME adds a suffix for repeat runs. --no-route sends every
+    --write saves the report and refuses to replace an existing one; --out DIR picks the folder;
+    --tag NAME adds a suffix for repeat runs. --no-route sends every
     question to the model-assisted path, to measure that path on its own (tag "model_only").
     """
     from medgraph.agent.agent import LLMConfig
@@ -272,9 +273,11 @@ def main() -> None:
               "summary": summarize(records), "records": records}
     print(json.dumps(report["summary"], indent=1))
     if "--write" in argv:
+        out_dir = Path(argv[argv.index("--out") + 1]) if "--out" in argv else OUT_DIR
         name = f"live_{suite}_run_{source}" + (f"_{tag}" if tag else "") + ".json"
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        (OUT_DIR / name).write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with open(out_dir / name, "x", encoding="utf-8") as f:  # never overwrite an earlier run
+            f.write(json.dumps(report, indent=1, default=str) + "\n")
 
 
 if __name__ == "__main__":
