@@ -86,15 +86,18 @@ def load_all(seed: int = 42) -> dict[str, int]:
 
 
 def dry_run(seed: int = 42) -> str:
-    """Describe the load without connecting: target tables, rows and fingerprint."""
-    from medgraph.manifest import dataset_manifest
+    """Describe the load without connecting: target tables, rows and fingerprints."""
+    from medgraph.manifest import expected_manifest
 
-    m = dataset_manifest(seed)
+    m = expected_manifest(seed)
+    tables = m["content"]["tables"]
     width = max(len(fq) for fq in TABLES.values())
-    lines = [f"DRY RUN: nothing is written. dataset {m['dataset_version']} seed {m['seed']}",
-             f"fingerprint {m['fingerprint']}",
+    lines = [f"DRY RUN: nothing is written. dataset {m['dataset']['version']} seed {m['dataset']['seed']}",
+             f"fingerprint {m['content']['fingerprint']}",
+             f"graph fingerprint {m['reasoning']['fingerprint']}",
              f"{'table':<{width}}  rows to load  table sha256"]
-    lines += [f"{fq:<{width}}  {m['rows'][name]:>12}  {m['tables'][name][:16]}" for name, fq in TABLES.items()]
+    lines += [f"{fq:<{width}}  {tables[name]['rows']:>12}  {tables[name]['fingerprint'][:16]}"
+              for name, fq in TABLES.items()]
     return "\n".join(lines)
 
 

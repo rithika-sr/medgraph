@@ -31,6 +31,10 @@ from rdflib.namespace import OWL, RDF, RDFS
 
 from medgraph.graph.build_graph import MED
 
+# Identifies the rule set and its evaluation strategy. Change it whenever the
+# rules or their order change; the expected dataset manifest records it.
+REASONER_PROFILE = "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+
 # backend/src/medgraph/graph/reasoner.py -> repo root is parents[4]
 ONTOLOGY_FILE = Path(__file__).resolve().parents[4] / "ontology" / "medgraph.ttl"
 

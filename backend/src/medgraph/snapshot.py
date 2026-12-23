@@ -22,85 +22,20 @@ three example questions into agent-examples.json, labelled as recordings.
 from __future__ import annotations
 
 import json
-import re
-import sqlite3
 import sys
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterator
 
 from fastapi.testclient import TestClient
 
 from medgraph.api import repository
-from medgraph.load_snowflake import DDL_FILE, TABLES, split_sql_statements
-from medgraph.synthetic_data import generate_dataset
+from medgraph.offline_db import SnapshotConnection, to_sqlite  # noqa: F401 (re-exported)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT = REPO_ROOT / "web" / "public" / "snapshot"
 SEED = 42
-
-_QUALIFIED = re.compile(r"\bMEDGRAPH_DB\.(?:CORE|ONTOLOGY)\.(\w+)", re.IGNORECASE)
-_ILIKE = re.compile(r"\bILIKE\b", re.IGNORECASE)
-
-
-def to_sqlite(sql: str) -> str:
-    """Rewrite the repository's Snowflake SQL into the SQLite equivalent."""
-    return _ILIKE.sub("LIKE", _QUALIFIED.sub(r"\1", sql))
-
-
-def _value(v: Any) -> Any:
-    # Store dates/timestamps as the ISO text FastAPI would emit for them.
-    return v.isoformat() if isinstance(v, (date, datetime)) else v
-
-
-class _Cursor:
-    """The slice of the Snowflake DictCursor API that run_query uses."""
-
-    def __init__(self, db: sqlite3.Connection) -> None:
-        self._cur = db.cursor()
-
-    @property
-    def description(self):
-        return self._cur.description
-
-    def execute(self, sql: str, params=()) -> None:
-        self._cur.execute(to_sqlite(sql), tuple(params or ()))
-
-    def fetchall(self) -> list[dict[str, Any]]:
-        # Snowflake returns unquoted identifiers upper-case.
-        names = [d[0].upper() for d in self._cur.description]
-        return [dict(zip(names, row)) for row in self._cur.fetchall()]
-
-    def close(self) -> None:
-        self._cur.close()
-
-
-class SnapshotConnection:
-    """In-memory stand-in for a SnowflakeConnection, loaded with seed-42 data."""
-
-    def __init__(self, seed: int = SEED) -> None:
-        self._db = sqlite3.connect(":memory:", check_same_thread=False)  # TestClient runs routes in a worker thread
-        for stmt in split_sql_statements(DDL_FILE.read_text()):
-            if stmt.upper().startswith("CREATE SCHEMA"):
-                continue
-            self._db.execute(to_sqlite(stmt))
-        for name, rows in generate_dataset(seed=seed).items():
-            if not rows:
-                continue
-            table = to_sqlite(TABLES[name])
-            columns = list(rows[0])
-            self._db.executemany(
-                f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join('?' for _ in columns)})",
-                [tuple(_value(row[c]) for c in columns) for row in rows],
-            )
-
-    def cursor(self, _cursor_class=None) -> _Cursor:
-        return _Cursor(self._db)
-
-    def close(self) -> None:
-        """The repository closes each connection it opens; keep the data alive."""
-
 
 @contextmanager
 def snapshot_api(seed: int = SEED) -> Iterator[TestClient]:
@@ -136,22 +71,21 @@ def build_snapshot(seed: int = SEED) -> dict[str, Any]:
                 files[f"entity/{class_name}/{row['id']}.json"] = _get(client, f"/entities/{class_name}/{row['id']}")
                 files[f"reason/{class_name}/{row['id']}.json"] = _get(client, f"/reason/{class_name}/{row['id']}")
         files["search-index.json"] = sorted(index, key=lambda r: (r["class"], r["id"]))
-    from medgraph.api.app import knowledge_graph
+        from medgraph.api.app import knowledge_graph
 
-    from medgraph.manifest import dataset_manifest
+        asserted, inferred, proofs = knowledge_graph()  # the graph the routes above served
+    from medgraph import manifest as mf
 
-    asserted, inferred, proofs = knowledge_graph()
-    dataset = dataset_manifest(seed)
+    expected = mf.load_expected_manifest()
+    graph = mf.graph_identity(asserted, inferred, proofs)
+    if graph["fingerprint"] != expected["reasoning"]["fingerprint"]:
+        raise RuntimeError("snapshot graph differs from the expected manifest")
     files["manifest.json"] = {
-        "source": "medgraph.snapshot: seed-42 synthetic data through the read-only API routes",
+        "source": "medgraph.snapshot: seed-42 synthetic data through the read-only API routes (offline source)",
         "seed": seed,
-        "dataset": {key: dataset[key] for key in ("dataset_version", "catalog_version", "fingerprint")},
+        "dataset": {**mf.identity_summary(expected), "catalog_version": expected["dataset"]["catalog_version"]},
         "entities": {name: len(files[f"entities/{name}.json"]) for name in repository.CLASSES},
-        "graph": {
-            "asserted": len(asserted),
-            "inferred": len(inferred),
-            "by_rule": {rule: sum(p["rule"] == rule for p in proofs) for rule in ("R1", "R2", "R3")},
-        },
+        "graph": {key: graph[key] for key in ("asserted", "inferred", "by_rule")},
     }
     return files
 
