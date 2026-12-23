@@ -1,0 +1,362 @@
+{
+ "runs": [
+  "live_dev_run_offline_model_only_run1.json",
+  "live_dev_run_offline_model_only_run2.json",
+  "live_regression_run_offline_run1.json",
+  "live_regression_run_offline_run2.json",
+  "live_regression_run_snowflake_run1.json",
+  "live_regression_run_snowflake_run2.json"
+ ],
+ "totals": {
+  "claims": 136,
+  "repair_contradicted": 38,
+  "repair_insufficient_evidence": 16,
+  "repair_invalid_reference": 10,
+  "repair_supported": 72,
+  "requests": 40,
+  "strict_contradicted": 38,
+  "strict_insufficient_evidence": 16,
+  "strict_invalid_reference": 22,
+  "strict_replay_equals_recorded": 136,
+  "strict_supported": 60
+ },
+ "changed_by_repair": [
+  {
+   "run": "live_dev_run_offline_model_only_run1.json",
+   "question_id": "QC-00002",
+   "question": "Battery keeps dying, how do I swap it?",
+   "claim": {
+    "claim_id": "C4",
+    "claim_type": "quotation",
+    "subject": "KA-023",
+    "predicate": "Applies to",
+    "object": "battery pack on Patient Monitor Model PM-8.",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E5"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E5"
+    ],
+    "resolved": [
+     "E4"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run1.json",
+   "question_id": "QC-00131",
+   "question": "what do i do when the CT Scanner Model CX-64 shows rings in the reconstructed slices",
+   "claim": {
+    "claim_id": "C1",
+    "claim_type": "quotation",
+    "subject": "PROC-004",
+    "predicate": "Resolution",
+    "object": "Realign the blades and repeat the homing test until it passes.",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E1"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E1"
+    ],
+    "resolved": [
+     "E9"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run1.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C3",
+    "claim_type": "quotation",
+    "subject": "PROC-012",
+    "predicate": "Resolution",
+    "object": "Replace the tube when the phantom scan stays outside the reference band",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E3"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E3"
+    ],
+    "resolved": [
+     "E10"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run1.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C4",
+    "claim_type": "quotation",
+    "subject": "KA-013",
+    "predicate": "Likely cause",
+    "object": "Air in the reagent pump line",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E4"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E4"
+    ],
+    "resolved": [
+     "E14"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run1.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C5",
+    "claim_type": "quotation",
+    "subject": "KA-010",
+    "predicate": "Symptom",
+    "object": "Ring artifacts in reconstructed images",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E5"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E5"
+    ],
+    "resolved": [
+     "E21"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run1.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C6",
+    "claim_type": "quotation",
+    "subject": "PROC-004",
+    "predicate": "Resolution",
+    "object": "Realign the blades and repeat the homing test until it passes",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E6"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E6"
+    ],
+    "resolved": [
+     "E26"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run2.json",
+   "question_id": "QC-00002",
+   "question": "Battery keeps dying, how do I swap it?",
+   "claim": {
+    "claim_id": "C4",
+    "claim_type": "quotation",
+    "subject": "KA-023",
+    "predicate": "Applies to",
+    "object": "battery pack on Patient Monitor Model PM-8.",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E5"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E5"
+    ],
+    "resolved": [
+     "E4"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run2.json",
+   "question_id": "QC-00131",
+   "question": "what do i do when the CT Scanner Model CX-64 shows rings in the reconstructed slices",
+   "claim": {
+    "claim_id": "C1",
+    "claim_type": "quotation",
+    "subject": "PROC-004",
+    "predicate": "Resolution",
+    "object": "Realign the blades and repeat the homing test until it passes.",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E1"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E1"
+    ],
+    "resolved": [
+     "E9"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run2.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C3",
+    "claim_type": "quotation",
+    "subject": "PROC-012",
+    "predicate": "Resolution",
+    "object": "Replace the tube when the phantom scan stays outside the reference band",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E3"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E3"
+    ],
+    "resolved": [
+     "E10"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run2.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C4",
+    "claim_type": "quotation",
+    "subject": "KA-013",
+    "predicate": "Likely cause",
+    "object": "Air in the reagent pump line",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E4"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E4"
+    ],
+    "resolved": [
+     "E14"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run2.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C5",
+    "claim_type": "quotation",
+    "subject": "KA-010",
+    "predicate": "Symptom",
+    "object": "Ring artifacts in reconstructed images",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E5"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E5"
+    ],
+    "resolved": [
+     "E21"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  },
+  {
+   "run": "live_dev_run_offline_model_only_run2.json",
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "claim": {
+    "claim_id": "C6",
+    "claim_type": "quotation",
+    "subject": "PROC-004",
+    "predicate": "Resolution",
+    "object": "Realign the blades and repeat the homing test until it passes",
+    "direction": "outgoing",
+    "scope": null,
+    "evidence_refs": [
+     "E6"
+    ]
+   },
+   "strict": "invalid_reference",
+   "repair": "supported",
+   "citation_repair": {
+    "original": [
+     "E6"
+    ],
+    "resolved": [
+     "E26"
+    ],
+    "reason": "the cited items do not hold this fact; the verifier found the items that do in this request's evidence"
+   }
+  }
+ ],
+ "note": "Each changed claim is judged by hand in REPORT.md for whether it is about the question."
+}

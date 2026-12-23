@@ -19,6 +19,7 @@ question corpus. The live runs use ``live_run.py``.
 
     uv run python -m medgraph.evaluation.reliability --write
     uv run python -m medgraph.evaluation.reliability --compare --write   # before/after from saved runs
+    uv run python -m medgraph.evaluation.reliability --citations --write # strict vs repair on saved runs
 """
 
 from __future__ import annotations
@@ -413,8 +414,83 @@ def before_after(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# --- citation policies on the saved model-path runs ---------------------------------------------
+
+CLAIM_FIELDS = ("claim_id", "claim_type", "subject", "predicate", "object", "direction", "scope", "evidence_refs")
+
+
+def _replay_ledger(record: dict[str, Any], view):
+    """Rebuild a request's evidence ledger by re-running its recorded tool calls in order.
+
+    Returns None when the evidence IDs differ from the recording (then the claims cannot be re-checked).
+    """
+    from medgraph.agent.runner import ToolRunner
+    from medgraph.agent.tools import ToolArgumentError
+    from medgraph.verification.ledger import EvidenceLedger
+
+    ledger = EvidenceLedger(view.identity)
+    runner = ToolRunner(ledger, [], prefix="call")
+    for step in record["trace"]:
+        try:
+            _, ids = runner.call(step["tool"], step["args"], origin=step.get("origin") or "model")
+        except ToolArgumentError:
+            ids = []
+        if ids != step["evidence_ids"]:
+            return None
+    return ledger
+
+
+def citation_policies(paths: list) -> dict[str, Any]:
+    """Strict against repair on the recorded model-path claims of saved runs (no model call).
+
+    Basis is not in the saved records, so claims are re-checked with basis "any"; the strict
+    replay is compared with the recorded status to show the replay is faithful.
+    """
+    from medgraph.verification.contracts import Claim
+    from medgraph.verification.trusted import dataset_view
+    from medgraph.verification.verifier import verify_claim
+
+    view = dataset_view()
+    totals: Counter = Counter()
+    changed = []
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for rec in data["records"]:
+            if (rec.get("route") or {}).get("kind") != "model" or not rec.get("claims"):
+                continue
+            totals["requests"] += 1
+            ledger = _replay_ledger(rec, view)
+            if ledger is None:
+                totals["requests_not_replayable"] += 1
+                continue
+            for c in rec["claims"]:
+                claim = Claim(**{k: c[k] for k in CLAIM_FIELDS if c.get(k) is not None},
+                              dataset_identity=view.identity.get("fingerprint"))
+                strict = verify_claim(claim, ledger, view, "strict")
+                repair = verify_claim(claim, ledger, view, "repair")
+                totals["claims"] += 1
+                totals[f"strict_{strict.status}"] += 1
+                totals[f"repair_{repair.status}"] += 1
+                totals["strict_replay_equals_recorded"] += strict.status == c["status"]
+                if strict.status != repair.status:
+                    changed.append({"run": path.name, "question_id": rec["question_id"],
+                                    "question": rec["question"], "claim": {k: c.get(k) for k in CLAIM_FIELDS},
+                                    "strict": strict.status, "repair": repair.status,
+                                    "citation_repair": repair.citation_repair})
+    return {"runs": [p.name for p in paths], "totals": dict(sorted(totals.items())), "changed_by_repair": changed,
+            "note": "Each changed claim is judged by hand in REPORT.md for whether it is about the question."}
+
+
 def main() -> None:
     rows = load_dev()
+    if "--citations" in sys.argv:
+        paths = sorted(OUT_DIR.glob("live_*_model_only_run*.json")) + sorted(OUT_DIR.glob("live_regression_run_*_run*.json"))
+        result = citation_policies(paths)
+        print(json.dumps(result["totals"], indent=1))
+        if "--write" in sys.argv:
+            (OUT_DIR / "citation_policies.json").write_text(json.dumps(result, indent=1, default=str) + "\n",
+                                                            encoding="utf-8")
+        return
     if "--compare" in sys.argv:
         table = before_after(rows)
         print(json.dumps(table, indent=1, default=str))

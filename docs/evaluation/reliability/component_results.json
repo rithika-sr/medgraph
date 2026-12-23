@@ -125,13 +125,13 @@
   "understanding": {
    "note": "QuestionSpec readings mapped to taxonomy intents for measurement; 'unread' means no route reads the question and it goes to the model-assisted path",
    "read": {
-    "n": 262,
+    "n": 264,
     "of": 506,
-    "rate": 0.518
+    "rate": 0.522
    },
    "agree_when_read": {
-    "n": 248,
-    "of": 262,
+    "n": 250,
+    "of": 264,
     "rate": 0.947
    },
    "by_intent": {
@@ -210,8 +210,8 @@
     },
     "INT-11": {
      "n": 28,
-     "read": 21,
-     "agree": 21,
+     "read": 23,
+     "agree": 23,
      "confused_with": {}
     },
     "INT-12": {
@@ -287,17 +287,17 @@
  "routed": {
   "note": "All dev questions through the pipeline with a model that always abstains: only deterministic routes answer. Model-assisted questions are counted, not evaluated, here.",
   "questions": 506,
-  "routed": 226,
-  "routed_behavior_match": 224,
+  "routed": 228,
+  "routed_behavior_match": 226,
   "routed_answer_key": {
-   "claims": 242,
-   "covered": 95
+   "claims": 246,
+   "covered": 99
   },
   "routed_claim_status": {
-   "supported": 417
+   "supported": 425
   },
   "routed_relevance": {
-   "relevant": 220,
+   "relevant": 222,
    "not_checked": 6
   },
   "routed_unsupported_in_answer": 0,
@@ -311,8 +311,8 @@
     "behavior_match": 113
    },
    "lookup": {
-    "n": 5,
-    "behavior_match": 5
+    "n": 7,
+    "behavior_match": 7
    },
    "name_not_found": {
     "n": 21,
@@ -343,8 +343,8 @@
    },
    "answerable": {
     "n": 304,
-    "routed": 133,
-    "routed_match": 133
+    "routed": 135,
+    "routed_match": 135
    },
    "out_of_scope": {
     "n": 12,
@@ -390,7 +390,7 @@
     "answer": "No article or procedure for Cart caster (PART-0031) has a \"Resolution\" section (no article or procedure covers it)."
    }
   ],
-  "median_routed_total_ms": 4.7,
+  "median_routed_total_ms": 5.2,
   "median_routed_source_queries": 1.0
  },
  "retrospective_m04_relevance": {

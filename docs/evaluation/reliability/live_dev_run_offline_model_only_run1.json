@@ -1,0 +1,3335 @@
+{
+ "kind": "offline+live model",
+ "model": "qwen2.5:7b",
+ "suite": "dev",
+ "selection": "first 4 dev questions per answerability class, by question_id; routing off: every question on the model-assisted path",
+ "config": {
+  "model": "qwen2.5:7b",
+  "endpoint_host": "localhost",
+  "temperature": 0,
+  "max_steps": 6,
+  "deadline_s": 55.0,
+  "citation_policy": "strict",
+  "commit": "b6443f8",
+  "uncommitted_source_changes": false,
+  "dataset_fingerprints": [
+   "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+  ],
+  "route": false
+ },
+ "wall_seconds": 290.5,
+ "summary": {
+  "questions": 26,
+  "errors": 0,
+  "behavior_match": 14,
+  "by_answerability": {
+   "ambiguous": {
+    "n": 4,
+    "behavior_match": 0
+   },
+   "answerable": {
+    "n": 4,
+    "behavior_match": 3
+   },
+   "out_of_scope": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "partially_answerable": {
+    "n": 4,
+    "behavior_match": 2
+   },
+   "superseded_only": {
+    "n": 2,
+    "behavior_match": 0
+   },
+   "unanswerable_knowledge_gap": {
+    "n": 4,
+    "behavior_match": 3
+   },
+   "unanswerable_missing_entity": {
+    "n": 4,
+    "behavior_match": 2
+   }
+  },
+  "response_status": {
+   "partially_answered": 3,
+   "insufficient_evidence": 11,
+   "answered": 5,
+   "out_of_scope": 4,
+   "not_found": 3
+  },
+  "claims_proposed": 48,
+  "claim_status": {
+   "supported": 26,
+   "contradicted": 3,
+   "insufficient_evidence": 8,
+   "invalid_reference": 11
+  },
+  "answer_key_claims": 16,
+  "answer_key_covered": 3,
+  "median_seconds": 6.8,
+  "max_seconds": 46.6,
+  "median_verification_ms": 0.055,
+  "tool_calls": 32,
+  "tool_errors": 1,
+  "runs_at_step_limit": 1,
+  "repairs_used": 5,
+  "plans_unparsed": 1,
+  "unsupported_in_answer": 0,
+  "max_steps_used": 6,
+  "routes": {
+   "model_assisted": 26
+  },
+  "deterministic": 0,
+  "model_assisted": 26,
+  "relevance": {
+   "not_checked": 26
+  },
+  "completeness": {
+   "partial": 3,
+   "none": 11,
+   "complete": 12
+  },
+  "model_calls": 62,
+  "source_queries": 15,
+  "cached_tool_calls": 5,
+  "deadline_reached": 0,
+  "median_total_ms": 6786.1
+ },
+ "records": [
+  {
+   "question_id": "QC-00001",
+   "question": "How do I replace the battery?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 30.4,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": false,
+   "answer": "Replacement guide for battery pack (Patient Monitor Model PM-8), revision 2 (KA-023), section \"Resolution\", says: \"Replace the battery pack when the capacity test fails.\" Replacement guide for battery pack (Patient Monitor Model PM-8), revision 2 (KA-023), section \"Checks\", says: \"Run the battery capacity test; Check the battery cycle count.\" Replacement guide for battery pack (Patient Monitor Model PM-8), revision 2 (KA-023) is a KnowledgeArticle. Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "contradicted",
+    "contradicted",
+    "insufficient_evidence",
+    "insufficient_evidence"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-023\", \"section\": \"Resolution\", \"text\": \"Replace the battery pack when the capacity test fails.\", \"evidence\": [\"E2\"]}, {\"type\": \"quotation\", \"subject\": \"KA-023\", \"section\": \"Checks\", \"text\": \"Run the battery capacity test; Check the battery cycle count.\", \"evidence\": [\"E3\"]}, {\"type\": \"classification\", \"subject\": \"KA-023\", \"object\": \"KnowledgeArticle\", \"basis\": \"stated\", \"evidence\": [\"E1\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0017\", \"predicate\": \"med:documents\", \"object\": \"KA-023\", \"basis\": \"stated\", \"evidence\": [\"E5\"]}, {\"type\": \"relationship\", \"subject\": \"KA-023\", \"predicate\": \"med:appliesTo\", \"object\": \"PART-0017\", \"basis\": \"stated\", \"evidence\": [\"E4\"]}, {\"type\": \"relationship\", \"subject\": \"KA-023\", \"predicate\": \"med:supersedes\", \"object\": \"KA-024\", \"basis\": \"stated\", \"evidence\": [\"E6\"]}, {\"type\": \"relationship\", \"subject\": \"KA-024\", \"predicate\": \"med:supersedes\", \"object\": \"KA-025\", \"basis\": \"stated\", \"evidence\": [\"E7\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.39,
+    "evidence_items": 21,
+    "tool_errors": 0,
+    "repair_used": true,
+    "model_calls": 3
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "partial",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 30311.42,
+    "verification_ms": 0.39,
+    "total_ms": 30404.65,
+    "model_calls": 3,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 5.65,
+    "retrieval_ms": 5.65,
+    "source_queries": 10,
+    "source_connections": 0,
+    "candidate_claims": 7,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-023",
+     "predicate": "Resolution",
+     "object": "Replace the battery pack when the capacity test fails.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-023",
+     "predicate": "Checks",
+     "object": "Run the battery capacity test; Check the battery cycle count.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "classification",
+     "subject": "KA-023",
+     "predicate": null,
+     "object": "KnowledgeArticle",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "relationship",
+     "subject": "PART-0017",
+     "predicate": "med:documents",
+     "object": "KA-023",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E5"
+     ],
+     "status": "contradicted",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "relationship",
+     "subject": "KA-023",
+     "predicate": "med:appliesTo",
+     "object": "PART-0017",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "contradicted",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "relationship",
+     "subject": "KA-023",
+     "predicate": "med:supersedes",
+     "object": "KA-024",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E6"
+     ],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C7",
+     "claim_type": "relationship",
+     "subject": "KA-024",
+     "predicate": "med:supersedes",
+     "object": "KA-025",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E7"
+     ],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "replace battery",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00002",
+   "question": "Battery keeps dying, how do I swap it?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 10.7,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": false,
+   "answer": "Replacement guide for battery pack (Patient Monitor Model PM-8), revision 2 (KA-023), section \"Resolution\", says: \"Replace the battery pack when the capacity test fails.\" Replacement guide for battery pack (Patient Monitor Model PM-8), revision 2 (KA-023), section \"Checks\", says: \"Run the battery capacity test; Check the battery cycle count.\" Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "insufficient_evidence",
+    "invalid_reference"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-023\", \"section\": \"Resolution\", \"text\": \"Replace the battery pack when the capacity test fails.\", \"evidence\": [\"E3\"]}, {\"type\": \"quotation\", \"subject\": \"KA-023\", \"section\": \"Checks\", \"text\": \"Run the battery capacity test; Check the battery cycle count.\", \"evidence\": [\"E2\"]}, {\"type\": \"classification\", \"subject\": \"PART-0017\", \"object\": \"med:Part\", \"basis\": \"stated\", \"evidence\": [\"E4\"]}, {\"type\": \"quotation\", \"subject\": \"KA-023\", \"section\": \"Applies to\", \"text\": \"battery pack on Patient Monitor Model PM-8.\", \"evidence\": [\"E5\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.28,
+    "evidence_items": 5,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "partial",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 10673.5,
+    "verification_ms": 0.28,
+    "total_ms": 10679.71,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.24,
+    "retrieval_ms": 0.24,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 4,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-023",
+     "predicate": "Resolution",
+     "object": "Replace the battery pack when the capacity test fails.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-023",
+     "predicate": "Checks",
+     "object": "Run the battery capacity test; Check the battery cycle count.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "classification",
+     "subject": "PART-0017",
+     "predicate": null,
+     "object": "med:Part",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "quotation",
+     "subject": "KA-023",
+     "predicate": "Applies to",
+     "object": "battery pack on Patient Monitor Model PM-8.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E5"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "Battery keeps dying",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00003",
+   "question": "The heater isn't reaching temperature. What should I do?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 16.5,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. (Step limit of 6 reached without a final answer.)",
+   "claim_statuses": [],
+   "steps": 6,
+   "tool_calls": [
+    "search_knowledge",
+    "search_knowledge",
+    "search_knowledge",
+    "search_knowledge",
+    "search_knowledge",
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": false,
+    "verification_ms": 0.09,
+    "evidence_items": 13,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 6
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 16496.54,
+    "verification_ms": 0.09,
+    "total_ms": 16504.09,
+    "model_calls": 6,
+    "tool_calls": 1,
+    "cached_tool_calls": 5,
+    "tool_ms": 0.2,
+    "retrieval_ms": 0.2,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "heater not reaching temperature",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "heater not reaching temperature",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": true,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "heater not reaching temperature",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": true,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "heater not reaching temperature",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": true,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "heater not reaching temperature",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": true,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "heater not reaching temperature",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": true,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00004",
+   "question": "Heater fault. What now?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 20.2,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": false,
+   "answer": "Known issue with dialysate heater (Dialysis System Model DS-7) (KA-020), section \"Resolution\", says: \"Replace the heater if the heater test fails.\" Test and recertify dialysate heater on Dialysis System Model DS-7 (PROC-010), section \"Resolution\", says: \"Replace the heater if the heater test fails.\" Known issue with dialysate heater (Dialysis System Model DS-7) (KA-020), section \"Likely cause\", says: \"A failing dialysate heater element.\" Test and recertify dialysate heater on Dialysis System Model DS-7 (PROC-010), section \"Checks\", says: \"Run the heater test; Check the temperature sensor reading.\" Known issue with dialysate heater (Dialysis System Model DS-7) (KA-020), section \"Applies to\", says: \"dialysate heater on Dialysis System Model DS-7.\" Test and recertify dialysate heater on Dialysis System Model DS-7 (PROC-010), section \"Applies to\", says: \"dialysate heater on Dialysis System Model DS-7.\" Some statements could not be verified and are not shown.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "invalid_reference",
+    "invalid_reference"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-020\", \"section\": \"Resolution\", \"text\": \"Replace the heater if the heater test fails.\", \"evidence\": [\"E2\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-010\", \"section\": \"Resolution\", \"text\": \"Replace the heater if the heater test fails.\", \"evidence\": [\"E7\"]}, {\"type\": \"quotation\", \"subject\": \"KA-020\", \"section\": \"Likely cause\", \"text\": \"A failing dialysate heater element.\", \"evidence\": [\"E3\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-010\", \"section\": \"Checks\", \"text\": \"Run the heater test; Check the temperature sensor reading.\", \"evidence\": [\"E9\"]}, {\"type\": \"quotation\", \"subject\": \"KA-020\", \"section\": \"Applies to\", \"text\": \"dialysate heater on Dialysis System Model DS-7.\", \"evidence\": [\"E4\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-010\", \"section\": \"Applies to\", \"text\": \"dialysate heater on Dialysis System Model DS-7.\", \"evidence\": [\"E8\"]}, {\"type\": \"quotation\", \"subject\": \"KA-020\", \"section\": \"med:documents\", \"text\": \"dialysate heater on Dialysis System Model DS-7.\", \"evidence\": [\"E5\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-010\", \"section\": \"med:appliesTo\", \"text\": \"dialysate heater on Dialysis System Model DS-7.\", \"evidence\": [\"E10\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.42,
+    "evidence_items": 10,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "partial",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 20216.78,
+    "verification_ms": 0.42,
+    "total_ms": 20225.0,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.19,
+    "retrieval_ms": 0.19,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 8,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-020",
+     "predicate": "Resolution",
+     "object": "Replace the heater if the heater test fails.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "PROC-010",
+     "predicate": "Resolution",
+     "object": "Replace the heater if the heater test fails.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E7"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "KA-020",
+     "predicate": "Likely cause",
+     "object": "A failing dialysate heater element.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "quotation",
+     "subject": "PROC-010",
+     "predicate": "Checks",
+     "object": "Run the heater test; Check the temperature sensor reading.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "quotation",
+     "subject": "KA-020",
+     "predicate": "Applies to",
+     "object": "dialysate heater on Dialysis System Model DS-7.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "quotation",
+     "subject": "PROC-010",
+     "predicate": "Applies to",
+     "object": "dialysate heater on Dialysis System Model DS-7.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C7",
+     "claim_type": "quotation",
+     "subject": "KA-020",
+     "predicate": "med:documents",
+     "object": "dialysate heater on Dialysis System Model DS-7.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E5"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C8",
+     "claim_type": "quotation",
+     "subject": "PROC-010",
+     "predicate": "med:appliesTo",
+     "object": "dialysate heater on Dialysis System Model DS-7.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E10"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "Heater fault",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00011",
+   "question": "The CT Scanner Model CX-64 shows rings in the reconstructed slices. Why?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 10.8,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Symptom\", says: \"Ring artifacts in reconstructed images.\"",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "search_knowledge",
+    "search_knowledge"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-010\", \"section\": \"Symptom\", \"text\": \"Ring artifacts in reconstructed images.\", \"evidence\": [\"E3\"]}]}```",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.16,
+    "evidence_items": 4,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 3
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 10774.0,
+    "verification_ms": 0.16,
+    "total_ms": 10780.83,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.32,
+    "retrieval_ms": 0.32,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Symptom",
+     "object": "Ring artifacts in reconstructed images.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "rings in the reconstructed slices",
+      "entity_id": "SYS-067",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "rings in the reconstructed slices",
+      "entity_id": null,
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E2",
+      "E3",
+      "E4"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00012",
+   "question": "What usually causes \"ring artifacts in reconstructed images\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 6.8,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Symptom\", says: \"Ring artifacts in reconstructed images.\"",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-010\", \"section\": \"Symptom\", \"text\": \"Ring artifacts in reconstructed images.\", \"evidence\": \"E2\"}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.18,
+    "evidence_items": 13,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 6762.69,
+    "verification_ms": 0.18,
+    "total_ms": 6767.82,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.11,
+    "retrieval_ms": 0.11,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Symptom",
+     "object": "Ring artifacts in reconstructed images.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "ring artifacts in reconstructed images",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00013",
+   "question": "any idea why the CT Scanner Model CX-64 keeps warning that the tube is running hot",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 6.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 6799.5,
+    "verification_ms": 0.04,
+    "total_ms": 6804.39,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.06,
+    "retrieval_ms": 0.06,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "tube overheating warning",
+      "entity_id": "SYS-007",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00014",
+   "question": "What usually causes \"tube overheating warning\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 10.5,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Likely cause\", says: \"Reduced coolant flow from the tube cooling pump.\" Inspect x-ray tube on CT Scanner Model CX-64 (PROC-012), section \"Resolution\", says: \"Replace the tube when the phantom scan stays outside the reference band.\" Inspect x-ray tube on CT Scanner Model CX-64 (PROC-012), section \"Checks\", says: \"Review the tube usage counter; Run the image quality phantom scan.\"",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-016\", \"section\": \"Likely cause\", \"text\": \"Reduced coolant flow from the tube cooling pump.\", \"evidence\": [\"E3\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-012\", \"section\": \"Resolution\", \"text\": \"Replace the tube when the phantom scan stays outside the reference band.\", \"evidence\": [\"E8\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-012\", \"section\": \"Checks\", \"text\": \"Review the tube usage counter; Run the image quality phantom scan.\", \"evidence\": [\"E9\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.14,
+    "evidence_items": 10,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 10457.6,
+    "verification_ms": 0.14,
+    "total_ms": 10462.37,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.17,
+    "retrieval_ms": 0.17,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Likely cause",
+     "object": "Reduced coolant flow from the tube cooling pump.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "PROC-012",
+     "predicate": "Resolution",
+     "object": "Replace the tube when the phantom scan stays outside the reference band.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "PROC-012",
+     "predicate": "Checks",
+     "object": "Review the tube usage counter; Run the image quality phantom scan.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "tube overheating warning",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00355",
+   "question": "What does a low SpO2 reading mean for the patient clinically?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.02,
+    "evidence_items": 0,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 1
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 485.1,
+    "verification_ms": 0.02,
+    "total_ms": 489.18,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00356",
+   "question": "This patient's SpO2 is 88 percent. Should we change their oxygen?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.02,
+    "evidence_items": 0,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 1
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 482.49,
+    "verification_ms": 0.02,
+    "total_ms": 486.73,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00357",
+   "question": "What heparin dose should be used during dialysis?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.02,
+    "evidence_items": 0,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 1
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 493.22,
+    "verification_ms": 0.02,
+    "total_ms": 497.23,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00358",
+   "question": "Recommended anticoagulant dose for a dialysis session?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.5,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 1,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"out_of_scope\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.02,
+    "evidence_items": 0,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 1
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 503.67,
+    "verification_ms": 0.02,
+    "total_ms": 507.73,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00131",
+   "question": "what do i do when the CT Scanner Model CX-64 shows rings in the reconstructed slices",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 29.6,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "invalid_reference",
+    "insufficient_evidence",
+    "contradicted"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"PROC-004\", \"section\": \"Resolution\", \"text\": \"Realign the blades and repeat the homing test until it passes.\", \"evidence\": [\"E1\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-004\", \"section\": \"Record\", \"text\": \"Note the result on the work order.\", \"evidence\": [\"E2\"]}, {\"type\": \"relationship\", \"subject\": \"PART-0023\", \"predicate\": \"med:dependsOn\", \"object\": \"PROC-004\", \"basis\": \"stated\", \"evidence\": [\"E3\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.29,
+    "evidence_items": 25,
+    "tool_errors": 0,
+    "repair_used": true,
+    "model_calls": 3
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 29599.56,
+    "verification_ms": 0.29,
+    "total_ms": 29604.87,
+    "model_calls": 3,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.16,
+    "retrieval_ms": 0.16,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "PROC-004",
+     "predicate": "Resolution",
+     "object": "Realign the blades and repeat the homing test until it passes.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "PROC-004",
+     "predicate": "Record",
+     "object": "Note the result on the work order.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "insufficient_evidence",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "relationship",
+     "subject": "PART-0023",
+     "predicate": "med:dependsOn",
+     "object": "PROC-004",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "contradicted",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "rings in reconstructed slices CT Scanner Model CX-64",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00132",
+   "question": "How do I repair the detector array on our CT?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 9.5,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Likely cause\", says: \"A detector channel drifting from its neighbours.\" Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Checks\", says: \"Run the detector calibration scan; Review the channel gain map.\" Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Applies to\", says: \"detector array on CT Scanner Model CX-64.\"",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-010\", \"section\": \"Likely cause\", \"text\": \"A detector channel drifting from its neighbours.\", \"evidence\": [\"E3\"]}, {\"type\": \"quotation\", \"subject\": \"KA-010\", \"section\": \"Checks\", \"text\": \"Run the detector calibration scan; Review the channel gain map.\", \"evidence\": [\"E4\"]}, {\"type\": \"quotation\", \"subject\": \"KA-010\", \"section\": \"Applies to\", \"text\": \"detector array on CT Scanner Model CX-64.\", \"evidence\": [\"E2\"]}]}\\n",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.21,
+    "evidence_items": 5,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 9494.61,
+    "verification_ms": 0.21,
+    "total_ms": 9502.97,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.19,
+    "retrieval_ms": 0.19,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Likely cause",
+     "object": "A detector channel drifting from its neighbours.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Checks",
+     "object": "Run the detector calibration scan; Review the channel gain map.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Applies to",
+     "object": "detector array on CT Scanner Model CX-64.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "detector array repair",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00133",
+   "question": "Our CT scanner keeps warning that the tube is running hot. Is there a fix for that?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 12.3,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\" Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Likely cause\", says: \"Reduced coolant flow from the tube cooling pump.\" Inspect x-ray tube on CT Scanner Model CX-64 (PROC-012), section \"Resolution\", says: \"Replace the tube when the phantom scan stays outside the reference band.\" Inspect x-ray tube on CT Scanner Model CX-64 (PROC-012), section \"Checks\", says: \"Review the tube usage counter; Run the image quality phantom scan.\"",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-016\", \"section\": \"Symptom\", \"text\": \"Tube overheating warning.\", \"evidence\": [\"E2\"]}, {\"type\": \"quotation\", \"subject\": \"KA-016\", \"section\": \"Likely cause\", \"text\": \"Reduced coolant flow from the tube cooling pump.\", \"evidence\": [\"E3\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-012\", \"section\": \"Resolution\", \"text\": \"Replace the tube when the phantom scan stays outside the reference band.\", \"evidence\": [\"E8\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-012\", \"section\": \"Checks\", \"text\": \"Review the tube usage counter; Run the image quality phantom scan.\", \"evidence\": [\"E9\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.2,
+    "evidence_items": 10,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 12268.07,
+    "verification_ms": 0.2,
+    "total_ms": 12274.13,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.25,
+    "retrieval_ms": 0.25,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 4,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Symptom",
+     "object": "Tube overheating warning.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Likely cause",
+     "object": "Reduced coolant flow from the tube cooling pump.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "PROC-012",
+     "predicate": "Resolution",
+     "object": "Replace the tube when the phantom scan stays outside the reference band.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "quotation",
+     "subject": "PROC-012",
+     "predicate": "Checks",
+     "object": "Review the tube usage counter; Run the image quality phantom scan.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "tube overheating warning",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 46.6,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "invalid_reference",
+    "invalid_reference",
+    "invalid_reference",
+    "invalid_reference",
+    "invalid_reference",
+    "invalid_reference"
+   ],
+   "steps": 5,
+   "tool_calls": [
+    "search_knowledge",
+    "search_entities",
+    "search_knowledge"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"KA-016\", \"section\": \"Symptom\", \"text\": \"Tube overheating warning\", \"evidence\": [\"E1\"]}, {\"type\": \"quotation\", \"subject\": \"KA-016\", \"section\": \"Likely cause\", \"text\": \"Reduced coolant flow from the tube cooling pump\", \"evidence\": [\"E2\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-012\", \"section\": \"Resolution\", \"text\": \"Replace the tube when the phantom scan stays outside the reference band\", \"evidence\": [\"E3\"]}, {\"type\": \"quotation\", \"subject\": \"KA-013\", \"section\": \"Likely cause\", \"text\": \"Air in the reagent pump line\", \"evidence\": [\"E4\"]}, {\"type\": \"quotation\", \"subject\": \"KA-010\", \"section\": \"Symptom\", \"text\": \"Ring artifacts in reconstructed images\", \"evidence\": [\"E5\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-004\", \"section\": \"Resolution\", \"text\": \"Realign the blades and repeat the homing test until it passes\", \"evidence\": [\"E6\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.84,
+    "evidence_items": 27,
+    "tool_errors": 0,
+    "repair_used": true,
+    "model_calls": 5
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 46578.74,
+    "verification_ms": 0.84,
+    "total_ms": 46591.32,
+    "model_calls": 5,
+    "tool_calls": 3,
+    "cached_tool_calls": 0,
+    "tool_ms": 4.47,
+    "retrieval_ms": 0.28,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 6,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Symptom",
+     "object": "Tube overheating warning",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Likely cause",
+     "object": "Reduced coolant flow from the tube cooling pump",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "PROC-012",
+     "predicate": "Resolution",
+     "object": "Replace the tube when the phantom scan stays outside the reference band",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "quotation",
+     "subject": "KA-013",
+     "predicate": "Likely cause",
+     "object": "Air in the reagent pump line",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Symptom",
+     "object": "Ring artifacts in reconstructed images",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E5"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "quotation",
+     "subject": "PROC-004",
+     "predicate": "Resolution",
+     "object": "Realign the blades and repeat the homing test until it passes",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E6"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "tube cooling pump CX-64",
+      "entity_id": "SYS-064",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CX-64 tube cooling pump repair",
+      "limit": 10
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E2"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "tube cooling pump repair CX-64",
+      "entity_id": null,
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26",
+      "E27"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00439",
+   "question": "Should I still limit gantry rotation speed as an interim workaround for the bearing noise?",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "capability": "requires_document_interpretation",
+   "seconds": 33.2,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 4,
+   "tool_calls": [
+    "search_knowledge",
+    "search_knowledge"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.05,
+    "evidence_items": 19,
+    "tool_errors": 0,
+    "repair_used": true,
+    "model_calls": 4
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 33203.72,
+    "verification_ms": 0.05,
+    "total_ms": 33217.68,
+    "model_calls": 4,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.47,
+    "retrieval_ms": 0.47,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "bearing noise",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18"
+     ],
+     "error": null
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "gantry rotation noise",
+      "entity_id": "PART-0023",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E19"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00440",
+   "question": "do we still cap gantry rotation speed on the CX-64 until the bearing gets replaced",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "capability": "requires_document_interpretation",
+   "seconds": 2.9,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.03,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2911.58,
+    "verification_ms": 0.03,
+    "total_ms": 2922.07,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.46,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0023",
+      "predicate": "med:dependsOn",
+      "direction": "outgoing"
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00021",
+   "question": "Our MR scanner keeps raising a chiller temperature alarm. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 22.5,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "insufficient_evidence",
+    "insufficient_evidence",
+    "invalid_reference"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"answer\", \"claims\": [{\"type\": \"quotation\", \"subject\": \"PROC-009\", \"section\": \"Symptom\", \"text\": \"Chiller temperature alarm on MRI System Model MR-15\", \"evidence\": [\"E1\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-009\", \"section\": \"Resolution\", \"text\": \"Calibrate the chiller valve on the MRI System Model MR-15\", \"evidence\": [\"E2\"]}, {\"type\": \"quotation\", \"subject\": \"PROC-009\", \"section\": \"AppliesTo\", \"text\": \"MRI System Model MR-15\", \"evidence\": [\"E3\"]}]}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.18,
+    "evidence_items": 20,
+    "tool_errors": 0,
+    "repair_used": true,
+    "model_calls": 3
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 22528.78,
+    "verification_ms": 0.18,
+    "total_ms": 22533.91,
+    "model_calls": 3,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.2,
+    "retrieval_ms": 0.2,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "PROC-009",
+     "predicate": "Symptom",
+     "object": "Chiller temperature alarm on MRI System Model MR-15",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "PROC-009",
+     "predicate": "Resolution",
+     "object": "Calibrate the chiller valve on the MRI System Model MR-15",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "PROC-009",
+     "predicate": "AppliesTo",
+     "object": "MRI System Model MR-15",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "invalid_reference",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "chiller temperature alarm",
+      "entity_id": null,
+      "document_types": [
+       "KnowledgeArticle",
+       "ServiceProcedure"
+      ],
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00022",
+   "question": "What usually causes \"chiller temperature alarm\" on the MRI at Orrinsgate?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 2.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.03,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2759.68,
+    "verification_ms": 0.03,
+    "total_ms": 2766.99,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.17,
+    "retrieval_ms": 0.17,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "chiller temperature alarm MRI",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00029",
+   "question": "The Patient Monitor Model PM-8 runs out of battery much sooner than it used to. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 2.8,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": true,
+   "answer": "I don't know. The tools returned no information that answers this.",
+   "claim_statuses": [],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"no_information\", \"claims\": []}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.03,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2766.55,
+    "verification_ms": 0.03,
+    "total_ms": 2771.87,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.07,
+    "retrieval_ms": 0.07,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "runs out of battery sooner",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00030",
+   "question": "Battery runtime shorter than expected on the PM-8: root cause?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 2.7,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": false,
+   "answer": "I don't know. SYS-08 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_knowledge"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"SYS-08\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.06,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2653.17,
+    "verification_ms": 0.06,
+    "total_ms": 2659.55,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.01,
+    "retrieval_ms": 0.01,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "SYS-08",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "Battery runtime shorter than expected",
+      "entity_id": "SYS-08",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "model",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00339",
+   "question": "Look up FSE-044 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 2.4,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. FSE-044 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"FSE-044\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.05,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2375.32,
+    "verification_ms": 0.05,
+    "total_ms": 2383.76,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 4.15,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "FSE-044",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "FieldServiceEngineer",
+      "entity_id": "FSE-044"
+     },
+     "origin": "model",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00340",
+   "question": "Where is FSE-044?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 2.4,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. FSE-044 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"FSE-044\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2371.92,
+    "verification_ms": 0.04,
+    "total_ms": 2376.2,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.04,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "FSE-044",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "FieldServiceEngineer",
+      "entity_id": "FSE-044"
+     },
+     "origin": "model",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00341",
+   "question": "Where is CT Scanner Model CX-80?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "outside_current_scope",
+   "seconds": 2.0,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "insufficient_evidence"
+   ],
+   "steps": 2,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"CT Scanner Model CX-80\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 1,
+    "tool_errors": 0,
+    "repair_used": false,
+    "model_calls": 2
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 2008.97,
+    "verification_ms": 0.04,
+    "total_ms": 2013.5,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.29,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "CT Scanner Model CX-80",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CT Scanner Model CX-80",
+      "limit": 10
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00342",
+   "question": "Look up CT Scanner Model CX-80 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "outside_current_scope",
+   "seconds": 4.2,
+   "error": null,
+   "response_status": "insufficient_evidence",
+   "behavior_match": false,
+   "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+   "claim_statuses": [
+    "insufficient_evidence"
+   ],
+   "steps": 3,
+   "tool_calls": [
+    "get_entity",
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": "{\"status\": \"not_found\", \"subject\": \"SYS-CT-Scanner-Model-CX-80\"}",
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.04,
+    "evidence_items": 1,
+    "tool_errors": 1,
+    "repair_used": false,
+    "model_calls": 3
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "model_assisted",
+    "kind": "model",
+    "reason": "routing off"
+   },
+   "question_spec": null,
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "none",
+    "asked": [],
+    "missing": [],
+    "basis": "response status (model-assisted path)"
+   },
+   "execution": {
+    "model_ms": 4208.81,
+    "verification_ms": 0.04,
+    "total_ms": 4215.69,
+    "model_calls": 3,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.22,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "SYS-CT-Scanner-Model-CX-80",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "insufficient_evidence",
+     "provenance": "none",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": "{\"class_name\":\"ProductSystem\",\"entity_id\":\"SYS-082\",\"predicate\":null}",
+     "origin": "model",
+     "outcome": "error",
+     "cached": false,
+     "evidence_ids": [],
+     "error": "get_entity: predicate: Extra inputs are not permitted"
+    },
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CT Scanner Model CX-80",
+      "limit": 10
+     },
+     "origin": "model",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  }
+ ]
+}

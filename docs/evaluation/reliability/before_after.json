@@ -1,0 +1,234 @@
+{
+ "mission_04": {
+  "live_dev_run_offline": {
+   "behaviour_match": "9/26",
+   "answer_key_claims_delivered": "2/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "6/26",
+   "off_question_answers_rubric": 5,
+   "incorrect_abstentions": 4,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": null,
+   "model_calls": null,
+   "model_steps_recorded": 88,
+   "tool_calls": 69,
+   "source_queries": null,
+   "median_seconds": 6.0,
+   "max_seconds": 13.8
+  },
+  "live_dev_run_offline_run1": {
+   "behaviour_match": "7/26",
+   "answer_key_claims_delivered": "0/15",
+   "unsupported_claims_in_final_answers": null,
+   "relevant_answers_rubric": "0/26",
+   "off_question_answers_rubric": 5,
+   "incorrect_abstentions": 4,
+   "errors_or_timeouts": 2,
+   "deterministic_routes": null,
+   "model_calls": null,
+   "model_steps_recorded": 99,
+   "tool_calls": null,
+   "source_queries": null,
+   "median_seconds": 10.6,
+   "max_seconds": null
+  },
+  "live_dev_run_snowflake": {
+   "behaviour_match": "9/26",
+   "answer_key_claims_delivered": "2/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "6/26",
+   "off_question_answers_rubric": 5,
+   "incorrect_abstentions": 4,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": null,
+   "model_calls": null,
+   "model_steps_recorded": 90,
+   "tool_calls": 71,
+   "source_queries": null,
+   "median_seconds": 8.95,
+   "max_seconds": 21.6
+  }
+ },
+ "mission_05a": {
+  "live_dev_run_offline_model_only_run1": {
+   "behaviour_match": "14/26",
+   "answer_key_claims_delivered": "3/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "9/26",
+   "off_question_answers_rubric": 3,
+   "incorrect_abstentions": 1,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": 0,
+   "model_calls": 62,
+   "model_steps_recorded": 62,
+   "tool_calls": 32,
+   "source_queries": 15,
+   "median_seconds": 6.8,
+   "max_seconds": 46.6,
+   "config": {
+    "model": "qwen2.5:7b",
+    "endpoint_host": "localhost",
+    "temperature": 0,
+    "max_steps": 6,
+    "deadline_s": 55.0,
+    "citation_policy": "strict",
+    "commit": "b6443f8",
+    "uncommitted_source_changes": false,
+    "dataset_fingerprints": [
+     "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+    ],
+    "route": false
+   }
+  },
+  "live_dev_run_offline_model_only_run2": {
+   "behaviour_match": "14/26",
+   "answer_key_claims_delivered": "3/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "9/26",
+   "off_question_answers_rubric": 3,
+   "incorrect_abstentions": 1,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": 0,
+   "model_calls": 62,
+   "model_steps_recorded": 62,
+   "tool_calls": 32,
+   "source_queries": 15,
+   "median_seconds": 6.75,
+   "max_seconds": 43.5,
+   "config": {
+    "model": "qwen2.5:7b",
+    "endpoint_host": "localhost",
+    "temperature": 0,
+    "max_steps": 6,
+    "deadline_s": 55.0,
+    "citation_policy": "strict",
+    "commit": "89d7c2e",
+    "uncommitted_source_changes": false,
+    "dataset_fingerprints": [
+     "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+    ],
+    "route": false
+   }
+  },
+  "live_dev_run_offline_run1": {
+   "behaviour_match": "26/26",
+   "answer_key_claims_delivered": "8/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "20/26",
+   "off_question_answers_rubric": 6,
+   "incorrect_abstentions": 0,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": 26,
+   "model_calls": 0,
+   "model_steps_recorded": 0,
+   "tool_calls": 64,
+   "source_queries": 58,
+   "median_seconds": 0.0,
+   "max_seconds": 0.1,
+   "config": {
+    "model": "qwen2.5:7b",
+    "endpoint_host": "localhost",
+    "temperature": 0,
+    "max_steps": 6,
+    "deadline_s": 55.0,
+    "citation_policy": "strict",
+    "commit": "f5027c0",
+    "uncommitted_source_changes": false,
+    "dataset_fingerprints": [
+     "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+    ],
+    "route": true
+   }
+  },
+  "live_dev_run_offline_run2": {
+   "behaviour_match": "26/26",
+   "answer_key_claims_delivered": "8/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "20/26",
+   "off_question_answers_rubric": 6,
+   "incorrect_abstentions": 0,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": 26,
+   "model_calls": 0,
+   "model_steps_recorded": 0,
+   "tool_calls": 64,
+   "source_queries": 58,
+   "median_seconds": 0.0,
+   "max_seconds": 0.1,
+   "config": {
+    "model": "qwen2.5:7b",
+    "endpoint_host": "localhost",
+    "temperature": 0,
+    "max_steps": 6,
+    "deadline_s": 55.0,
+    "citation_policy": "strict",
+    "commit": "89d7c2e",
+    "uncommitted_source_changes": false,
+    "dataset_fingerprints": [
+     "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+    ],
+    "route": true
+   }
+  },
+  "live_dev_run_snowflake_run1": {
+   "behaviour_match": "26/26",
+   "answer_key_claims_delivered": "8/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "20/26",
+   "off_question_answers_rubric": 6,
+   "incorrect_abstentions": 0,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": 26,
+   "model_calls": 0,
+   "model_steps_recorded": 0,
+   "tool_calls": 64,
+   "source_queries": 58,
+   "median_seconds": 1.4,
+   "max_seconds": 5.9,
+   "config": {
+    "model": "qwen2.5:7b",
+    "endpoint_host": "localhost",
+    "temperature": 0,
+    "max_steps": 6,
+    "deadline_s": 55.0,
+    "citation_policy": "strict",
+    "commit": "f5027c0",
+    "uncommitted_source_changes": false,
+    "dataset_fingerprints": [
+     "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+    ],
+    "route": true
+   }
+  },
+  "live_dev_run_snowflake_run2": {
+   "behaviour_match": "26/26",
+   "answer_key_claims_delivered": "8/16",
+   "unsupported_claims_in_final_answers": 0,
+   "relevant_answers_rubric": "20/26",
+   "off_question_answers_rubric": 6,
+   "incorrect_abstentions": 0,
+   "errors_or_timeouts": 0,
+   "deterministic_routes": 26,
+   "model_calls": 0,
+   "model_steps_recorded": 0,
+   "tool_calls": 64,
+   "source_queries": 58,
+   "median_seconds": 1.5,
+   "max_seconds": 8.3,
+   "config": {
+    "model": "qwen2.5:7b",
+    "endpoint_host": "localhost",
+    "temperature": 0,
+    "max_steps": 6,
+    "deadline_s": 55.0,
+    "citation_policy": "strict",
+    "commit": "89d7c2e",
+    "uncommitted_source_changes": false,
+    "dataset_fingerprints": [
+     "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+    ],
+    "route": true
+   }
+  }
+ }
+}
