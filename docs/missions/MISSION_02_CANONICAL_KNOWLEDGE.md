@@ -4,7 +4,7 @@
   - **Local engineering: complete (2026-12-23).** Committed locally, not pushed.
   - **Live verification: complete for Snowflake (2026-12-23).** The owner authorized the reload as scoped in [SNOWFLAKE_RELOAD_PLAN.md section 4](../engineering/SNOWFLAKE_RELOAD_PLAN.md#4-authorization-scope-requested). Snowflake now reconciles as v1 and the live Snowflake suite passes (section 19).
   - **Not re-run after the reload:** the live LLM suite with `MEDGRAPH_SOURCE=snowflake`. It passed on the offline v1 source, which reconciles to the same content fingerprint.
-- **Addresses:** F-07 and F-14 in [ENGINEERING_STATE.md](../../ENGINEERING_STATE.md), and the F-06 remainder (the synthetic notice on record pages).
+- **Addresses:** F-07 and F-14 in [ENGINEERING_STATE.md](../engineering/ENGINEERING_STATE.md), and the F-06 remainder (the synthetic notice on record pages).
 - **Decision record:** [ADR 0005](../adr/0005-canonical-source-and-verified-graph.md)
 
 ## 1. Verified before-state (2026-12-23, commit `cd7fa11`)

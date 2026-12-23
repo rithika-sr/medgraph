@@ -17,13 +17,13 @@ fixing them.
 1. Inspected the backend, frontend, ontology, reasoner, generator, Snowflake
    integration, agent and tools, deployment configuration, CI, docs and ADRs.
 2. Ran every applicable verification command. Results are in
-   [PROJECT_STATE.md](../../PROJECT_STATE.md#verification-results-2026-12-23).
+   [PROJECT_STATE.md](../PROJECT_STATE.md#verification-results-mission-00-2026-12-23).
 3. Wrote four evidence scripts in
-   [docs/evaluation/baseline/](../evaluation/baseline/) and recorded their
+   [docs/evaluation/baseline/](../evaluation/baseline) and recorded their
    output as findings F-01 to F-13 in
-   [ENGINEERING_STATE.md](../../ENGINEERING_STATE.md).
-4. Wrote the [roadmap](../../ROADMAP.md), the shared
-   [acceptance criteria](../../ACCEPTANCE_CRITERIA.md), the
+   [ENGINEERING_STATE.md](../engineering/ENGINEERING_STATE.md).
+4. Wrote the [roadmap](../ROADMAP.md), the shared
+   [acceptance criteria](../engineering/ACCEPTANCE_CRITERIA.md), the
    [hosted live agent requirements](../security/HOSTED_LIVE_AGENT.md), the
    [reasoner profile](../evaluation/REASONER_PROFILE.md), and the
    [Mission 01 specification](MISSION_01_DATA_INTEGRITY.md).
@@ -60,5 +60,5 @@ the code wrongly. No behaviour changed.
 
 ## Decisions waiting for review
 
-R-1 to R-7 in [ROADMAP.md](../../ROADMAP.md#decisions-requiring-review).
+R-1 to R-7 in [ROADMAP.md](../ROADMAP.md#decisions-requiring-review).
 Mission 01 cannot start until R-1, R-2 and R-3 are settled.

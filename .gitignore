@@ -37,3 +37,7 @@ web/dist/
 .idea/
 .vscode/
 *.swp
+
+# --- Local-only notes (never committed) ---
+.local/
+CLAUDE.local.md

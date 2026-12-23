@@ -1,8 +1,12 @@
-# Deployment plan
+# Hosted backend plan
 
-> **Status: plan only.** Nothing has been deployed. The container image in
-> `backend/Dockerfile` has not been built or run yet. This document lists what
-> must change before MedGraph runs anywhere other than a laptop.
+> **Status: plan only.** The static web demo is deployed (see
+> [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md)); the API, Snowflake access and model
+> are not hosted anywhere. The container image in `backend/Dockerfile` has not
+> been built or run. The compose file does not set `read_only: true`, because
+> the Snowflake connector may write caches under `$HOME`; verify that before
+> adding it. This document lists what must change before the live backend
+> runs anywhere other than a laptop.
 
 ## What runs where today
 

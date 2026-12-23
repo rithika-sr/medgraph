@@ -3,7 +3,7 @@
 Mission 00 showed that the agent's grounding check accepted answers whose
 statements were false, as long as every entity ID in them appeared somewhere
 in the tool results (finding F-03 in
-[`ENGINEERING_STATE.md`](../../../ENGINEERING_STATE.md)). Mission 04 measures
+[`ENGINEERING_STATE.md`](../../engineering/ENGINEERING_STATE.md)). Mission 04 measures
 the claim verifier against the same cases.
 
 ## Source and reproduction

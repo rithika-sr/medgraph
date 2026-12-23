@@ -9,10 +9,10 @@ showed dev failures (see "Tuning on dev" below). Held-out and challenge
 annotations were not opened.
 
 All numbers come from
-[runs/20261223T205758Z-8ac39d9](runs/20261223T205758Z-8ac39d9/) (results,
+[runs/20261223T205758Z-8ac39d9](runs/20261223T205758Z-8ac39d9) (results,
 per-question ranks, configuration written before the run, and
 `analysis.json`). The first run,
-[runs/20261223T205542Z-df82fb7](runs/20261223T205542Z-df82fb7/), is kept
+[runs/20261223T205542Z-df82fb7](runs/20261223T205542Z-df82fb7), is kept
 as recorded. It has the same ranking results, but its `dense_document`
 latency includes uncached embedding calls.
 

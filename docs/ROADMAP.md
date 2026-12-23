@@ -2,7 +2,7 @@
 
 This is the target, not the current state. What exists today is in
 [PROJECT_STATE.md](PROJECT_STATE.md); the defects that shape this plan are in
-[ENGINEERING_STATE.md](ENGINEERING_STATE.md).
+[ENGINEERING_STATE.md](engineering/ENGINEERING_STATE.md).
 
 ## Goal
 
@@ -29,7 +29,7 @@ data. It should answer four questions with evidence:
 - **No unapproved paid services.** Everything below runs locally and free
   unless a decision says otherwise.
 - **One mission at a time**, each with a reviewed specification, acceptance
-  tests and a record in [docs/missions/](docs/missions/).
+  tests and a record in [docs/missions/](missions).
 
 ## Phases and missions
 
@@ -58,7 +58,7 @@ need them. Mission 03 can start once Mission 01's ground truth exists.
 ### 01 Scenario-driven synthetic data integrity
 
 Specified in full in
-[docs/missions/MISSION_01_DATA_INTEGRITY.md](docs/missions/MISSION_01_DATA_INTEGRITY.md).
+[docs/missions/MISSION_01_DATA_INTEGRITY.md](missions/MISSION_01_DATA_INTEGRITY.md).
 Done on 2026-12-23. The dataset manifest and fingerprint from option A below
 were built in Mission 01 (`medgraph.manifest`).
 
@@ -77,10 +77,10 @@ Snowflake; they agree only because both use seed 42 (F-07, ADR 0004).
 Recommendation at Mission 00: A first, then C if the graph must reflect
 Snowflake edits. D is rejected for now.
 
-**Decided in Mission 02 ([ADR 0005](docs/adr/0005-canonical-source-and-verified-graph.md)):**
+**Decided in Mission 02 ([ADR 0005](adr/0005-canonical-source-and-verified-graph.md)):**
 B for the graph source (built from the rows of the one selected source), with
 A's committed expected manifest as the check and C's identity record. Record:
-[MISSION_02_CANONICAL_KNOWLEDGE.md](docs/missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
+[MISSION_02_CANONICAL_KNOWLEDGE.md](missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
 
 ### 03 Question corpus and frozen evaluation sets
 
@@ -105,7 +105,7 @@ A's committed expected manifest as the check and C's identity record. Record:
   for byte without a model (ADR 0006). Files are in `data/questions/v1/`, not
   `eval/v1/`. Partitions: demand, dev, heldout, challenge; families sit
   inside leakage groups. Record:
-  [MISSION_03_QUESTION_CORPUS.md](docs/missions/MISSION_03_QUESTION_CORPUS.md).
+  [MISSION_03_QUESTION_CORPUS.md](missions/MISSION_03_QUESTION_CORPUS.md).
 
 ### 04 Claim-level verification and unanswerable handling
 
@@ -123,23 +123,23 @@ evidence) measured on the Mission 03 set.
   ledger and template rendering (ADR 0007). Nine claim types are checked;
   paraphrase, causal, document-change, temporal and recommendation claims are
   typed and withheld. Measured on dev only; held-out is not scored yet.
-  Record: [MISSION_04_CLAIM_VERIFICATION.md](docs/missions/MISSION_04_CLAIM_VERIFICATION.md).
+  Record: [MISSION_04_CLAIM_VERIFICATION.md](missions/MISSION_04_CLAIM_VERIFICATION.md).
 
 ### 05A Agent reliability recovery
 
 Inserted before Mission 05 because Mission 04's live results (5 of 8 live
 tests, 9 of 26 dev questions) showed the agent could not use the verifier
 well: no entity resolution, label-only search, and the model writing claims
-the graph could answer directly. Decision: [ADR 0008](docs/adr/0008-deterministic-first-routing.md).
-Record: [MISSION_05A_RELIABILITY_RECOVERY.md](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md).
+the graph could answer directly. Decision: [ADR 0008](adr/0008-deterministic-first-routing.md).
+Record: [MISSION_05A_RELIABILITY_RECOVERY.md](missions/MISSION_05A_RELIABILITY_RECOVERY.md).
 It adds the lexical retrieval baseline Mission 05 compares against (BM25
 over sections, in memory, no new dependency); it does not choose between
 the options below.
 
 ### 05 Retrieval
 
-Outcome (Mission 05, [ADR 0009](docs/adr/0009-graph-enhanced-lexical-retrieval.md),
-[report](docs/evaluation/retrieval/REPORT.md)): on 150 dev questions, BM25
+Outcome (Mission 05, [ADR 0009](adr/0009-graph-enhanced-lexical-retrieval.md),
+[report](evaluation/retrieval/REPORT.md)): on 150 dev questions, BM25
 MRR 0.746, dense 0.818, hybrid 0.793. Graph signals (version policy,
 document lineage, document class) raise each to 0.956, 0.970 and 0.960; the
 differences between bases are then within the confidence interval. The
@@ -204,8 +204,8 @@ logging. Each tool is chosen for a specific failure it catches.
 ### 11 Secure deployment and release acceptance
 
 The requirements in
-[docs/security/HOSTED_LIVE_AGENT.md](docs/security/HOSTED_LIVE_AGENT.md) and
-the release criteria in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
+[docs/security/HOSTED_LIVE_AGENT.md](security/HOSTED_LIVE_AGENT.md) and
+the release criteria in [ACCEPTANCE_CRITERIA.md](engineering/ACCEPTANCE_CRITERIA.md).
 
 ## Decisions requiring review
 
@@ -219,4 +219,4 @@ the release criteria in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 | R-6 | Reword the agent's "grounded" label before Mission 04 lands | **Done in Mission 04:** the badge is removed from the agent page; the page shows the response status and the verified claims. The API field keeps its ID-only meaning | done |
 | R-7 | Does the public demo need a hosted live agent, given its cost and risk? | Not until Missions 04 and 10 are done; recorded runs meanwhile | Mission 11 |
 | R-8 | Who reviews the 80-question corpus packet (F-16), and is one reviewer enough? | One independent reviewer for the packet; a second only for disagreements. Mission 05 reported dev results without it and exported an 18-row first batch (`data/questions/v1/review/batches/`) | Before any held-out result is reported |
-| R-9 | Publish bench-v1 with the repository history, including the heldout and challenge annotations? | **Approved 2026-12-23 (Option A) at the MVP release.** bench-v1 becomes a public evaluation and regression set; results on it are not blind. A blind evaluation needs a new benchmark kept outside this repository ([protocol 1a](docs/evaluation/EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)) | done; new blind benchmark not scheduled |
+| R-9 | Publish bench-v1 with the repository history, including the heldout and challenge annotations? | **Approved 2026-12-23 (Option A) at the MVP release.** bench-v1 becomes a public evaluation and regression set; results on it are not blind. A blind evaluation needs a new benchmark kept outside this repository ([protocol 1a](evaluation/EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)) | done; new blind benchmark not scheduled |

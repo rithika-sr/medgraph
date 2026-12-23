@@ -2,8 +2,8 @@
 
 Status: requirements only. Nothing here is implemented. The public demo is a
 static build with recorded agent runs. This document turns finding F-11 in
-[ENGINEERING_STATE.md](../../ENGINEERING_STATE.md) into testable requirements.
-It extends [DEPLOYMENT.md](../../DEPLOYMENT.md), which covers the Snowflake
+[ENGINEERING_STATE.md](../engineering/ENGINEERING_STATE.md) into testable requirements.
+It extends the [hosted backend plan](../engineering/HOSTED_BACKEND_PLAN.md), which covers the Snowflake
 service identity and the model swap.
 
 ## Threats in scope
@@ -59,7 +59,7 @@ Each requirement has an ID that tests and the release checklist refer to.
 - **H-SEC-1** Secrets come from the host's secret store, never from files in
   the image or the repository.
 - **H-SEC-2** Snowflake uses a dedicated service user with key-pair
-  authentication and only `MEDGRAPH_READER` (see `DEPLOYMENT.md`, section 1).
+  authentication and only `MEDGRAPH_READER` (see the hosted backend plan, section 1).
 - **H-SEC-3** Error responses never include connection strings, keys or stack
   traces.
 
@@ -80,4 +80,4 @@ Each requirement has an ID that tests and the release checklist refer to.
   local and publish only recorded runs, which is the current design.
 - Whether the demo needs a live agent at all, or whether recorded runs plus a
   reproducible local setup meet the goal. See decision R-7 in
-  [ROADMAP.md](../../ROADMAP.md).
+  [ROADMAP.md](../ROADMAP.md).

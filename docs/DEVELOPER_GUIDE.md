@@ -51,13 +51,18 @@ backend/
     snowflake_client.py   connection helper and connection check CLI
     load_snowflake.py     runs the DDL and reloads every table
     snapshot.py           writes web/public/snapshot
+    insights.py           demand insights, coverage and clusters for /questions
+    reconcile.py          source reconciliation against the expected manifest
+    offline_db.py         in-memory source built from the generator (offline mode)
     graph/build_graph.py  rows to asserted RDF triples
     graph/reasoner.py     rules R1, R2, R3 with proofs
     api/app.py            FastAPI routes
     api/repository.py     read-only Snowflake queries
     agent/agent.py        pipeline: understand, route or model loop, verify, render
     agent/router.py       deterministic routes (Mission 05A)
-    understanding/        QuestionSpec, entity resolution, section retrieval, relevance
+    understanding/        QuestionSpec, entity resolution, composed queries, relevance
+    retrieval/            BM25, dense, fusion and graph signals (Mission 05)
+    corpus/               question corpus build and checks
     verification/         evidence ledger, claim verifier, rendering
     evaluation/           verification benchmark, dev and live runs, review tool
     agent/tools.py        six typed read-only tools
@@ -72,15 +77,17 @@ web/
   components/             shared UI
   lib/                    API client, snapshot reader, RDF helpers
   public/snapshot/        static snapshot (generated, committed)
-docs/                     this guide, architecture, ADRs, engineering notes
+data/                     ground truth, question corpus, manifests, indexes
+docs/                     this guide, architecture, ADRs, evaluation, engineering notes
 scripts/                  git hook setup, screenshot capture
 .githooks/                commit-msg hook
 .github/workflows/ci.yml  CI
 docker-compose.yml        runs the API container locally
 ```
 
-`ARCHITECTURE.md` at the root is the original design note, kept for history.
-`DEPLOYMENT.md` is a plan for a hosted live backend; none of it is built.
+Project documentation lives in `docs/`; [docs/README.md](README.md) indexes
+it. [engineering/HOSTED_BACKEND_PLAN.md](engineering/HOSTED_BACKEND_PLAN.md)
+is a plan for a hosted live backend; none of it is built.
 
 ## 3. Prerequisites
 
@@ -207,7 +214,7 @@ Static mode needs no backend. From `web/`:
 NEXT_PUBLIC_DATA_MODE=static npm run build && npm start
 ```
 
-The footer shows "Static snapshot". The agent page shows three recorded runs.
+The footer shows "Static snapshot". The agent page shows ten recorded runs.
 The mode is compiled in: run a plain `npm run build` or `npm run dev`
 afterwards to return to live mode.
 
@@ -540,7 +547,7 @@ make it pass.
 Only the static web demo is deployed. Steps are in
 [engineering/DEPLOY_VERCEL.md](engineering/DEPLOY_VERCEL.md): import the
 repository in Vercel with Root Directory `web`; nothing else needs setting.
-The live backend is not deployed anywhere. [DEPLOYMENT.md](../DEPLOYMENT.md)
+The live backend is not deployed anywhere. [The hosted backend plan](engineering/HOSTED_BACKEND_PLAN.md)
 lists what a hosted backend would need first (service identity, auth, rate
 limits, a hosted model).
 
@@ -562,3 +569,9 @@ The full rules are in [CLAUDE.md](../CLAUDE.md). In short:
   behaviour described in `docs/` or the README, update it in the same commit.
   Regenerate diagrams with `python3 docs/architecture/diagrams/source/diagrams.py`.
 - **No em dashes and no marketing language** in docs.
+- **Agent tool argument models carry no docstrings.** pydantic copies a class
+  docstring into the JSON schema the model sees, so a docstring there changes
+  agent behaviour. Explain these models with comments instead
+  (`agent/tools.py`).
+- **Push only `main`.** Never push tags or use `--all` or `--mirror`; a push to
+  `main` redeploys the static demo.

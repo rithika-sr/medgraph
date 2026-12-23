@@ -39,7 +39,7 @@ still show real data, real reasoning output and real agent behaviour.
 ## Alternatives considered
 
 - **Hosting the API and agent.** Needs authentication, rate limiting, a hosted
-  model and a service identity for Snowflake. Planned in `DEPLOYMENT.md`, not
+  model and a service identity for Snowflake. Planned in the hosted backend plan, not
   built.
 - **Runtime fallback to the snapshot.** Rejected because a reviewer could not
   tell whether they were seeing live or recorded data.

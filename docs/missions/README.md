@@ -13,7 +13,7 @@ was actually done and verified.
 | [04](MISSION_04_CLAIM_VERIFICATION.md) | Claim-level verification, evidence integrity and reliable agent responses | Complete locally; measured on dev only; not pushed |
 | [05A](MISSION_05A_RELIABILITY_RECOVERY.md) | Agent reliability recovery, question understanding, deterministic routing and knowledge retrieval | Implemented locally; recovered on dev by routing, model-assisted path incomplete; not pushed |
 | [05](MISSION_05_RETRIEVAL_AND_COMPOSITION.md) | Comparative retrieval, graph-enhanced knowledge discovery and compositional query execution | Implemented locally; measured on dev only, graph-enhanced BM25 served, dense evaluated not served; not pushed |
-| 06 to 11 | See [ROADMAP.md](../../ROADMAP.md) | Planned |
+| 06 to 11 | See [ROADMAP.md](../ROADMAP.md) | Planned |
 
 ## How a mission runs
 
@@ -23,7 +23,7 @@ was actually done and verified.
 2. **Review.** Open decisions in the roadmap are settled before code changes.
 3. **Implement** in small Conventional Commits, each with passing gates.
 4. **Verify** against the mission's acceptance tests and the shared criteria
-   in [ACCEPTANCE_CRITERIA.md](../../ACCEPTANCE_CRITERIA.md).
+   in [ACCEPTANCE_CRITERIA.md](../engineering/ACCEPTANCE_CRITERIA.md).
 5. **Record.** Append a "Record" section to the mission file: what changed,
    exact verification results, changed test expectations and why, anything
    not verified. Update `PROJECT_STATE.md` and `ENGINEERING_STATE.md`.

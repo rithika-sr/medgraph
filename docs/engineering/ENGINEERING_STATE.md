@@ -1,21 +1,21 @@
 # Engineering state
 
 The register of verified engineering findings. Established in
-[Mission 00](docs/missions/MISSION_00_BASELINE.md) on 2026-12-23 against
-commit `d7634b9`. Capability status is in [PROJECT_STATE.md](PROJECT_STATE.md);
-planned work is in [ROADMAP.md](ROADMAP.md).
+[Mission 00](../missions/MISSION_00_BASELINE.md) on 2026-12-23 against
+commit `d7634b9`. Capability status is in [PROJECT_STATE.md](../PROJECT_STATE.md);
+planned work is in [ROADMAP.md](../ROADMAP.md).
 
 Every finding lists its sources, the evidence that reproduces it, its impact,
 a severity, the intended remediation and how the fix will be verified. No
 finding was fixed in Mission 00.
 
-[Mission 01](docs/missions/MISSION_01_DATA_INTEGRITY.md) (2026-12-23) fully
+[Mission 01](../missions/MISSION_01_DATA_INTEGRITY.md) (2026-12-23) fully
 resolved F-01, F-02, F-04 and F-05, and partly resolved F-06 and F-07. It also
-added F-14. [Mission 04](docs/missions/MISSION_04_CLAIM_VERIFICATION.md)
+added F-14. [Mission 04](../missions/MISSION_04_CLAIM_VERIFICATION.md)
 resolved F-03 for the implemented claim types and added F-17, F-18 and F-19.
-[Mission 05A](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md) partly
+[Mission 05A](../missions/MISSION_05A_RELIABILITY_RECOVERY.md) partly
 resolved F-17, F-18 and F-19 and partly addressed F-08.
-[Mission 05](docs/missions/MISSION_05_RETRIEVAL_AND_COMPOSITION.md) improved
+[Mission 05](../missions/MISSION_05_RETRIEVAL_AND_COMPOSITION.md) improved
 F-18, resolved F-20 and added F-21 and F-22. Each finding has a **Status** line. The Mission 00 evidence below
 is kept as the before-state.
 
@@ -29,7 +29,7 @@ is kept as the before-state.
 
 ## Reproducing the evidence
 
-The scripts in [docs/evaluation/baseline/](docs/evaluation/baseline/) produce
+The scripts in [docs/evaluation/baseline/](../evaluation/baseline) produce
 the numbers below. Run them from `backend/`:
 
 ```bash
@@ -58,7 +58,7 @@ read-only role.
 | --- | --- | --- | --- |
 | F-01 | `DOCUMENTS` edges ignore what an article is about | High | Resolved, Mission 01 |
 | F-02 | `SUPERSEDES` edges ignore article subject; most R1 output rests on them | High | Resolved, Mission 01 |
-| F-03 | The agent's "grounded" label rests on an ID-only check | High | Resolved for nine claim types, Mission 04 (claim verifier; badge removed) |
+| F-03 | The agent's "grounded" label rests on an ID-only check | High | Resolved, Mission 04 (claim verifier; badge removed): nine claim types then, twelve since Mission 05A; five more are refused as uncheckable |
 | F-04 | Service procedures are isolated from the graph | Medium | Resolved, Mission 01 |
 | F-05 | Incident symptoms and work-order assignment ignore the domain | Medium | Resolved, Mission 01 |
 | F-06 | Article and procedure text is sampled generic sentences | Medium | Resolved: text Mission 01, per-record notice Mission 02 |
@@ -69,7 +69,7 @@ read-only role.
 | F-11 | Hosted live agent prerequisites are absent | High for hosting | Mission 11 |
 | F-12 | Reasoner profile and headline count need precise wording | Low | Mission 00 (docs) |
 | F-13 | pytest emits one benign warning | Low | Mission 10 |
-| F-14 | Snowflake held dataset v0 while the code generated v1 | Medium | Resolved, Mission 02: reloaded to v1 on 2026-12-23 ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
+| F-14 | Snowflake held dataset v0 while the code generated v1 | Medium | Resolved, Mission 02: reloaded to v1 on 2026-12-23 ([plan](SNOWFLAKE_RELOAD_PLAN.md)) |
 | F-15 | Revision notes announce changes the article text does not contain | Low | Mission 07 or dataset v2; stated in the Mission 03 answer keys |
 | F-16 | Question-corpus labels are not human-reviewed; one author for catalogue, data, seeds and rules | Medium for reported scores | Review packet and import tool ready (Mission 04); review not done |
 | F-17 | Verified claims are not checked for relevance to the question | Medium | Partly resolved (Mission 05A): structural relevance per claim; semantic relevance not checked |
@@ -185,7 +185,7 @@ read-only role.
   evidence and the dataset; the answer is rendered from supported claims only
   (ADR 0007). The seven crafted answers above are regression cases: the six
   unsupported ones are now rejected and the correct control is accepted
-  ([MISSION00_REGRESSION.md](docs/evaluation/verification/MISSION00_REGRESSION.md)).
+  ([MISSION00_REGRESSION.md](../evaluation/verification/MISSION00_REGRESSION.md)).
   The "grounded" badge is gone from the agent page; the API field keeps its
   ID-only meaning. Not covered: paraphrase, causal, temporal, recommendation
   and document-change claims (withheld), and relevance (F-17).
@@ -262,7 +262,7 @@ read-only role.
 - **Severity:** Medium.
 - **Sources:** `api/app.py` (`knowledge_graph()` hard-codes
   `generate_dataset(seed=42)`), `load_snowflake.py` (`load_all(seed)` accepts
-  any seed), [ADR 0004](docs/adr/0004-two-read-paths-from-one-seed.md),
+  any seed), [ADR 0004](../adr/0004-two-read-paths-from-one-seed.md),
   `tests/test_api.py` (live tests compare row counts only).
 - **Evidence:** `drift.py` on 2026-12-23: relationships 85 and 85, articles 25
   and 25, with identical SHA-256 fingerprints in Snowflake and the generator.
@@ -351,8 +351,8 @@ read-only role.
 ## F-11: Hosted live agent prerequisites are absent
 
 - **Severity:** High for hosting; not a defect of the local project.
-- **Sources:** `api/app.py`, [DEPLOYMENT.md](DEPLOYMENT.md),
-  [docs/security/HOSTED_LIVE_AGENT.md](docs/security/HOSTED_LIVE_AGENT.md).
+- **Sources:** `api/app.py`, [hosted backend plan](HOSTED_BACKEND_PLAN.md),
+  [docs/security/HOSTED_LIVE_AGENT.md](../security/HOSTED_LIVE_AGENT.md).
 - **Evidence:** No authentication, no rate limiting, a hard-coded CORS origin,
   password authentication to Snowflake, no deadline propagation (F-08), no
   observability (F-09), and tool results passed to the model unfiltered.
@@ -383,7 +383,7 @@ read-only role.
   substantive part of the output.
 - **Remediation:** Corrected in Mission 00: `SYSTEM_DESIGN.md` and ADR 0001
   now state the fixpoint result. The reasoner profile is documented in
-  [docs/evaluation/REASONER_PROFILE.md](docs/evaluation/REASONER_PROFILE.md).
+  [docs/evaluation/REASONER_PROFILE.md](../evaluation/REASONER_PROFILE.md).
   Future rules must add a fixpoint test.
 - **Verification:** `reasoner_profile.py` output matches the documented
   numbers.
@@ -407,10 +407,11 @@ read-only role.
   differ (see the reload plan).
 - **Impact:** A local live run mixes v1 graph facts with v0 titles and
   assignments. Live API tests and live screenshots are not valid v1 evidence
-  until the reload. The static demo is built from v1 and is unaffected. The
-  hosted demo still serves the v0 snapshot because it has not been redeployed.
+  until the reload. The static demo is built from v1 and is unaffected. At the
+  time the hosted demo still served the v0 snapshot; it has served v1 since
+  the MVP release on 2026-12-23.
 - **Remediation:** Reload per
-  [SNOWFLAKE_RELOAD_PLAN.md](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md) after
+  [SNOWFLAKE_RELOAD_PLAN.md](SNOWFLAKE_RELOAD_PLAN.md) after
   explicit authorization.
 - **Verification:** `uv run python -m medgraph.reconcile --source snowflake`
   exits 0, then the live suite passes.
@@ -463,7 +464,7 @@ read-only role.
 - **Severity:** Medium. An answer can consist only of true, supported claims
   that do not answer the question.
 - **Evidence:** Mission 04 offline live run
-  ([live_dev_run_offline.json](docs/evaluation/verification/live_dev_run_offline.json)).
+  ([live_dev_run_offline.json](../evaluation/verification/live_dev_run_offline.json)).
   QC-00341 "Where is CT Scanner Model CX-80?": the model invented SYS-084,
   looked it up, and the verified answer is "SYS-084 was not found in the
   dataset." It is true, and the run counts as a behaviour match, but it is

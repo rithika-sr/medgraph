@@ -1,35 +1,25 @@
 # Project state
 
-What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: MVP release checkpoint, 2026-12-23. The
-release checkpoint added the Questions page (demand, coverage, recurring
-needs, predefined intents and embedding clusters, from the demand split
-only), the measured results on How it works, recorded gap and
-withheld-claim agent runs, current screenshots and a video script; no new
-engineering mission. The Mission 00 to 05 and release commits are local on
-`main` and not pushed; `origin/main` and the hosted demo are still at
-`d7634b9` until the release push. The owner approved publishing the full
-history (2026-12-23), so bench-v1, including the heldout and challenge
-annotations, becomes a public evaluation and regression set, not a blind one
-([protocol 1a](docs/evaluation/EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)).
-Mission 05 compared lexical, dense, hybrid and
-graph-enhanced retrieval on dev, made `search_knowledge` rank with
-graph-enhanced BM25, and added typed composed graph queries for two-hop and
-comparison questions; it read Snowflake (read-only) and did not change it.
-Mission 05A added question understanding, entity
-resolution, deterministic routing for clear questions and BM25 retrieval over
-article and procedure sections; it read Snowflake (read-only) for live runs and
-did not change it. Mission 04 added claim-level verification of agent
-answers; it read Snowflake (read-only) for one live run and did not change
-it. Mission 03 added a synthetic question corpus and
-frozen evaluation sets. Mission 02 is complete for local
-engineering and for live Snowflake verification; Snowflake was reloaded to v1
-on 2026-12-23 with the owner's authorization.
+What MedGraph is today, what has been verified, and how. Last update:
+2026-12-23, after the MVP release.
 
-- Findings with evidence: [ENGINEERING_STATE.md](ENGINEERING_STATE.md)
+**Current state.** `main` is public on GitHub, and the static demo at
+<https://medgraph-sand.vercel.app> serves dataset v1 (fingerprint
+`44b905ca…`) from the committed snapshot, with no backend. The live stack
+(API, Snowflake source or offline copy, local model) runs on a developer
+machine. Snowflake holds dataset v1 and is read through the SELECT-only
+role. bench-v1, including its heldout and challenge annotations, is public in
+the repository history, so it is an evaluation and regression set, not a
+blind one ([protocol 1a](evaluation/EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)).
+
+The capability table below is current. The verification sections after it
+are dated records from each mission, kept as evidence; numbers in them
+describe the code at that point.
+
+- Findings with evidence: [ENGINEERING_STATE.md](engineering/ENGINEERING_STATE.md)
 - Planned work: [ROADMAP.md](ROADMAP.md)
-- Definition of done: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md)
-- Mission records: [docs/missions/](docs/missions/)
+- Definition of done: [ACCEPTANCE_CRITERIA.md](engineering/ACCEPTANCE_CRITERIA.md)
+- Mission records: [docs/missions/](missions)
 
 This file describes the **current implementation only**. The target
 architecture for MedGraph 2.0 is in the roadmap and is not implemented.
@@ -68,22 +58,39 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Knowledge retrieval (BM25 over sections) and `search_knowledge` | Implemented (Mission 05A); graph-enhanced ranking (Mission 05) | `tests/test_retrieval.py`, `tests/test_retrieval_methods.py`; 150 dev questions, runtime protocol: BM25 MRR 0.746, served BM25 + graph 0.956 (dev only; two mechanisms designed on dev) |
 | Dense and hybrid retrieval (`nomic-embed-text:v1.5` through local Ollama, RRF) | Implemented and evaluated, not served (Mission 05, ADR 0009) | Dense MRR 0.818, hybrid 0.793; with graph signals 0.970 and 0.960, within the interval of BM25 + graph; `python -m medgraph.retrieval.dense check` |
 | Composed graph queries (traverse, compare relations, compare attribute) | Implemented (Mission 05) | `tests/test_router.py`; regression RG-17, RG-18, RG-20 to RG-25 routed and matched |
-| Structural relevance and completeness of answers | Implemented (Mission 05A), structural only | `understanding/relevance.py`; cannot judge meaning (F-17) |
-| Claim-level verification of agent answers (9 claim types, evidence ledger, template rendering) | Implemented | `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 61 of 61 claim statuses; dev 502 items, 0 false accepts (deterministic). Relevance not checked (F-17) |
+| Structural relevance and completeness of answers | Implemented (Mission 05A), structural only | `understanding/relevance.py`: each supported claim is core, supporting or off-question by entity, predicate, direction, class and section; off-question claims are not rendered. Semantic relevance is not judged (F-17) |
+| Claim-level verification of agent answers (12 claim types checked by deterministic rules, 5 more recognized and refused; evidence ledger; template rendering) | Implemented | `verification/contracts.py`; `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 61 of 61 claim statuses (55 cases, refreshed 2026-12-23); dev 502 items, 0 false accepts (deterministic) |
 | Agent with claim verification against the local model | Live verified on dev questions (Missions 04, 05A and 05) | Mission 05, 3 runs offline and Snowflake: 26 of 26, all routed, 0 model calls, 0 unsupported claims shown; regression suite 25 of 25. Model path alone: 17 of 26 in two runs (05A: 14) (F-18) |
 | Agent against the local model | Live verified (Missions 02, 04, 05A) | Mission 02: 8 of 8 live LLM tests. Mission 04: 5 of 8. Mission 05A: 8 of 8 in 4 runs, all routed, so the suite no longer exercises the model (F-19) |
-| Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs in the old contract. The local v1 snapshot has 7 runs re-recorded on 2026-12-23 in `agent-response/3` (6 direct queries, 1 model-assisted); a test replays recorded tool calls and re-verifies the recorded claims |
-| Static snapshot generator | Implemented | Regenerated for v1; `test_snapshot.py` checks freshness |
+| Agent on the hosted demo | Recorded demonstration | 10 runs recorded on 2026-12-23 in `agent-response/3`: 8 fixed graph routes with 0 model calls, 2 model-assisted (`qwen2.5:7b`, 2 and 3 calls; one withholds an invalid claim). Each is labelled recorded and by execution path; a test replays the recorded tool calls and re-verifies the claims |
+| Static snapshot generator | Implemented | `medgraph.snapshot`; `test_snapshot.py` checks freshness and the allowed extra files (`insights.json`, `evaluation.json`) |
 | Web app, live mode | Locally verified (Mission 02) | Footer "API connected", dataset v1 verified (snowflake); KA-001 shows v1 text and the synthetic notice |
-| Web app, static mode on Vercel | Live verified (v0) | Serves the v0 snapshot; not redeployed in Mission 01 |
-| Web app, static mode with v1 | Locally verified | Static production build on 2026-12-23 (Mission 02): article and procedure notices, 3 recorded runs, no calls to port 8000 |
+| Web app, static mode on Vercel | Live verified (2026-12-23) | Deployed from `main`; every route returns 200, no reference to localhost, dataset v1; 207 heldout and challenge questions, corpus IDs and answer keys absent from pages, scripts and snapshot files |
 | Synthetic notice on article and procedure pages | Implemented, locally verified | Mission 02; static build |
-| Docker image and compose file | Implemented, not verified | `DEPLOYMENT.md` states it has not been built; not built in this mission |
+| Question intelligence page (`/questions`): demand, coverage, recurring needs, predefined intents, embedding clusters | Implemented, live verified on the static demo | `medgraph.insights` builds `insights.json` from the demand split only; 480 records, 141 needs, 57 clusters (`data/indexes/clusters/`); `tests/test_insights.py` checks counts, freshness and that no protected IDs or answer-key fields are published |
+| Retrieval and end-to-end results on How it works | Implemented | `evaluation.json` from run `20261223T205758Z-8ac39d9` and end-to-end run `20261223T211127Z-8e57f0c`; dev split only |
+| Docker image and compose file | Implemented, not verified | the hosted backend plan states it has not been built; not built in this mission |
 | Frontend automated tests | Planned | None exist (F-10) |
 | Hosted live agent | Planned | Requirements in `docs/security/HOSTED_LIVE_AGENT.md` |
-| MedGraph 2.0 capabilities (retrieval, coverage) | Planned | `ROADMAP.md` |
+| Remaining roadmap missions (06 onward) | Planned | [ROADMAP.md](ROADMAP.md) |
 
-## Verification results, Mission 05 (2026-12-23)
+## Historical verification records
+
+Each section below was written at the end of its mission and is kept as
+evidence. Counts in it reflect the code at that point.
+
+### MVP release (2026-12-23)
+
+| Check | Result | Label |
+| --- | --- | --- |
+| `cd backend && uv run --offline pytest -q` | 591 passed, 23 skipped | deterministic, mocked model |
+| `npm run lint`, static `npm run build` | pass | deterministic |
+| corpus check, manifest check, validation seed 42, insights check | 0 violations, identical rebuild, up to date | deterministic |
+| Verification benchmark, refreshed with `--write` | 61 of 61 claim statuses, 55 cases | deterministic |
+| Deployed demo (Vercel, from `main`) | every route 200; dataset v1; no localhost; no protected questions, corpus IDs or answer keys in pages, scripts or snapshot files | live |
+| Demo scenarios: question intelligence, IP-3 gap, PART-0004 proof, fixed-route answer, withheld claim, retrieval results, phone layout | inspected on the deployed site | manual, scenarios only |
+
+### Verification results, Mission 05 (2026-12-23)
 
 | Check | Result | Label |
 | --- | --- | --- |
@@ -101,12 +108,12 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | `MEDGRAPH_LLM_IT=1 uv run pytest -k live ...`, offline | 8 passed (all routed) | live model |
 | `cd web && npm run lint && npm run build` | Pass | deterministic |
 
-Details: [Mission 05 record](docs/missions/MISSION_05_RETRIEVAL_AND_COMPOSITION.md),
-[retrieval report](docs/evaluation/retrieval/REPORT.md),
-[end-to-end runs](docs/evaluation/end_to_end/README.md). All on dev; not a
+Details: [Mission 05 record](missions/MISSION_05_RETRIEVAL_AND_COMPOSITION.md),
+[retrieval report](evaluation/retrieval/REPORT.md),
+[end-to-end runs](evaluation/end_to_end/README.md). All on dev; not a
 blind benchmark.
 
-## Verification results, Mission 05A (2026-12-23)
+### Verification results, Mission 05A (2026-12-23)
 
 | Check | Result | Label |
 | --- | --- | --- |
@@ -124,11 +131,11 @@ blind benchmark.
 | `cd web && npm run lint && npm run build` | Pass; static-mode build also passes | deterministic |
 | Static build in a browser | 7 recorded runs show route, claims and coverage; no calls to port 8000 | recorded demonstration |
 
-Details are in the [Mission 05A record](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md)
-and the [reliability report](docs/evaluation/reliability/REPORT.md). All
+Details are in the [Mission 05A record](missions/MISSION_05A_RELIABILITY_RECOVERY.md)
+and the [reliability report](evaluation/reliability/REPORT.md). All
 scores are on dev, against rule-derived keys that no human has reviewed.
 
-## Verification results, Mission 04 (2026-12-23)
+### Verification results, Mission 04 (2026-12-23)
 
 | Check | Result | Label |
 | --- | --- | --- |
@@ -145,10 +152,10 @@ scores are on dev, against rule-derived keys that no human has reviewed.
 | Static build in a browser (port 3100) | Recorded runs render with status, verified claims and withheld claims; no console warnings | recorded demonstration |
 | Live web page against the running API on port 8000 | The API process predates Mission 04; the page rejects its old response with a clear contract error | live (contract check) |
 
-Details are in the [Mission 04 record](docs/missions/MISSION_04_CLAIM_VERIFICATION.md)
-and the [verification report](docs/evaluation/verification/VERIFICATION_REPORT.md).
+Details are in the [Mission 04 record](missions/MISSION_04_CLAIM_VERIFICATION.md)
+and the [verification report](evaluation/verification/VERIFICATION_REPORT.md).
 
-## Verification results, Mission 03 (2026-12-23)
+### Verification results, Mission 03 (2026-12-23)
 
 | Check | Result |
 | --- | --- |
@@ -159,9 +166,9 @@ and the [verification report](docs/evaluation/verification/VERIFICATION_REPORT.m
 | `cd web && npm run lint && npm run build` | Pass (web not changed) |
 | Live suites | Not run: Mission 03 does not touch Snowflake or the agent |
 
-Details are in the [Mission 03 record](docs/missions/MISSION_03_QUESTION_CORPUS.md).
+Details are in the [Mission 03 record](missions/MISSION_03_QUESTION_CORPUS.md).
 
-## Verification results, Mission 02 (2026-12-23)
+### Verification results, Mission 02 (2026-12-23)
 
 | Check | Result |
 | --- | --- |
@@ -177,9 +184,9 @@ Details are in the [Mission 03 record](docs/missions/MISSION_03_QUESTION_CORPUS.
 | `uv run python -m medgraph.reconcile --source snowflake` after the reload | `ready`, exit 0 |
 | `MEDGRAPH_SNOWFLAKE_IT=1 uv run pytest -q -rs` | 313 passed, 8 skipped (live LLM tests) |
 
-Details are in the [Mission 02 record](docs/missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
+Details are in the [Mission 02 record](missions/MISSION_02_CANONICAL_KNOWLEDGE.md).
 
-## Verification results, Mission 01 (2026-12-23)
+### Verification results, Mission 01 (2026-12-23)
 
 | Check | Result |
 | --- | --- |
@@ -190,9 +197,9 @@ Details are in the [Mission 02 record](docs/missions/MISSION_02_CANONICAL_KNOWLE
 | `uv run python -m medgraph.manifest --compare-snowflake` (logic; read-only) | Snowflake equals v0, not v1 (F-14) |
 | Live Snowflake and live LLM suites | Not run: wrong dataset in Snowflake; Ollama not running |
 
-Details are in [Mission 01, section 12](docs/missions/MISSION_01_DATA_INTEGRITY.md#12-implementation-record).
+Details are in [Mission 01, section 12](missions/MISSION_01_DATA_INTEGRITY.md#12-implementation-record).
 
-## Verification results, Mission 00 (2026-12-23)
+### Verification results, Mission 00 (2026-12-23)
 
 All commands were run on the baseline commit with no local changes.
 
@@ -213,7 +220,6 @@ All commands were run on the baseline commit with no local changes.
 
 ## Not verified
 
-- The hosted demo with v1 and the Mission 05A agent page (not redeployed).
 - Retrieval and answer quality on held-out or challenge questions: not run.
   Mission 05 results are dev only, and two graph mechanisms were designed on
   dev.

@@ -59,11 +59,13 @@ production and makes no compliance claims.
 
 ## Agent
 
-- The model can only call five tools. They are read-only, validate their
-  arguments, and accept no SQL or free-form queries.
-- Model output is not trusted. Every entity ID in a final answer must appear
-  in a tool result from the same run, or the answer is withheld. See
-  [ADR 0002](../adr/0002-grounding-check-in-code.md).
+- The model can only call six tools. They are read-only, validate their
+  arguments, and accept no SQL or graph query language; search tools take
+  plain words only.
+- Model output is not trusted. Every claim in an answer is checked against
+  tool results from the same run and the dataset, and claims that fail are
+  withheld. See [ADR 0002](../adr/0002-grounding-check-in-code.md) and
+  [ADR 0007](../adr/0007-claim-level-verification.md).
 - The default model runs locally through Ollama, so questions are not sent to
   a third party unless `LLM_BASE_URL` is changed.
 
@@ -77,15 +79,15 @@ production and makes no compliance claims.
 ## Known gaps
 
 These are acceptable for a local project and would need work before any
-hosted live deployment. [`DEPLOYMENT.md`](../../DEPLOYMENT.md) has a plan.
+hosted live deployment. The [hosted backend plan](../engineering/HOSTED_BACKEND_PLAN.md) covers it.
 
 - No authentication or rate limiting on any route, including `POST /agent`.
 - The API connects with a user and password from `.env`, not a service user
   with key-pair authentication.
 - The CORS origin is hard-coded.
-- Claim verification (Mission 04) checks nine claim types against the tool
-  results and the dataset; other claim types are withheld, and relevance to
-  the question is not checked (F-17). See
+- Claim verification checks twelve claim types against the tool results and
+  the dataset; other claim types are withheld. Relevance to the question is
+  checked structurally, not semantically (F-17). See
   [AGENT_THREAT_MODEL.md](AGENT_THREAT_MODEL.md).
 - There is no dependency vulnerability scanning in CI.
 - Prompt injection through data is tested with fixtures isolated from the

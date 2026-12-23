@@ -4,7 +4,8 @@ The hosted demo is the `web/` app in **static mode**. It reads a built-in JSON
 snapshot of the synthetic data (`web/public/snapshot/`), so it needs no backend,
 no Snowflake and no credentials. The explorer, entity pages, search and the
 reasoning view all work. The agent needs a local model, so the hosted Agent
-page says so and shows three recorded example runs, labelled as recordings.
+page says so and shows ten recorded example runs, each labelled as a
+recording and as a fixed graph route or model-assisted.
 
 ## Import settings
 

@@ -2,7 +2,7 @@
 
 How a mission, and later a release, is accepted. Mission-specific acceptance
 tests live in each mission specification under
-[docs/missions/](docs/missions/); this file holds the criteria every mission
+[docs/missions/](../missions); this file holds the criteria every mission
 shares.
 
 ## 1. Every mission
@@ -25,7 +25,7 @@ A mission is done only when all of these hold.
 - Live suites (`MEDGRAPH_SNOWFLAKE_IT=1`, `MEDGRAPH_LLM_IT=1`) are run when the
   mission touches Snowflake or the agent. If a live suite cannot run, the
   mission record says so and the capability stays at its previous status in
-  [PROJECT_STATE.md](PROJECT_STATE.md).
+  [PROJECT_STATE.md](../PROJECT_STATE.md).
 - New behaviour has tests that fail without the change.
 
 **Data**
@@ -121,7 +121,7 @@ A mission is done only when all of these hold.
 ## 3. Release of a hosted live agent (not yet planned for a date)
 
 Before any live agent is reachable from the internet, every requirement in
-[docs/security/HOSTED_LIVE_AGENT.md](docs/security/HOSTED_LIVE_AGENT.md) is
+[docs/security/HOSTED_LIVE_AGENT.md](../security/HOSTED_LIVE_AGENT.md) is
 implemented and tested, including:
 
 - authentication on every route that reaches Snowflake or a model;

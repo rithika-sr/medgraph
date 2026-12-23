@@ -1,5 +1,5 @@
 #!/bin/sh
-# Block AI-attribution text in commit messages (see CLAUDE.md, section 2).
+# Block AI-attribution text in commit messages (see CLAUDE.md, Git workflow).
 # Case-insensitive. Comment lines and anything below a verbose scissors line
 # are ignored, since Git strips them from the final message.
 

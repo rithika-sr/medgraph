@@ -1,7 +1,7 @@
 # System design
 
 This document describes how MedGraph is built, using the diagrams in
-[`diagrams/`](diagrams/). Each diagram is an SVG generated from
+[`diagrams/`](diagrams). Each diagram is an SVG generated from
 [`diagrams/source/diagrams.py`](diagrams/source/diagrams.py) (standard library
 Python, no dependencies). To change a diagram, edit that file and run:
 
@@ -212,7 +212,7 @@ came from a tool; kept from Mission 00). The model's draft is kept internally
 but not returned. The API maps a timeout to 504 and an unreachable or failing
 model to 503.
 
-The five tools are:
+The six tools are:
 
 | Tool | Reads from | Arguments |
 | --- | --- | --- |
@@ -221,6 +221,7 @@ The five tools are:
 | `list_entities` | repository (Snowflake) | `class_name`, `limit` up to 20 |
 | `reason_about` | knowledge graph | `class_name`, `entity_id` |
 | `get_relationship` | knowledge graph | `class_name`, `entity_id`, `predicate` (enum of the 16 object properties), `direction` (outgoing, incoming or both) |
+| `search_knowledge` | section index over articles and procedures, ranked by BM25 plus graph signals (ADR 0009) | `query`, optional `entity_id`, `document_types`, `include_superseded`, `limit` up to 10 |
 
 [ADR 0002](../adr/0002-grounding-check-in-code.md) records the tool design;
 [ADR 0007](../adr/0007-claim-level-verification.md) records claim-level
@@ -250,16 +251,17 @@ an error state. The static build makes no API calls.
 Deployment steps are in
 [`../engineering/DEPLOY_VERCEL.md`](../engineering/DEPLOY_VERCEL.md). A plan for
 a hosted live backend, not implemented, is in
-[`../../DEPLOYMENT.md`](../../DEPLOYMENT.md).
+the [hosted backend plan](../engineering/HOSTED_BACKEND_PLAN.md).
 
 ## 8. Known constraints
 
 - The reasoner covers transitivity, inverses and subclass typing only, in one
   pass. There are no property chains, cardinality or disjointness inferences,
   and no inference from domains or ranges.
-- Claim verification covers nine claim types; paraphrase, causal, temporal,
-  recommendation and document-change claims are withheld, not checked.
-  Whether verified claims answer the question is not checked (F-17).
+- Claim verification checks twelve claim types; paraphrase, causal, temporal,
+  recommendation and document-change claims are refused and withheld, not
+  checked. Relevance to the question is checked structurally (entity,
+  predicate, direction, class, section), not semantically (F-17).
 - The agent is single-turn, with no conversation memory.
 - The live API has no authentication and allows one origin. It is meant for
   local use.

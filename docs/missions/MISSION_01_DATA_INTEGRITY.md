@@ -2,7 +2,7 @@
 
 - **Status:** Approved 2026-12-23. Implemented 2026-12-23 in local commits (not pushed). The Snowflake reload awaits authorization.
 - **Addresses:** F-01, F-02, F-04, F-05, F-06 in
-  [ENGINEERING_STATE.md](../../ENGINEERING_STATE.md).
+  [ENGINEERING_STATE.md](../engineering/ENGINEERING_STATE.md).
 
 ## 0. Approved decisions and conditions
 
