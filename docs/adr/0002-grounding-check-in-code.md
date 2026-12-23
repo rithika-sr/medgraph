@@ -1,6 +1,6 @@
 # ADR 0002: Enforce agent grounding in code, through typed read-only tools
 
-- Status: Accepted
+- Status: Accepted. Point 3 superseded by ADR 0007 (Mission 04).
 - Recorded: 2026-12-23, after the fact.
 
 ## Context
