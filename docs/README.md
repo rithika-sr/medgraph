@@ -55,6 +55,7 @@ generated from [architecture/diagrams/source/diagrams.py](architecture/diagrams/
 | `07-deployment.svg` | Live and static modes |
 | `08-trust-boundaries.svg` | Validation, secrets and permissions |
 | `09-claim-verification.svg` | Evidence ledger, verifier and rendering for agent answers |
+| `10-routing.svg` | Deterministic-first routing: QuestionSpec, routes, model-assisted loop, relevance (Mission 05A) |
 
 ## Other files at the repository root
 
