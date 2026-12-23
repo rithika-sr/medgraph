@@ -16,10 +16,21 @@ evaluation annotations. Each can be switched on alone for ablation:
 - ``version``: superseded revisions are excluded unless the question asks
   about versions or replacements (``intent == "versions"`` or the
   ``med:supersedes`` relation). Exclusions are listed.
+- ``lineage``: a document the question names by ID comes first, preceded by
+  its current revision(s) found along ``supersedes``; a named superseded
+  document stays eligible even under the version policy, since the question
+  is about it. Other superseded revisions stay excluded.
+- ``doc_class``: when the question asks for an article or a procedure (the
+  ontology classes ``KnowledgeArticle`` and ``ServiceProcedure``), documents
+  of that class move ahead of the others inside each group, in base order.
 - ``expand``: one hop along ``dependsOn``, outgoing only, from a single
   resolved part, at most ``EXPAND_LIMIT`` documents, placed after the target
   documents. A dependency does not make its documents relevant; this is the
   mechanism most likely to hurt, and it is measured separately.
+
+``lineage`` and ``doc_class`` were added after the first recorded run, from
+its dev failures (named-document questions and "newest article on X"
+questions); their dev numbers are therefore optimistic.
 
 Graph expansion here only orders documents. It asserts and infers nothing,
 and adds no fact to the graph or to the evidence ledger.
@@ -27,11 +38,13 @@ and adds no fact to the graph or to the evidence ledger.
 
 from __future__ import annotations
 
+import re
+from collections import deque
 from typing import Any, Literal
 
 from medgraph.retrieval.contracts import (Exclusion, Provenance, Query, RetrievalResult, Retriever, RetrievalRun,
                                           Scope, in_scope)
-from medgraph.understanding.knowledge import KnowledgeIndex
+from medgraph.understanding.knowledge import DOCUMENT_CLASSES, KnowledgeIndex
 
 EntityMode = Literal["filter", "promote"] | None
 EXPAND_LIMIT = 3
@@ -56,6 +69,43 @@ def targets(spec: Any, knowledge: KnowledgeIndex) -> tuple[set[str], list[str], 
     return out, paths, None
 
 
+ARTICLE_RE = re.compile(r"\barticles?\b", re.IGNORECASE)
+PROCEDURE_RE = re.compile(r"\bprocedures?\b", re.IGNORECASE)
+
+
+def requested_class(text: str) -> str | None:
+    """The document class a question asks for, when it names exactly one of the two."""
+    article, procedure = bool(ARTICLE_RE.search(text)), bool(PROCEDURE_RE.search(text))
+    if article != procedure:
+        return "KnowledgeArticle" if article else "ServiceProcedure"
+    return None
+
+
+def named_documents(spec: Any, knowledge: KnowledgeIndex) -> list[str]:
+    return sorted({r.entity_id for r in spec.references
+                   if r.status == "resolved" and r.entity_id and knowledge.classes.get(r.entity_id) in DOCUMENT_CLASSES})
+
+
+def supersedes_chain(knowledge: KnowledgeIndex, old: str, new: str) -> tuple[str, ...]:
+    """The supersedes steps from ``new`` back to ``old`` (shortest), as "NEW med:supersedes OLD" strings."""
+    prev: dict[str, str | None] = {old: None}
+    todo = deque([old])
+    while todo:
+        d = todo.popleft()
+        if d == new:
+            break
+        for nxt in sorted(knowledge.documents[d].superseded_by):
+            if nxt not in prev:
+                prev[nxt] = d
+                todo.append(nxt)
+    steps: list[str] = []
+    d = new
+    while prev.get(d) is not None:
+        steps.append(f"{d} med:supersedes {prev[d]}")
+        d = prev[d]  # type: ignore[assignment]
+    return tuple(reversed(steps))
+
+
 def asks_about_versions(spec: Any) -> bool:
     """Whether superseded revisions are wanted: a versions question or a question about replacement."""
     return spec.requested.intent == "versions" or spec.requested.predicate == "med:supersedes"
@@ -68,17 +118,20 @@ def _about_edge(knowledge: KnowledgeIndex, doc_id: str, part: str) -> str:
 
 class GraphRetriever:
     def __init__(self, base: Retriever, *, entity: EntityMode = None, associate: bool = False,
-                 version: bool = False, expand: bool = False) -> None:
+                 version: bool = False, expand: bool = False, lineage: bool = False, doc_class: bool = False) -> None:
         self.base, self.entity, self.associate, self.version, self.expand = base, entity, associate, version, expand
+        self.lineage, self.doc_class = lineage, doc_class
         self.knowledge: KnowledgeIndex = base.knowledge  # type: ignore[attr-defined]
         parts = [f"entity={entity}"] + [n for n, on in (("associate", associate), ("version", version),
-                                                        ("expand", expand)) if on]
+                                                        ("expand", expand), ("lineage", lineage),
+                                                        ("doc_class", doc_class)) if on]
         self.name = f"graph[{','.join(parts)}]({base.name})"
         self.fingerprint = f"{self.name}/{base.fingerprint[:12]}"  # type: ignore[attr-defined]
 
     def describe(self) -> dict[str, Any]:
         return {"method": self.name, "base": self.base.describe(), "entity": self.entity,
                 "associate": self.associate, "version": self.version, "expand": self.expand,
+                "lineage": self.lineage, "doc_class": self.doc_class,
                 "expand_edge": "med:dependsOn, outgoing, depth 1, asserted only", "expand_limit": EXPAND_LIMIT,
                 "index_fingerprint": self.fingerprint}
 
@@ -94,13 +147,41 @@ class GraphRetriever:
             include_superseded = False
         scope = Scope(scope.entity_id, include_superseded)
         allowed, excluded = in_scope(k, scope)
+        named = named_documents(spec, k) if self.lineage else []
+        if named:  # a document the question names stays eligible, superseded or not
+            allowed |= set(named)
+            excluded = [e for e in excluded if e.document_id not in named]
         tparts, tpaths, single = targets(spec, k) if (self.entity or self.associate or self.expand) else (set(), [], None)
         about = {d for d in allowed if k.documents[d].about & tparts}
         if self.entity == "filter" and tparts:
             excluded += [Exclusion(d, "not about the equipment the question names") for d in sorted(allowed - about)]
             allowed = about
-        base = self.base.retrieve(query, scope, BASE_DEPTH)
+        base = self.base.retrieve(query, Scope(scope.entity_id, True) if named else scope, BASE_DEPTH)
         results = [r for r in base.results if r.document_id in allowed]
+        best = {}
+        for r in results:
+            best.setdefault(r.document_id, r)
+
+        def placed(doc_id: str, provenance: Provenance) -> RetrievalResult:
+            """The document's best retrieved section, or its first section with score 0 when not retrieved."""
+            doc = k.documents[doc_id]
+            prior = best.get(doc_id)
+            label, text = (prior.section, prior.passage) if prior else doc.sections[0]
+            return RetrievalResult(doc_id, label, text, 0, prior.score if prior else 0.0, self.name, doc.current,
+                                   doc.published_on, (prior.provenance if prior else []) + [provenance])
+
+        lineage_block: list[RetrievalResult] = []
+        for n in named:
+            order = [d.id for d in sorted(k.current_of(n), key=lambda d: (d.published_on or "", d.id), reverse=True)]
+            order += [n] if n not in order else []
+            for d in order:
+                if d in {r.document_id for r in lineage_block} or d not in allowed:
+                    continue
+                path = (f"{n} named in the question",) + (supersedes_chain(k, n, d) if d != n else ())
+                why = "the named document" if d == n else "the current revision of the named document"
+                lineage_block.append(placed(d, Provenance("document_lineage", why, path)))
+        taken = {r.document_id for r in lineage_block}
+        results = [r for r in results if r.document_id not in taken]
 
         def tag(r: RetrievalResult) -> RetrievalResult:
             part = sorted(k.documents[r.document_id].about & tparts)[0]
@@ -140,7 +221,15 @@ class GraphRetriever:
                                                     [Provenance("graph_expansion", "a part the named part depends on",
                                                                 path)]))
             rest = [r for r in rest if r.document_id not in {e.document_id for e in expanded}]
-        ordered = first + added + expanded + rest
+        wanted = requested_class(spec.text) if self.doc_class else None
+        if wanted is not None:
+            def by_class(block: list[RetrievalResult]) -> list[RetrievalResult]:
+                hits = [r for r in block if k.documents[r.document_id].class_name == wanted]
+                for r in hits:
+                    r.provenance = r.provenance + [Provenance("class_context", f"a {wanted}, the class asked for")]
+                return hits + [r for r in block if k.documents[r.document_id].class_name != wanted]
+            first, added, expanded, rest = by_class(first), by_class(added), by_class(expanded), by_class(rest)
+        ordered = lineage_block + first + added + expanded + rest
         out = []
         for i, r in enumerate(ordered[:limit], start=1):
             r.rank, r.method = i, self.name

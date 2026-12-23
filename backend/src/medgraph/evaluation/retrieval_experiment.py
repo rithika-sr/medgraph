@@ -197,6 +197,10 @@ def build_methods(dense: bool) -> tuple[dict[str, Any], dict[str, Any]]:
         methods[f"{prefix}+version+entity_promote"] = g(base, entity="promote", version=True)
         methods[f"{prefix}+version+entity_promote+associate"] = g(base, entity="promote", associate=True,
                                                                    version=True)
+        methods[f"{prefix}+version+entity_promote+lineage"] = g(base, entity="promote", version=True, lineage=True)
+        methods[f"{prefix}+version+entity_promote+lineage+doc_class"] = g(base, entity="promote", version=True,
+                                                                           lineage=True, doc_class=True)
+        methods[f"{prefix}+version+lineage+doc_class"] = g(base, version=True, lineage=True, doc_class=True)
         if expand:
             methods[f"{prefix}+version+entity_promote+associate+expand"] = g(base, entity="promote", associate=True,
                                                                               version=True, expand=True)
@@ -249,8 +253,9 @@ def run(dense: bool) -> dict[str, Any]:
         embed_ms = []
         for r in pop + gaps:
             t = time.perf_counter()
-            methods["dense"].query_vector(_query_text(specs[r["question_id"]]))
+            vector = methods["dense"].query_vector(_query_text(specs[r["question_id"]]))
             embed_ms.append((time.perf_counter() - t) * 1000)
+            methods["dense_document"]._queries[_query_text(specs[r["question_id"]]).strip()] = vector
         costs["query_embedding_ms"] = {"median": round(statistics.median(embed_ms), 2),
                                        "p95": round(sorted(embed_ms)[int(0.95 * len(embed_ms)) - 1], 2),
                                        "queries": len(embed_ms)}
@@ -270,7 +275,8 @@ def run(dense: bool) -> dict[str, Any]:
                 if protocol == "runtime":
                     latencies[name].append((time.perf_counter() - t) * 1000)
                     kinds = {p.kind for x in out.results[:5] for p in x.provenance}
-                    effects[name].update(k for k in kinds if k in ("entity_association", "graph_expansion"))
+                    effects[name].update(k for k in kinds if k in ("entity_association", "graph_expansion",
+                                                                    "document_lineage", "class_context"))
                     effects[name]["excluded_superseded"] += any(e.reason.startswith("superseded")
                                                                 for e in out.excluded)
                 docs = out.documents()
@@ -304,14 +310,17 @@ def run(dense: bool) -> dict[str, Any]:
         if dense:  # graph-enhanced methods against the same base with the version policy only
             for b in ("bm25", "dense", "hybrid"):
                 ref = by_method[(protocol, f"{b}+version")]
-                for name in (f"{b}+version+entity_promote", f"{b}+version+entity_promote+associate"):
+                for name in (f"{b}+version+entity_promote", f"{b}+version+entity_promote+associate",
+                             f"{b}+version+entity_promote+lineage", f"{b}+version+entity_promote+lineage+doc_class",
+                             f"{b}+version+lineage+doc_class"):
                     comparisons[protocol][f"{name} vs {b}+version"] = paired(ref, by_method[(protocol, name)])
             comparisons[protocol]["dense+version vs bm25+version"] = paired(
                 by_method[(protocol, "bm25+version")], by_method[(protocol, "dense+version")])
             comparisons[protocol]["hybrid+version vs bm25+version"] = paired(
                 by_method[(protocol, "bm25+version")], by_method[(protocol, "hybrid+version")])
     gap_report = {}
-    for name in ("bm25", "dense", "hybrid", "bm25+version+entity_promote", "dense+version+entity_promote"):
+    for name in ("bm25", "dense", "hybrid", "bm25+version+entity_promote+lineage+doc_class",
+                 "dense+version+entity_promote+lineage+doc_class", "dense+version+lineage+doc_class"):
         if name not in methods:
             continue
         retriever = methods[name]

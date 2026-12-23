@@ -17,7 +17,8 @@ if TYPE_CHECKING:
     from medgraph.understanding.retrieval import Passage
     from medgraph.understanding.spec import QuestionSpec
 
-ProvenanceKind = Literal["lexical", "dense", "fused", "entity_association", "graph_expansion"]
+ProvenanceKind = Literal["lexical", "dense", "fused", "entity_association", "graph_expansion", "document_lineage",
+                         "class_context"]
 
 
 @dataclass(frozen=True)

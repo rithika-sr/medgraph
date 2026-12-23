@@ -269,6 +269,29 @@ def test_expansion_follows_depends_on_outgoing_one_hop_and_is_bounded(knowledge,
     assert all(p[1].startswith("PART-0004 med:dependsOn ") for p in paths)
 
 
+def test_a_named_document_comes_with_its_current_revision_first(knowledge, bm25):
+    run = GraphRetriever(bm25, version=True, lineage=True).retrieve(q("Is KA-003 still current?", knowledge))
+    current = [d.id for d in knowledge.current_of("KA-003")]
+    assert current and "KA-003" not in current
+    docs = run.documents()
+    assert set(docs[: len(current)]) == set(current) and docs[len(current)] == "KA-003"
+    assert "KA-003" not in {e.document_id for e in run.excluded}  # named, so eligible though superseded
+    path = next(p.path for p in run.results[0].provenance if p.kind == "document_lineage")
+    assert path[0] == "KA-003 named in the question"
+    assert path[1].endswith("med:supersedes KA-003") and path[-1].startswith(docs[0] + " med:supersedes ")
+    others = {d for d in knowledge.documents if not knowledge.documents[d].current} - {"KA-003"}
+    assert not others & set(docs)  # other superseded revisions stay excluded
+
+
+def test_requested_document_class_moves_ahead_within_its_group(knowledge, bm25):
+    text = "Newest knowledge article on the PM-8 battery pack?"
+    run = GraphRetriever(bm25, entity="promote", version=True, doc_class=True).retrieve(q(text, knowledge))
+    assert knowledge.documents[run.results[0].document_id].class_name == "KnowledgeArticle"
+    from medgraph.retrieval.graph import requested_class
+    assert requested_class("which procedure applies") == "ServiceProcedure"
+    assert requested_class("articles or procedures?") is None
+
+
 def test_associated_documents_are_marked_and_score_zero(knowledge, bm25):
     query = q("detector ring artifacts on the gantry bearing", knowledge)
     base = {r.document_id for r in bm25.retrieve(query, limit=200).results}
