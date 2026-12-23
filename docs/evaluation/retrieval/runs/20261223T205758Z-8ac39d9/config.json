@@ -1,0 +1,49 @@
+{
+ "experiment": "mission05-retrieval/1",
+ "started_at": "2026-12-23T20:57:58+00:00",
+ "commit": "8ac39d998ba9fe677cb4179d54de0abfef7aa9e4",
+ "uncommitted_source_changes": false,
+ "uncommitted_paths": [],
+ "source_mode": "offline",
+ "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+ "benchmark_fingerprint": "58d30afa617fa96a74f5ce17473bd6b032929e06c993caf2e5feeca7035d2eeb",
+ "dev_partition_fingerprint": "71666b33c5b8b0685064b1f159d368e85045ffa3ebb3a88fcefe9f3b5b710fab",
+ "population": "dev questions with intent INT-01/02/03/06/08, answerability answerable, partially_answerable or superseded_only, with a document graded >= 2 (the Mission 05A population)",
+ "query": "the question without the words that name systems, sites and IDs (router._query_text), the same for every method",
+ "protocols": {
+  "runtime": "no annotation reaches retrieval (primary)",
+  "m05a": "superseded revisions excluded unless the annotated intent is INT-06/08"
+ },
+ "metrics": {
+  "hit@k": "share of questions with at least one relevant document (grade >= 2) in the top k (Mission 05A called this recall@k)",
+  "recall@5": "relevant documents found in the top 5, summed over questions, over all relevant documents",
+  "precision@k": "mean over questions of (relevant documents in the top k) / k",
+  "mrr": "mean of 1 / rank of the first relevant document (0 when none is ranked)",
+  "ndcg@5": "graded: gain 2^grade - 1 with the best grade per document (2 or 3); ideal from the annotated grades",
+  "complete@5": "share of questions whose every required evidence set has a document in the top 5",
+  "section_hit@k": "for questions graded at section level: the exact relevant section in the top k sections",
+  "hard_negative_above": "an annotated hard-negative document ranked above the first relevant one",
+  "older_revision_above": "a superseded revision of a relevant current document ranked above the first relevant",
+  "superseded_top1": "the top document is superseded although the question is not about versions (runtime only)"
+ },
+ "seeds": {
+  "bootstrap": 7,
+  "resamples": 2000
+ },
+ "dense": true,
+ "embedder": {
+  "provider": "ollama",
+  "model": "nomic-embed-text:v1.5",
+  "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "dimensions": 768,
+  "normalization": "l2, applied by MedGraph",
+  "prefixes": {
+   "document": "search_document: ",
+   "query": "search_query: ",
+   "clustering": "clustering: ",
+   "classification": "classification: "
+  }
+ },
+ "run_id": "20261223T205758Z-8ac39d9",
+ "command": "uv run python -m medgraph.evaluation.retrieval_experiment"
+}

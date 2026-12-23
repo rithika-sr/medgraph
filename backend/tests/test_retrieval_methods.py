@@ -342,3 +342,43 @@ class FixedNow:
 
     def isoformat(self, timespec=None):
         return "2026-01-01T00:00:00+00:00"
+
+
+# --- search_knowledge integration (ADR 0009) -------------------------------------------------
+
+
+def test_search_knowledge_brings_a_named_documents_current_revision_first(knowledge):
+    from medgraph.agent import tools
+
+    result = tools.TOOLS["search_knowledge"](query="Is KA-003 still current?")
+    current = {d.id for d in knowledge.current_of("KA-003")}
+    first = result["results"][0]
+    assert first["doc"] in current and first["version"]["current"]
+    assert first["graph"][0]["kind"] == "document_lineage" and first["graph"][0]["path"][0].startswith("KA-003")
+    named = next(r for r in result["results"] if r["doc"] == "KA-003")
+    assert named["version"]["current"] is False  # named, so returned, and labelled as superseded
+    assert "ranking" in result and "not evidence" in result["note"]
+
+
+def test_a_document_reached_only_through_the_graph_carries_exact_text_and_no_score(knowledge):
+    from medgraph.agent import tools
+
+    result = tools.TOOLS["search_knowledge"](query="Is KA-003 still current?", limit=10)
+    graph_only = [r for r in result["results"] if r["score"] == 0.0]
+    assert graph_only
+    for r in graph_only:
+        section = r["sections"][0]
+        assert section["matched_terms"] == [] and section["score"] == 0.0
+        assert knowledge.documents[r["doc"]].section(section["section"]) == section["text"]
+
+
+def test_graph_reasons_never_become_ledger_facts():
+    from medgraph.agent import tools
+    from medgraph.verification.ledger import EvidenceLedger
+
+    args = {"query": "Is KA-003 still current?"}
+    result = tools.TOOLS["search_knowledge"](**args)
+    ledger = EvidenceLedger({"version": "v1", "fingerprint": result["dataset"]["fingerprint"]})
+    items = ledger.register("call-1", "search_knowledge", args, result)
+    facts = [e for e in items if e.evidence_type == "fact"]
+    assert facts and all(e.content["p"] in ("med:documents", "med:appliesTo") for e in facts)

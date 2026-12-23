@@ -222,30 +222,59 @@ def _search_knowledge(args: KnowledgeSearchArgs) -> dict:
     by_doc: dict[str, list] = {}
     for h in hits:
         by_doc.setdefault(h.passage.doc, []).append(h)
-    ranked = sorted(by_doc.items(), key=lambda kv: (-kv[1][0].score, kv[0]))
+    # Mission 05 (ADR 0009): BM25, then the graph mechanisms the dev experiment supported. Names in the query
+    # text (read by the same resolver as the question) promote documents about the named part, a named document
+    # brings its current revision, and an asked-for document class moves ahead. Order only; no new facts.
+    from medgraph.retrieval.contracts import Query, Scope
+    from medgraph.retrieval.graph import DEFAULT_TOOL_MECHANISMS, GraphRetriever
+    from medgraph.retrieval.lexical import LexicalRetriever
+    from medgraph.understanding.spec import understand
+
+    graph = GraphRetriever(LexicalRetriever(index), **DEFAULT_TOOL_MECHANISMS)
+    run = graph.retrieve(Query(args.query, understand(args.query, knowledge)),
+                         Scope(args.entity_id, args.include_superseded), limit=200)
+    allowed = docs | {r.document_id for r in run.results if any(p.kind == "document_lineage" for p in r.provenance)}
+    first_result = {}
+    for r in run.results:
+        first_result.setdefault(r.document_id, r)
+    ranked = [(d, by_doc.get(d, [])) for d in run.documents() if d in allowed and
+              (args.document_types is None or knowledge.documents[d].class_name in args.document_types)]
     results = []
     for doc_id, doc_hits in ranked[: args.limit]:
         doc = knowledge.documents[doc_id]
+        placed = first_result[doc_id]
+        graph_reasons = [{"kind": p.kind, "detail": p.detail, "path": list(p.path)} for p in placed.provenance
+                         if p.kind in ("entity_association", "document_lineage", "class_context")]
+        sections = [{"section": h.passage.section, "text": h.passage.text, "score": h.score,
+                     "matched_terms": h.matched, "fingerprint": h.passage.fingerprint}
+                    for h in doc_hits[:MAX_SECTIONS_PER_DOC]]
+        if not sections:  # reached through the graph, not by shared words: its first section, score 0
+            label, text = doc.sections[0]
+            sections = [{"section": label, "text": text, "score": 0.0, "matched_terms": [],
+                         "fingerprint": next(p.fingerprint for p in index.passages
+                                             if p.doc == doc_id and p.section == label)}]
         results.append({
-            "doc": doc_id, "class": doc.class_name, "title": doc.title, "score": doc_hits[0].score,
+            "doc": doc_id, "class": doc.class_name, "title": doc.title,
+            "score": doc_hits[0].score if doc_hits else 0.0,
             "version": {"current": doc.current, "superseded_by": sorted(doc.superseded_by),
                         "supersedes": sorted(doc.supersedes), "published_on": doc.published_on},
             "about": [{"predicate": "med:documents" if doc.class_name == "KnowledgeArticle" else "med:appliesTo",
                        "id": a} for a in sorted(doc.about)],
-            "sections": [{"section": h.passage.section, "text": h.passage.text, "score": h.score,
-                          "matched_terms": h.matched, "fingerprint": h.passage.fingerprint}
-                         for h in doc_hits[:MAX_SECTIONS_PER_DOC]],
+            "sections": sections,
+            "graph": graph_reasons,
         })
     return {
         "query": args.query,
         "scope": {"entity_id": args.entity_id, "document_types": args.document_types,
                   "include_superseded": args.include_superseded, "documents_in_scope": len(docs)},
         "results": results,
-        "total_documents_matched": len(by_doc),
-        "truncated": max(0, len(by_doc) - args.limit),
+        "total_documents_matched": len(ranked),
+        "truncated": max(0, len(ranked) - args.limit),
         "index": INDEX_VERSION,
+        "ranking": {"method": graph.name, "evaluation": "docs/evaluation/retrieval/REPORT.md"},
         "dataset": {"version": index.identity.get("version"), "fingerprint": index.identity.get("fingerprint")},
-        "note": "score ranks word overlap only; it is not evidence that a section answers the question",
+        "note": "score ranks word overlap and graph reasons only order documents: they are not evidence that a "
+                "section answers the question",
     }
 
 
@@ -352,7 +381,9 @@ list_entities = Tool(
 search_knowledge = Tool(
     "search_knowledge",
     "Find knowledge article and service procedure sections (Symptom, Likely cause, Checks, Resolution, "
-    "Revision note, ...) that share words with the query, ranked by word overlap. Use for a symptom, cause "
+    "Revision note, ...) that share words with the query, ranked by word overlap and then by the graph: "
+    "documents about a part named in the query, a named document with its current revision, and the class "
+    "asked for (article or procedure) come first. Use for a symptom, cause "
     "or how-to question. Optional entity_id limits it to documents about one part or system. Current "
     "revisions only unless include_superseded. Quote returned text exactly.",
     KnowledgeSearchArgs, _search_knowledge,

@@ -48,6 +48,9 @@ from medgraph.understanding.knowledge import DOCUMENT_CLASSES, KnowledgeIndex
 
 EntityMode = Literal["filter", "promote"] | None
 EXPAND_LIMIT = 3
+# What search_knowledge uses (Mission 05 dev experiment, ADR 0009). The version policy stays the tool's explicit
+# include_superseded argument; association and dependency expansion showed no benefit and are off.
+DEFAULT_TOOL_MECHANISMS: dict[str, Any] = {"entity": "promote", "lineage": True, "doc_class": True}
 BASE_DEPTH = 200  # every passage of this corpus (165 sections), so promotion never loses a base candidate
 
 

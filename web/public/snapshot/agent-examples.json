@@ -249,14 +249,14 @@
      "missing": []
     },
     "execution": {
-     "understanding_ms": 0.91,
-     "routing_ms": 0.42,
-     "verification_ms": 0.74,
-     "total_ms": 18.63,
+     "understanding_ms": 0.85,
+     "routing_ms": 0.31,
+     "verification_ms": 0.6,
+     "total_ms": 18.86,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 0.3,
+     "tool_ms": 0.2,
      "retrieval_ms": 0.0,
      "source_queries": 0,
      "source_connections": 0,
@@ -428,14 +428,14 @@
      "missing": []
     },
     "execution": {
-     "understanding_ms": 0.24,
+     "understanding_ms": 0.23,
      "routing_ms": 0.23,
      "verification_ms": 0.48,
-     "total_ms": 4.08,
+     "total_ms": 4.04,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 0.18,
+     "tool_ms": 0.17,
      "retrieval_ms": 0.0,
      "source_queries": 0,
      "source_connections": 0,
@@ -864,14 +864,14 @@
      "missing": []
     },
     "execution": {
-     "understanding_ms": 0.11,
-     "routing_ms": 0.47,
-     "verification_ms": 0.17,
-     "total_ms": 3.82,
+     "understanding_ms": 0.12,
+     "routing_ms": 0.48,
+     "verification_ms": 0.2,
+     "total_ms": 3.93,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 0.2,
+     "tool_ms": 0.19,
      "retrieval_ms": 0.0,
      "source_queries": 0,
      "source_connections": 0,
@@ -1027,13 +1027,13 @@
     },
     "execution": {
      "understanding_ms": 0.69,
-     "routing_ms": 1.36,
-     "verification_ms": 0.03,
-     "total_ms": 5.1,
+     "routing_ms": 1.41,
+     "verification_ms": 0.04,
+     "total_ms": 5.13,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 1.33,
+     "tool_ms": 1.38,
      "retrieval_ms": 0.0,
      "source_queries": 1,
      "source_connections": 1,
@@ -1281,7 +1281,8 @@
            ],
            "fingerprint": "7cc82f6c88cb688d54b91b3cfc05784217d4d9ee192e80d07dd99a8d325b1d3c"
           }
-         ]
+         ],
+         "graph": []
         },
         {
          "doc": "PROC-012",
@@ -1328,7 +1329,8 @@
            ],
            "fingerprint": "6fe660eec3279659e3cabcf18e1038388b646310c41ce3cce530913c8d7a2d7e"
           }
-         ]
+         ],
+         "graph": []
         },
         {
          "doc": "KA-025",
@@ -1377,17 +1379,22 @@
            ],
            "fingerprint": "588517910452066225a1242e2840bf9a6c8cafb47dfd47e28340e2aba5d13144"
           }
-         ]
+         ],
+         "graph": []
         }
        ],
        "total_documents_matched": 3,
        "truncated": 0,
        "index": "bm25-sections/1",
+       "ranking": {
+        "method": "graph[entity=promote,lineage,doc_class](bm25)",
+        "evaluation": "docs/evaluation/retrieval/REPORT.md"
+       },
        "dataset": {
         "version": "v1",
         "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
        },
-       "note": "score ranks word overlap only; it is not evidence that a section answers the question"
+       "note": "score ranks word overlap and graph reasons only order documents: they are not evidence that a section answers the question"
       },
       "tool_call_id": "route-1",
       "evidence_ids": [
@@ -1630,14 +1637,14 @@
     },
     "execution": {
      "understanding_ms": 0.18,
-     "routing_ms": 2.59,
+     "routing_ms": 6.98,
      "verification_ms": 2.72,
-     "total_ms": 8.57,
+     "total_ms": 12.87,
      "model_calls": 0,
      "tool_calls": 5,
      "cached_tool_calls": 0,
-     "tool_ms": 2.32,
-     "retrieval_ms": 1.92,
+     "tool_ms": 6.72,
+     "retrieval_ms": 6.31,
      "source_queries": 4,
      "source_connections": 2,
      "candidate_claims": 3,
@@ -1965,6 +1972,15 @@
            ],
            "fingerprint": "0fa88696f8cedb035fd0937d30f9f4dca55c4b86754a75d584692e07798a74a6"
           }
+         ],
+         "graph": [
+          {
+           "kind": "entity_association",
+           "detail": "about the named equipment",
+           "path": [
+            "KA-001 med:documents PART-0005"
+           ]
+          }
          ]
         },
         {
@@ -2019,6 +2035,15 @@
            ],
            "fingerprint": "72cf586def7d3dcea58cdb31164dda1daa8c8c90eaaa057cd30d568a079fd8ec"
           }
+         ],
+         "graph": [
+          {
+           "kind": "entity_association",
+           "detail": "about the named equipment",
+           "path": [
+            "KA-014 med:documents PART-0005"
+           ]
+          }
          ]
         },
         {
@@ -2067,6 +2092,15 @@
            ],
            "fingerprint": "d6ca26e1a4840466ba71cc26f69b40827e74795e76adccac56e8bd02ab0c5ca0"
           }
+         ],
+         "graph": [
+          {
+           "kind": "entity_association",
+           "detail": "about the named equipment",
+           "path": [
+            "PROC-005 med:appliesTo PART-0005"
+           ]
+          }
          ]
         },
         {
@@ -2114,6 +2148,15 @@
             "gantry"
            ],
            "fingerprint": "1dd4cd5c133f91bd1dacab9aadcde7e990803a0f88014c50cda1acfa092781f1"
+          }
+         ],
+         "graph": [
+          {
+           "kind": "entity_association",
+           "detail": "about the named equipment",
+           "path": [
+            "PROC-011 med:appliesTo PART-0005"
+           ]
           }
          ]
         },
@@ -2166,17 +2209,30 @@
            ],
            "fingerprint": "41762ef2853ee56b41eb1de094c20dd12b5e7a9f701279d10ec51fee915f6a59"
           }
+         ],
+         "graph": [
+          {
+           "kind": "entity_association",
+           "detail": "about the named equipment",
+           "path": [
+            "KA-008 med:documents PART-0005"
+           ]
+          }
          ]
         }
        ],
        "total_documents_matched": 6,
        "truncated": 1,
        "index": "bm25-sections/1",
+       "ranking": {
+        "method": "graph[entity=promote,lineage,doc_class](bm25)",
+        "evaluation": "docs/evaluation/retrieval/REPORT.md"
+       },
        "dataset": {
         "version": "v1",
         "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
        },
-       "note": "score ranks word overlap only; it is not evidence that a section answers the question"
+       "note": "score ranks word overlap and graph reasons only order documents: they are not evidence that a section answers the question"
       },
       "tool_call_id": "route-1",
       "evidence_ids": [
@@ -2427,15 +2483,15 @@
      "missing": []
     },
     "execution": {
-     "understanding_ms": 0.18,
-     "routing_ms": 17.57,
+     "understanding_ms": 0.19,
+     "routing_ms": 22.63,
      "verification_ms": 2.83,
-     "total_ms": 23.98,
+     "total_ms": 29.23,
      "model_calls": 0,
      "tool_calls": 4,
      "cached_tool_calls": 0,
-     "tool_ms": 0.48,
-     "retrieval_ms": 0.08,
+     "tool_ms": 22.31,
+     "retrieval_ms": 21.92,
      "source_queries": 2,
      "source_connections": 1,
      "candidate_claims": 6,
@@ -2771,13 +2827,13 @@
     "execution": {
      "understanding_ms": 0.14,
      "routing_ms": 0.0,
-     "model_ms": 10961.43,
-     "verification_ms": 1.78,
-     "total_ms": 10986.79,
+     "model_ms": 18417.27,
+     "verification_ms": 2.8,
+     "total_ms": 18447.83,
      "model_calls": 2,
      "tool_calls": 2,
      "cached_tool_calls": 0,
-     "tool_ms": 0.2,
+     "tool_ms": 1.25,
      "retrieval_ms": 0.0,
      "source_queries": 6,
      "source_connections": 2,

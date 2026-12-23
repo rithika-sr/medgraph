@@ -20,6 +20,13 @@ overwrite one.
 
     uv run python -m medgraph.evaluation.retrieval_experiment            # needs the local embedding model
     uv run python -m medgraph.evaluation.retrieval_experiment --no-dense # lexical and graph methods only
+    uv run python -m medgraph.evaluation.retrieval_experiment --analyze <run id>  # subsets, extra pairs
+
+``--analyze`` reads a run's saved per-question output and writes
+``analysis.json`` beside it: results on the questions that name a document,
+on those that ask for a document class, on the rest (which no mechanism tuned
+on dev failures touches), extra paired comparisons, and the remaining top-1
+failures. It re-ranks nothing.
 """
 
 from __future__ import annotations
@@ -350,6 +357,62 @@ def run(dense: bool) -> dict[str, Any]:
     }
 
 
+ANALYSIS_PAIRS = [
+    ("bm25+version+entity_promote+lineage+doc_class", "dense+version+entity_promote+lineage+doc_class"),
+    ("bm25+version+entity_promote+lineage+doc_class", "hybrid+version+entity_promote+lineage+doc_class"),
+    ("bm25+version+entity_promote", "dense+version+entity_promote"),
+    ("bm25+version+entity_promote", "bm25+version+entity_promote+lineage"),
+    ("bm25+version+entity_promote+lineage", "bm25+version+entity_promote+lineage+doc_class"),
+    ("dense", "dense_document"),
+]
+
+
+def analyze(run_dir: Path) -> dict[str, Any]:
+    """Subsets and extra pairs from a saved run (no re-ranking)."""
+    from medgraph.retrieval.graph import named_documents, requested_class
+    from medgraph.understanding.knowledge import knowledge_index
+    from medgraph.understanding.spec import understand
+
+    knowledge = knowledge_index()
+    pop = population(load_dev())
+    rows = {r["question_id"]: r for r in pop}
+    named = {q for q, r in rows.items() if named_documents(understand(r["text"], knowledge), knowledge)}
+    classed = {q for q, r in rows.items() if requested_class(r["text"])}
+    subsets = {"names_a_document": named, "asks_for_a_document_class": classed,
+               "neither (untouched by mechanisms tuned on dev)": set(rows) - named - classed, "all": set(rows)}
+    per = [json.loads(line) for line in (run_dir / "per_question.jsonl").read_text(encoding="utf-8").splitlines()]
+    runtime: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    for p in per:
+        if p["protocol"] == "runtime":
+            runtime[p["method"]][p["question_id"]] = p
+
+    def s(p: dict[str, Any]) -> dict[str, Any]:
+        return {"hit@1": p["first"] == 1, "rr": 0.0 if p["first"] is None else 1 / p["first"]}
+
+    table = {}
+    for name, by_q in runtime.items():
+        table[name] = {}
+        for label, ids in subsets.items():
+            xs = [s(by_q[q]) for q in sorted(ids)]
+            table[name][label] = {"n": len(xs), "hit@1": _ratio(sum(x["hit@1"] for x in xs), len(xs)),
+                                  "mrr": round(statistics.mean(x["rr"] for x in xs), 3) if xs else None}
+    pairs = {}
+    for a, b in ANALYSIS_PAIRS:
+        if a in runtime and b in runtime:
+            for label in ("all", "neither (untouched by mechanisms tuned on dev)"):
+                ids = sorted(subsets[label])
+                pairs[f"{b} vs {a} [{label}]"] = paired([s(runtime[a][q]) for q in ids],
+                                                         [s(runtime[b][q]) for q in ids])
+    failures = {}
+    for name in ("bm25+version+entity_promote+lineage+doc_class", "dense+version+entity_promote+lineage+doc_class"):
+        if name in runtime:
+            failures[name] = [{"question_id": q, "intent": rows[q]["intent_id"], "text": rows[q]["text"],
+                               "relevant": sorted(gold(rows[q])["grades"]), "top3": p["top5"][:3], "first": p["first"]}
+                              for q, p in sorted(runtime[name].items()) if p["first"] != 1]
+    return {"run": run_dir.name, "subset_sizes": {k: len(v) for k, v in subsets.items()}, "subsets": table,
+            "paired": pairs, "top1_failures": failures}
+
+
 def config(dense: bool) -> dict[str, Any]:
     from medgraph.api.readiness import STATE
     from medgraph.understanding.knowledge import knowledge_index
@@ -383,6 +446,13 @@ def config(dense: bool) -> dict[str, Any]:
 
 
 def main() -> None:
+    if "--analyze" in sys.argv:
+        run_dir = OUT_DIR / sys.argv[sys.argv.index("--analyze") + 1]
+        result = analyze(run_dir)
+        (run_dir / "analysis.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+        for name, subsets in result["subsets"].items():
+            print(f"{name:52}", "  ".join(f"{k[:8]} {v['mrr']}" for k, v in subsets.items()))
+        return
     dense = "--no-dense" not in sys.argv
     cfg = config(dense)  # recorded before anything runs
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + cfg["commit"][:7]

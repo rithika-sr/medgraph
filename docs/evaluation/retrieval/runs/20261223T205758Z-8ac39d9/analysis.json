@@ -1,0 +1,1634 @@
+{
+ "run": "20261223T205758Z-8ac39d9",
+ "subset_sizes": {
+  "names_a_document": 24,
+  "asks_for_a_document_class": 45,
+  "neither (untouched by mechanisms tuned on dev)": 90,
+  "all": 150
+ },
+ "subsets": {
+  "bm25": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.38
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.695
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 61,
+     "of": 90,
+     "rate": 0.678
+    },
+    "mrr": 0.818
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 94,
+     "of": 150,
+     "rate": 0.627
+    },
+    "mrr": 0.746
+   }
+  },
+  "bm25+version": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.375
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.693
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 79,
+     "of": 90,
+     "rate": 0.878
+    },
+    "mrr": 0.932
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 112,
+     "of": 150,
+     "rate": 0.747
+    },
+    "mrr": 0.814
+   }
+  },
+  "bm25+entity_filter": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.297
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.692
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 64,
+     "of": 90,
+     "rate": 0.711
+    },
+    "mrr": 0.845
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 96,
+     "of": 150,
+     "rate": 0.64
+    },
+    "mrr": 0.755
+   }
+  },
+  "bm25+entity_promote": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 8,
+     "of": 24,
+     "rate": 0.333
+    },
+    "mrr": 0.352
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.699
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 64,
+     "of": 90,
+     "rate": 0.711
+    },
+    "mrr": 0.845
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 97,
+     "of": 150,
+     "rate": 0.647
+    },
+    "mrr": 0.764
+   }
+  },
+  "bm25+version+entity_promote": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 8,
+     "of": 24,
+     "rate": 0.333
+    },
+    "mrr": 0.347
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.696
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 116,
+     "of": 150,
+     "rate": 0.773
+    },
+    "mrr": 0.83
+   }
+  },
+  "bm25+version+entity_promote+associate": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.304
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.692
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 115,
+     "of": 150,
+     "rate": 0.767
+    },
+    "mrr": 0.823
+   }
+  },
+  "bm25+version+entity_promote+lineage": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 34,
+     "of": 45,
+     "rate": 0.756
+    },
+    "mrr": 0.867
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 132,
+     "of": 150,
+     "rate": 0.88
+    },
+    "mrr": 0.934
+   }
+  },
+  "bm25+version+entity_promote+lineage+doc_class": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 40,
+     "of": 45,
+     "rate": 0.889
+    },
+    "mrr": 0.939
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 138,
+     "of": 150,
+     "rate": 0.92
+    },
+    "mrr": 0.956
+   }
+  },
+  "bm25+version+lineage+doc_class": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 37,
+     "of": 45,
+     "rate": 0.822
+    },
+    "mrr": 0.906
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 79,
+     "of": 90,
+     "rate": 0.878
+    },
+    "mrr": 0.932
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 131,
+     "of": 150,
+     "rate": 0.873
+    },
+    "mrr": 0.931
+   }
+  },
+  "bm25+version+entity_promote+associate+expand": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.304
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 26,
+     "of": 45,
+     "rate": 0.578
+    },
+    "mrr": 0.692
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 115,
+     "of": 150,
+     "rate": 0.767
+    },
+    "mrr": 0.823
+   }
+  },
+  "dense": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.471
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 32,
+     "of": 45,
+     "rate": 0.711
+    },
+    "mrr": 0.794
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 70,
+     "of": 90,
+     "rate": 0.778
+    },
+    "mrr": 0.87
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 109,
+     "of": 150,
+     "rate": 0.727
+    },
+    "mrr": 0.818
+   }
+  },
+  "dense+version": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 11,
+     "of": 24,
+     "rate": 0.458
+    },
+    "mrr": 0.538
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 32,
+     "of": 45,
+     "rate": 0.711
+    },
+    "mrr": 0.805
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 80,
+     "of": 90,
+     "rate": 0.889
+    },
+    "mrr": 0.936
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 121,
+     "of": 150,
+     "rate": 0.807
+    },
+    "mrr": 0.868
+   }
+  },
+  "dense+entity_filter": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.388
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 31,
+     "of": 45,
+     "rate": 0.689
+    },
+    "mrr": 0.772
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 73,
+     "of": 90,
+     "rate": 0.811
+    },
+    "mrr": 0.897
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 110,
+     "of": 150,
+     "rate": 0.733
+    },
+    "mrr": 0.82
+   }
+  },
+  "dense+entity_promote": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.388
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 31,
+     "of": 45,
+     "rate": 0.689
+    },
+    "mrr": 0.772
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 73,
+     "of": 90,
+     "rate": 0.811
+    },
+    "mrr": 0.897
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 110,
+     "of": 150,
+     "rate": 0.733
+    },
+    "mrr": 0.82
+   }
+  },
+  "dense+version+entity_promote": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.455
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 31,
+     "of": 45,
+     "rate": 0.689
+    },
+    "mrr": 0.783
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.961
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 122,
+     "of": 150,
+     "rate": 0.813
+    },
+    "mrr": 0.869
+   }
+  },
+  "dense+version+entity_promote+associate": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.455
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 31,
+     "of": 45,
+     "rate": 0.689
+    },
+    "mrr": 0.783
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.961
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 122,
+     "of": 150,
+     "rate": 0.813
+    },
+    "mrr": 0.869
+   }
+  },
+  "dense+version+entity_promote+lineage": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 39,
+     "of": 45,
+     "rate": 0.867
+    },
+    "mrr": 0.933
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.961
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 137,
+     "of": 150,
+     "rate": 0.913
+    },
+    "mrr": 0.957
+   }
+  },
+  "dense+version+entity_promote+lineage+doc_class": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 43,
+     "of": 45,
+     "rate": 0.956
+    },
+    "mrr": 0.978
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.961
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 141,
+     "of": 150,
+     "rate": 0.94
+    },
+    "mrr": 0.97
+   }
+  },
+  "dense+version+lineage+doc_class": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 43,
+     "of": 45,
+     "rate": 0.956
+    },
+    "mrr": 0.978
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 80,
+     "of": 90,
+     "rate": 0.889
+    },
+    "mrr": 0.936
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 138,
+     "of": 150,
+     "rate": 0.92
+    },
+    "mrr": 0.955
+   }
+  },
+  "dense_document": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.43
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 29,
+     "of": 45,
+     "rate": 0.644
+    },
+    "mrr": 0.76
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 76,
+     "of": 90,
+     "rate": 0.844
+    },
+    "mrr": 0.896
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 112,
+     "of": 150,
+     "rate": 0.747
+    },
+    "mrr": 0.816
+   }
+  },
+  "dense_document+version": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.445
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 29,
+     "of": 45,
+     "rate": 0.644
+    },
+    "mrr": 0.763
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 80,
+     "of": 90,
+     "rate": 0.889
+    },
+    "mrr": 0.933
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 116,
+     "of": 150,
+     "rate": 0.773
+    },
+    "mrr": 0.841
+   }
+  },
+  "hybrid": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.456
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 29,
+     "of": 45,
+     "rate": 0.644
+    },
+    "mrr": 0.749
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 66,
+     "of": 90,
+     "rate": 0.733
+    },
+    "mrr": 0.852
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 102,
+     "of": 150,
+     "rate": 0.68
+    },
+    "mrr": 0.793
+   }
+  },
+  "hybrid+version": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 11,
+     "of": 24,
+     "rate": 0.458
+    },
+    "mrr": 0.505
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 29,
+     "of": 45,
+     "rate": 0.644
+    },
+    "mrr": 0.75
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 81,
+     "of": 90,
+     "rate": 0.9
+    },
+    "mrr": 0.944
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 119,
+     "of": 150,
+     "rate": 0.793
+    },
+    "mrr": 0.856
+   }
+  },
+  "hybrid+entity_filter": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.372
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 28,
+     "of": 45,
+     "rate": 0.622
+    },
+    "mrr": 0.727
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 68,
+     "of": 90,
+     "rate": 0.756
+    },
+    "mrr": 0.868
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 102,
+     "of": 150,
+     "rate": 0.68
+    },
+    "mrr": 0.789
+   }
+  },
+  "hybrid+entity_promote": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 7,
+     "of": 24,
+     "rate": 0.292
+    },
+    "mrr": 0.404
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 28,
+     "of": 45,
+     "rate": 0.622
+    },
+    "mrr": 0.732
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 68,
+     "of": 90,
+     "rate": 0.756
+    },
+    "mrr": 0.868
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 102,
+     "of": 150,
+     "rate": 0.68
+    },
+    "mrr": 0.794
+   }
+  },
+  "hybrid+version+entity_promote": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.446
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 28,
+     "of": 45,
+     "rate": 0.622
+    },
+    "mrr": 0.734
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 119,
+     "of": 150,
+     "rate": 0.793
+    },
+    "mrr": 0.855
+   }
+  },
+  "hybrid+version+entity_promote+associate": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.434
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 28,
+     "of": 45,
+     "rate": 0.622
+    },
+    "mrr": 0.731
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 119,
+     "of": 150,
+     "rate": 0.793
+    },
+    "mrr": 0.853
+   }
+  },
+  "hybrid+version+entity_promote+lineage": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 36,
+     "of": 45,
+     "rate": 0.8
+    },
+    "mrr": 0.896
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 134,
+     "of": 150,
+     "rate": 0.893
+    },
+    "mrr": 0.943
+   }
+  },
+  "hybrid+version+entity_promote+lineage+doc_class": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 41,
+     "of": 45,
+     "rate": 0.911
+    },
+    "mrr": 0.952
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 139,
+     "of": 150,
+     "rate": 0.927
+    },
+    "mrr": 0.96
+   }
+  },
+  "hybrid+version+lineage+doc_class": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 24,
+     "of": 24,
+     "rate": 1.0
+    },
+    "mrr": 1.0
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 41,
+     "of": 45,
+     "rate": 0.911
+    },
+    "mrr": 0.952
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 81,
+     "of": 90,
+     "rate": 0.9
+    },
+    "mrr": 0.944
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 137,
+     "of": 150,
+     "rate": 0.913
+    },
+    "mrr": 0.952
+   }
+  },
+  "hybrid+version+entity_promote+associate+expand": {
+   "names_a_document": {
+    "n": 24,
+    "hit@1": {
+     "n": 9,
+     "of": 24,
+     "rate": 0.375
+    },
+    "mrr": 0.434
+   },
+   "asks_for_a_document_class": {
+    "n": 45,
+    "hit@1": {
+     "n": 28,
+     "of": 45,
+     "rate": 0.622
+    },
+    "mrr": 0.731
+   },
+   "neither (untouched by mechanisms tuned on dev)": {
+    "n": 90,
+    "hit@1": {
+     "n": 83,
+     "of": 90,
+     "rate": 0.922
+    },
+    "mrr": 0.957
+   },
+   "all": {
+    "n": 150,
+    "hit@1": {
+     "n": 119,
+     "of": 150,
+     "rate": 0.793
+    },
+    "mrr": 0.853
+   }
+  }
+ },
+ "paired": {
+  "dense+version+entity_promote+lineage+doc_class vs bm25+version+entity_promote+lineage+doc_class [all]": {
+   "hit@1_wins": 7,
+   "hit@1_losses": 4,
+   "sign_test_p": 0.55,
+   "mrr_delta": 0.014,
+   "mrr_delta_95ci": [
+    -0.009,
+    0.038
+   ],
+   "rr_better": 9,
+   "rr_worse": 4
+  },
+  "dense+version+entity_promote+lineage+doc_class vs bm25+version+entity_promote+lineage+doc_class [neither (untouched by mechanisms tuned on dev)]": {
+   "hit@1_wins": 4,
+   "hit@1_losses": 4,
+   "sign_test_p": 1.0,
+   "mrr_delta": 0.004,
+   "mrr_delta_95ci": [
+    -0.026,
+    0.033
+   ],
+   "rr_better": 6,
+   "rr_worse": 4
+  },
+  "hybrid+version+entity_promote+lineage+doc_class vs bm25+version+entity_promote+lineage+doc_class [all]": {
+   "hit@1_wins": 2,
+   "hit@1_losses": 1,
+   "sign_test_p": 1.0,
+   "mrr_delta": 0.004,
+   "mrr_delta_95ci": [
+    -0.007,
+    0.017
+   ],
+   "rr_better": 3,
+   "rr_worse": 1
+  },
+  "hybrid+version+entity_promote+lineage+doc_class vs bm25+version+entity_promote+lineage+doc_class [neither (untouched by mechanisms tuned on dev)]": {
+   "hit@1_wins": 1,
+   "hit@1_losses": 1,
+   "sign_test_p": 1.0,
+   "mrr_delta": 0.0,
+   "mrr_delta_95ci": [
+    -0.017,
+    0.017
+   ],
+   "rr_better": 1,
+   "rr_worse": 1
+  },
+  "dense+version+entity_promote vs bm25+version+entity_promote [all]": {
+   "hit@1_wins": 13,
+   "hit@1_losses": 7,
+   "sign_test_p": 0.26,
+   "mrr_delta": 0.039,
+   "mrr_delta_95ci": [
+    0.005,
+    0.078
+   ],
+   "rr_better": 23,
+   "rr_worse": 8
+  },
+  "dense+version+entity_promote vs bm25+version+entity_promote [neither (untouched by mechanisms tuned on dev)]": {
+   "hit@1_wins": 4,
+   "hit@1_losses": 4,
+   "sign_test_p": 1.0,
+   "mrr_delta": 0.004,
+   "mrr_delta_95ci": [
+    -0.026,
+    0.033
+   ],
+   "rr_better": 6,
+   "rr_worse": 4
+  },
+  "bm25+version+entity_promote+lineage vs bm25+version+entity_promote [all]": {
+   "hit@1_wins": 16,
+   "hit@1_losses": 0,
+   "sign_test_p": 3.1e-05,
+   "mrr_delta": 0.104,
+   "mrr_delta_95ci": [
+    0.06,
+    0.158
+   ],
+   "rr_better": 16,
+   "rr_worse": 0
+  },
+  "bm25+version+entity_promote+lineage vs bm25+version+entity_promote [neither (untouched by mechanisms tuned on dev)]": {
+   "hit@1_wins": 0,
+   "hit@1_losses": 0,
+   "sign_test_p": 1.0,
+   "mrr_delta": 0.0,
+   "mrr_delta_95ci": [
+    0.0,
+    0.0
+   ],
+   "rr_better": 0,
+   "rr_worse": 0
+  },
+  "bm25+version+entity_promote+lineage+doc_class vs bm25+version+entity_promote+lineage [all]": {
+   "hit@1_wins": 6,
+   "hit@1_losses": 0,
+   "sign_test_p": 0.031,
+   "mrr_delta": 0.022,
+   "mrr_delta_95ci": [
+    0.007,
+    0.041
+   ],
+   "rr_better": 7,
+   "rr_worse": 0
+  },
+  "bm25+version+entity_promote+lineage+doc_class vs bm25+version+entity_promote+lineage [neither (untouched by mechanisms tuned on dev)]": {
+   "hit@1_wins": 0,
+   "hit@1_losses": 0,
+   "sign_test_p": 1.0,
+   "mrr_delta": 0.0,
+   "mrr_delta_95ci": [
+    0.0,
+    0.0
+   ],
+   "rr_better": 0,
+   "rr_worse": 0
+  },
+  "dense_document vs dense [all]": {
+   "hit@1_wins": 15,
+   "hit@1_losses": 12,
+   "sign_test_p": 0.7,
+   "mrr_delta": -0.001,
+   "mrr_delta_95ci": [
+    -0.043,
+    0.039
+   ],
+   "rr_better": 21,
+   "rr_worse": 19
+  },
+  "dense_document vs dense [neither (untouched by mechanisms tuned on dev)]": {
+   "hit@1_wins": 12,
+   "hit@1_losses": 6,
+   "sign_test_p": 0.24,
+   "mrr_delta": 0.025,
+   "mrr_delta_95ci": [
+    -0.024,
+    0.074
+   ],
+   "rr_better": 14,
+   "rr_worse": 10
+  }
+ },
+ "top1_failures": {
+  "bm25+version+entity_promote+lineage+doc_class": [
+   {
+    "question_id": "QC-00017",
+    "intent": "INT-02",
+    "text": "any idea why the CT Scanner Model CX-64 makes a grinding sound when the gantry spins",
+    "relevant": [
+     "KA-025"
+    ],
+    "top3": [
+     "PROC-005",
+     "PROC-011",
+     "KA-025"
+    ],
+    "first": 3
+   },
+   {
+    "question_id": "QC-00018",
+    "intent": "INT-02",
+    "text": "What usually causes \"gantry rotation noise\" on our CT?",
+    "relevant": [
+     "KA-025"
+    ],
+    "top3": [
+     "PROC-005",
+     "PROC-011",
+     "KA-025"
+    ],
+    "first": 3
+   },
+   {
+    "question_id": "QC-00033",
+    "intent": "INT-02",
+    "text": "any idea why the dialysis machine can't get the dialysate warm enough",
+    "relevant": [
+     "KA-020"
+    ],
+    "top3": [
+     "PROC-010",
+     "KA-020"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00045",
+    "intent": "INT-03",
+    "text": "The CT scanner: uneven exposure across the image field. What should I check first?",
+    "relevant": [
+     "PROC-004"
+    ],
+    "top3": [
+     "KA-022",
+     "PROC-004",
+     "KA-025"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00065",
+    "intent": "INT-03",
+    "text": "The DS-7: dialysate temperature too low. What should I check first?",
+    "relevant": [
+     "PROC-010"
+    ],
+    "top3": [
+     "KA-020",
+     "PROC-010",
+     "KA-013"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00069",
+    "intent": "INT-03",
+    "text": "Before I replace anything: the lab analyzer at Larkmoor carries over material from one sample to the next. Which checks come first?",
+    "relevant": [
+     "PROC-008"
+    ],
+    "top3": [
+     "KA-009",
+     "PROC-008",
+     "KA-024"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00075",
+    "intent": "INT-06",
+    "text": "Which article is the current version of the tube cooling pump guidance for the CT Scanner Model CX-64?",
+    "relevant": [
+     "KA-016"
+    ],
+    "top3": [
+     "KA-003",
+     "KA-016",
+     "KA-025"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00076",
+    "intent": "INT-06",
+    "text": "Newest knowledge article on the CX-64 tube cooling pump?",
+    "relevant": [
+     "KA-016"
+    ],
+    "top3": [
+     "KA-003",
+     "KA-016",
+     "KA-013"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00080",
+    "intent": "INT-06",
+    "text": "Newest knowledge article on the CX-64 gantry bearing?",
+    "relevant": [
+     "KA-025"
+    ],
+    "top3": [
+     "KA-001",
+     "KA-008",
+     "KA-014"
+    ],
+    "first": 4
+   },
+   {
+    "question_id": "QC-00086",
+    "intent": "INT-06",
+    "text": "Newest knowledge article on the MR-15 receive coil?",
+    "relevant": [
+     "KA-019"
+    ],
+    "top3": [
+     "KA-004",
+     "KA-019",
+     "PROC-006"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00092",
+    "intent": "INT-06",
+    "text": "Newest knowledge article on the PM-8 battery pack?",
+    "relevant": [
+     "KA-023"
+    ],
+    "top3": [
+     "KA-011",
+     "KA-023"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00195",
+    "intent": "INT-01",
+    "text": "The Lab Analyzer Model LA-9 carries over material from one sample to the next. What should I do?",
+    "relevant": [
+     "PROC-008"
+    ],
+    "top3": [
+     "KA-009",
+     "PROC-008"
+    ],
+    "first": 2
+   }
+  ],
+  "dense+version+entity_promote+lineage+doc_class": [
+   {
+    "question_id": "QC-00017",
+    "intent": "INT-02",
+    "text": "any idea why the CT Scanner Model CX-64 makes a grinding sound when the gantry spins",
+    "relevant": [
+     "KA-025"
+    ],
+    "top3": [
+     "PROC-011",
+     "KA-025",
+     "PROC-005"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00018",
+    "intent": "INT-02",
+    "text": "What usually causes \"gantry rotation noise\" on our CT?",
+    "relevant": [
+     "KA-025"
+    ],
+    "top3": [
+     "PROC-011",
+     "KA-025",
+     "PROC-005"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00023",
+    "intent": "INT-02",
+    "text": "any idea why our MR scanner produces ghost copies in the images",
+    "relevant": [
+     "KA-019"
+    ],
+    "top3": [
+     "PROC-002",
+     "KA-019",
+     "PROC-006"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00045",
+    "intent": "INT-03",
+    "text": "The CT scanner: uneven exposure across the image field. What should I check first?",
+    "relevant": [
+     "PROC-004"
+    ],
+    "top3": [
+     "KA-022",
+     "PROC-004",
+     "KA-025"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00046",
+    "intent": "INT-03",
+    "text": "Checklist for diagnosing the CX-64 collimator assembly?",
+    "relevant": [
+     "PROC-004"
+    ],
+    "top3": [
+     "KA-022",
+     "PROC-004",
+     "KA-016"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00086",
+    "intent": "INT-06",
+    "text": "Newest knowledge article on the MR-15 receive coil?",
+    "relevant": [
+     "KA-019"
+    ],
+    "top3": [
+     "KA-004",
+     "KA-019",
+     "PROC-006"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00092",
+    "intent": "INT-06",
+    "text": "Newest knowledge article on the PM-8 battery pack?",
+    "relevant": [
+     "KA-023"
+    ],
+    "top3": [
+     "KA-011",
+     "KA-023",
+     "KA-021"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00197",
+    "intent": "INT-01",
+    "text": "Our lab analyzer keeps failing calibration. Is there a fix for that?",
+    "relevant": [
+     "KA-024"
+    ],
+    "top3": [
+     "PROC-001",
+     "KA-024",
+     "KA-013"
+    ],
+    "first": 2
+   },
+   {
+    "question_id": "QC-00440",
+    "intent": "INT-08",
+    "text": "do we still cap gantry rotation speed on the CX-64 until the bearing gets replaced",
+    "relevant": [
+     "KA-001",
+     "KA-014",
+     "KA-025"
+    ],
+    "top3": [
+     "PROC-005",
+     "KA-001",
+     "KA-014"
+    ],
+    "first": 2
+   }
+  ]
+ }
+}
