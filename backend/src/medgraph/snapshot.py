@@ -131,6 +131,8 @@ AGENT_EXAMPLES = (
     "Tell me about SYS-999",
     "Our CT scanner shows a tube overheating warning. How do I fix it?",
     "Is the interim gantry speed limit on the CX-64 still in place?",
+    # No route reads a comparison, so this one shows the model-assisted path (Mission 05A).
+    "Is PART-0004 more critical than PART-0005?",
 )
 LOCAL_API = "http://localhost:8000"
 

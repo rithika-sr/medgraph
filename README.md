@@ -72,13 +72,14 @@ depends on PART-0005, which depends on PART-0001.
 
 ![Reasoning view for PART-0004 with one proof expanded](docs/screenshots/reasoning-proof.jpg)
 
-**An answer with evidence.** The agent answers from tool results and shows
-each call. The second fact in this trace is marked inferred, with its rule.
-These two agent screenshots were captured before Mission 04; the page now
-shows a response status and the verified claims with their evidence instead
-of the "grounded" badge.
+**An answer with evidence.** A question the graph can answer directly is
+answered by a fixed route without a model call ("Direct query"); other
+questions go to the local model, and either way every claim is checked
+before it is shown. The second fact here is inferred, with its rule. Both
+agent screenshots show recorded runs (Mission 05A, 2026-12-23), labelled on
+the page as not live calls.
 
-![Agent answering what PART-0004 depends on, with its tool trace](docs/screenshots/agent-part-0004.jpg)
+![Agent answering what PART-0004 depends on, with its evidence](docs/screenshots/agent-part-0004.jpg)
 
 **Declining to answer.** Asked about a system that does not exist, the agent
 looks it up, finds nothing, and says so.

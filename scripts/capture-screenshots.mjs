@@ -76,7 +76,7 @@ const SHOTS = [
     viewport: DESKTOP,
     before: clickChip("What does PART-0004 depend on?"),
     ready: `['ok', 'recorded'].includes(document.querySelector('[data-testid=agent-result]')?.dataset.state)`,
-    act: scrollTo("form", 24),
+    act: scrollTo("form, [data-testid=static-agent-notice]", 24), // the live form, or the recorded-runs notice
     timeoutMs: 90_000,
   },
   {

@@ -274,6 +274,14 @@ const RESPONSE_TEXT: Record<ResponseStatus, string> = {
   verification_failed: "The model's answer could not be verified, so it is not shown.",
 };
 
+/** The status line. A partial answer with nothing withheld is partial because the dataset lacks part of it. */
+function statusText(result: AgentAnswer): string {
+  if (result.response_status === "partially_answered" && result.verification_summary.withheld === 0) {
+    return "Partly answered: part of what was asked is not in the dataset.";
+  }
+  return RESPONSE_TEXT[result.response_status];
+}
+
 const CLAIM_TEXT: Record<ClaimStatus, string> = {
   supported: "verified",
   contradicted: "contradicted by the evidence",
@@ -299,13 +307,16 @@ function AgentResult({ result }: { result: AgentAnswer }) {
           <LinkedIds text={result.answer} />
         </p>
         <p data-testid="response-status" data-status={result.response_status} className="mt-5 text-[13px] text-muted">
-          {RESPONSE_TEXT[result.response_status]}{" "}
+          {statusText(result)}{" "}
           <span data-testid="claim-count" className="text-faint">
-            {supported} of {proposed} proposed {proposed === 1 ? "claim" : "claims"} verified ·{" "}
+            {supported} of {proposed} proposed {proposed === 1 ? "claim" : "claims"} verified
+            {result.route.kind === "model" ? " · " : ""}
           </span>
-          <span data-testid="agent-steps" className="text-faint">
-            {result.steps} {result.steps === 1 ? "step" : "steps"}
-          </span>
+          {result.route.kind === "model" && (
+            <span data-testid="agent-steps" className="text-faint">
+              {result.steps} {result.steps === 1 ? "step" : "steps"}
+            </span>
+          )}
         </p>
         <RouteLine result={result} />
         <Coverage result={result} />

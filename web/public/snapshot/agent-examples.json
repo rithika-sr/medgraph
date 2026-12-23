@@ -54,7 +54,8 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "The complete list: Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005), Detector array (PART-0001)."
+      "rendered": "The complete list: Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005), Detector array (PART-0001).",
+      "citation_repair": null
      },
      {
       "claim": {
@@ -100,7 +101,8 @@
         ]
        ]
       },
-      "rendered": "Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001."
+      "rendered": "Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
+      "citation_repair": null
      }
     ],
     "citations": [
@@ -247,14 +249,14 @@
      "missing": []
     },
     "execution": {
-     "understanding_ms": 0.82,
-     "routing_ms": 0.31,
-     "verification_ms": 0.44,
-     "total_ms": 16.78,
+     "understanding_ms": 0.91,
+     "routing_ms": 0.42,
+     "verification_ms": 0.74,
+     "total_ms": 18.63,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 0.2,
+     "tool_ms": 0.3,
      "retrieval_ms": 0.0,
      "source_queries": 0,
      "source_connections": 0,
@@ -296,7 +298,8 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "The complete list of entities with the fact \"<entity> depends on Collimator assembly (PART-0004)\": Tube cooling pump (PART-0002), Patient table motor (PART-0006)."
+      "rendered": "The complete list of entities with the fact \"<entity> depends on Collimator assembly (PART-0004)\": Tube cooling pump (PART-0002), Patient table motor (PART-0006).",
+      "citation_repair": null
      }
     ],
     "citations": [
@@ -426,9 +429,9 @@
     },
     "execution": {
      "understanding_ms": 0.24,
-     "routing_ms": 0.25,
-     "verification_ms": 0.39,
-     "total_ms": 4.02,
+     "routing_ms": 0.23,
+     "verification_ms": 0.48,
+     "total_ms": 4.08,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
@@ -487,7 +490,8 @@
         ]
        ]
       },
-      "rendered": "Mateo Haddad (FSE-001) is a Person. Inferred by rule R3, subclass from: FSE-001 rdf:type med:FieldServiceEngineer."
+      "rendered": "Mateo Haddad (FSE-001) is a Person. Inferred by rule R3, subclass from: FSE-001 rdf:type med:FieldServiceEngineer.",
+      "citation_repair": null
      }
     ],
     "citations": [
@@ -863,11 +867,11 @@
      "understanding_ms": 0.11,
      "routing_ms": 0.47,
      "verification_ms": 0.17,
-     "total_ms": 4.13,
+     "total_ms": 3.82,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 0.19,
+     "tool_ms": 0.2,
      "retrieval_ms": 0.0,
      "source_queries": 0,
      "source_connections": 0,
@@ -906,7 +910,8 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "SYS-999 was not found in the dataset."
+      "rendered": "SYS-999 was not found in the dataset.",
+      "citation_repair": null
      }
     ],
     "citations": [
@@ -1021,14 +1026,14 @@
      "missing": []
     },
     "execution": {
-     "understanding_ms": 0.71,
-     "routing_ms": 1.96,
-     "verification_ms": 0.05,
-     "total_ms": 5.69,
+     "understanding_ms": 0.69,
+     "routing_ms": 1.36,
+     "verification_ms": 0.03,
+     "total_ms": 5.1,
      "model_calls": 0,
      "tool_calls": 1,
      "cached_tool_calls": 0,
-     "tool_ms": 1.91,
+     "tool_ms": 1.33,
      "retrieval_ms": 0.0,
      "source_queries": 1,
      "source_connections": 1,
@@ -1067,7 +1072,8 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\""
+      "rendered": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\"",
+      "citation_repair": null
      },
      {
       "claim": {
@@ -1092,7 +1098,8 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\""
+      "rendered": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\"",
+      "citation_repair": null
      },
      {
       "claim": {
@@ -1123,7 +1130,8 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016)."
+      "rendered": "No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016).",
+      "citation_repair": null
      }
     ],
     "citations": [
@@ -1213,7 +1221,7 @@
        "entity_id": "SYS-001",
        "document_types": null,
        "include_superseded": false,
-       "limit": 3
+       "limit": 5
       },
       "result": {
        "query": "Our shows a tube overheating warning. How do I fix it?",
@@ -1621,15 +1629,15 @@
      ]
     },
     "execution": {
-     "understanding_ms": 0.17,
-     "routing_ms": 2.68,
-     "verification_ms": 2.24,
-     "total_ms": 8.01,
+     "understanding_ms": 0.18,
+     "routing_ms": 2.59,
+     "verification_ms": 2.72,
+     "total_ms": 8.57,
      "model_calls": 0,
      "tool_calls": 5,
      "cached_tool_calls": 0,
-     "tool_ms": 2.34,
-     "retrieval_ms": 1.84,
+     "tool_ms": 2.32,
+     "retrieval_ms": 1.92,
      "source_queries": 4,
      "source_connections": 2,
      "candidate_claims": 3,
@@ -1642,7 +1650,7 @@
    "question": "Is the interim gantry speed limit on the CX-64 still in place?",
    "result": {
     "response_status": "answered",
-    "answer": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001). Inferred by rule R1, transitive from: KA-025 med:supersedes KA-014; KA-014 med:supersedes KA-008; KA-008 med:supersedes KA-001. Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15). Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\"",
+    "answer": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15). The complete list of entities with the fact \"<entity> documents Gantry bearing (PART-0005)\": Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008), Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025). The dataset has no facts of the form: another entity supersedes KA-025. The complete list: Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008). Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\"",
     "claims": [
      {
       "claim": {
@@ -1667,62 +1675,12 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15)."
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15).",
+      "citation_repair": null
      },
      {
       "claim": {
        "claim_id": "C2",
-       "claim_type": "relationship",
-       "subject": "KA-025",
-       "predicate": "med:supersedes",
-       "object": "KA-001",
-       "basis": "any",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E29"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "supported",
-      "reason": "inferred, re-derived under R1 from asserted premises",
-      "evidence_used": [
-       "E29"
-      ],
-      "evidence_provenance": "cited",
-      "world": "closed",
-      "proof": {
-       "rule": "R1",
-       "premises": [
-        [
-         "KA-025",
-         "med:supersedes",
-         "KA-014"
-        ],
-        [
-         "KA-014",
-         "med:supersedes",
-         "KA-008"
-        ],
-        [
-         "KA-008",
-         "med:supersedes",
-         "KA-001"
-        ]
-       ],
-       "axioms": [
-        [
-         "med:supersedes",
-         "rdf:type",
-         "owl:TransitiveProperty"
-        ]
-       ]
-      },
-      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001). Inferred by rule R1, transitive from: KA-025 med:supersedes KA-014; KA-014 med:supersedes KA-008; KA-008 med:supersedes KA-001."
-     },
-     {
-      "claim": {
-       "claim_id": "C3",
        "claim_type": "quotation",
        "subject": "KA-014",
        "predicate": "Revision note",
@@ -1743,11 +1701,99 @@
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15)."
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15).",
+      "citation_repair": null
+     },
+     {
+      "claim": {
+       "claim_id": "C3",
+       "claim_type": "collection",
+       "subject": "PART-0005",
+       "predicate": "med:documents",
+       "object": [
+        "KA-001",
+        "KA-008",
+        "KA-014",
+        "KA-025"
+       ],
+       "basis": "any",
+       "direction": "incoming",
+       "scope": "complete",
+       "evidence_refs": [
+        "E26"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exactly the 4 incoming med:documents items of PART-0005",
+      "evidence_used": [
+       "E26"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "The complete list of entities with the fact \"<entity> documents Gantry bearing (PART-0005)\": Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008), Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025).",
+      "citation_repair": null
      },
      {
       "claim": {
        "claim_id": "C4",
+       "claim_type": "no_relationship",
+       "subject": "KA-025",
+       "predicate": "med:supersedes",
+       "object": null,
+       "basis": "any",
+       "direction": "incoming",
+       "scope": null,
+       "evidence_refs": [
+        "E35"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "KA-025 has no incoming med:supersedes facts in the dataset",
+      "evidence_used": [
+       "E35"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "The dataset has no facts of the form: another entity supersedes KA-025.",
+      "citation_repair": null
+     },
+     {
+      "claim": {
+       "claim_id": "C5",
+       "claim_type": "collection",
+       "subject": "KA-025",
+       "predicate": "med:supersedes",
+       "object": [
+        "KA-014",
+        "KA-001",
+        "KA-008"
+       ],
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": "complete",
+       "evidence_refs": [
+        "E31"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exactly the 3 outgoing med:supersedes items of KA-025",
+      "evidence_used": [
+       "E31"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "The complete list: Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008).",
+      "citation_repair": null
+     },
+     {
+      "claim": {
+       "claim_id": "C6",
        "claim_type": "quotation",
        "subject": "KA-025",
        "predicate": "Resolution",
@@ -1756,19 +1802,20 @@
        "direction": "outgoing",
        "scope": null,
        "evidence_refs": [
-        "E34"
+        "E40"
        ],
        "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
       },
       "status": "supported",
       "reason": "exact text of KA-025 Resolution",
       "evidence_used": [
-       "E34"
+       "E40"
       ],
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\""
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\"",
+      "citation_repair": null
      }
     ],
     "citations": [
@@ -1782,15 +1829,6 @@
       "location": "result.results[0].sections[0]"
      },
      {
-      "evidence_id": "E29",
-      "evidence_type": "fact",
-      "source_entity": "KA-025",
-      "summary": "KA-025 med:supersedes KA-001 (inferred by R1)",
-      "tool": "get_relationship",
-      "tool_call_id": "route-2",
-      "location": "result.incoming[2]"
-     },
-     {
       "evidence_id": "E7",
       "evidence_type": "document_section",
       "source_entity": "KA-014",
@@ -1800,21 +1838,48 @@
       "location": "result.results[1].sections[0]"
      },
      {
-      "evidence_id": "E34",
+      "evidence_id": "E26",
+      "evidence_type": "listing",
+      "source_entity": "PART-0005",
+      "summary": "PART-0005 med:documents incoming: KA-001, KA-008, KA-014, KA-025 (complete)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-2",
+      "location": "result.incoming"
+     },
+     {
+      "evidence_id": "E35",
+      "evidence_type": "listing",
+      "source_entity": "KA-025",
+      "summary": "KA-025 med:supersedes incoming: none (complete)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-3",
+      "location": "result.incoming_note"
+     },
+     {
+      "evidence_id": "E31",
+      "evidence_type": "listing",
+      "source_entity": "KA-025",
+      "summary": "KA-025 med:supersedes outgoing: KA-014, KA-001, KA-008 (complete)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-3",
+      "location": "result.outgoing"
+     },
+     {
+      "evidence_id": "E40",
       "evidence_type": "document_section",
       "source_entity": "KA-025",
       "summary": "KA-025 Resolution: Replace the bearing and repeat the rotation test.",
       "tool": "get_entity",
-      "tool_call_id": "route-3",
+      "tool_call_id": "route-4",
       "location": "result.entity.body_text#Resolution"
      }
     ],
     "verification_summary": {
-     "proposed": 4,
-     "supported": 4,
+     "proposed": 6,
+     "supported": 6,
      "withheld": 0,
      "by_status": {
-      "supported": 4
+      "supported": 6
      },
      "verifier": "claim-verifier/1"
     },
@@ -2146,29 +2211,63 @@
      {
       "tool": "get_relationship",
       "args": {
-       "class_name": "KnowledgeArticle",
-       "entity_id": "KA-001",
-       "predicate": "med:supersedes",
+       "class_name": "Part",
+       "entity_id": "PART-0005",
+       "predicate": "med:documents",
        "direction": "incoming"
       },
       "result": {
        "found": true,
-       "entity": "id:KnowledgeArticle/KA-001",
-       "predicate": "med:supersedes",
+       "entity": "id:Part/PART-0005",
+       "predicate": "med:documents",
        "direction": "incoming",
        "incoming": [
         {
-         "fact": "id:KnowledgeArticle/KA-008 med:supersedes id:KnowledgeArticle/KA-001",
+         "fact": "id:KnowledgeArticle/KA-001 med:documents id:Part/PART-0005",
          "source": "asserted"
         },
         {
-         "fact": "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-001",
-         "source": "inferred",
-         "rule": "R1",
-         "from": [
-          "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-008",
-          "id:KnowledgeArticle/KA-008 med:supersedes id:KnowledgeArticle/KA-001"
-         ]
+         "fact": "id:KnowledgeArticle/KA-008 med:documents id:Part/PART-0005",
+         "source": "asserted"
+        },
+        {
+         "fact": "id:KnowledgeArticle/KA-014 med:documents id:Part/PART-0005",
+         "source": "asserted"
+        },
+        {
+         "fact": "id:KnowledgeArticle/KA-025 med:documents id:Part/PART-0005",
+         "source": "asserted"
+        }
+       ],
+       "how_to_read": "incoming: 'X med:documents id:Part/PART-0005'"
+      },
+      "tool_call_id": "route-2",
+      "evidence_ids": [
+       "E26",
+       "E27",
+       "E28",
+       "E29",
+       "E30"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_relationship",
+      "args": {
+       "class_name": "KnowledgeArticle",
+       "entity_id": "KA-025",
+       "predicate": "med:supersedes",
+       "direction": "both"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:KnowledgeArticle/KA-025",
+       "predicate": "med:supersedes",
+       "direction": "both",
+       "outgoing": [
+        {
+         "fact": "id:KnowledgeArticle/KA-025 med:supersedes id:KnowledgeArticle/KA-014",
+         "source": "asserted"
         },
         {
          "fact": "id:KnowledgeArticle/KA-025 med:supersedes id:KnowledgeArticle/KA-001",
@@ -2179,16 +2278,27 @@
           "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-008",
           "id:KnowledgeArticle/KA-008 med:supersedes id:KnowledgeArticle/KA-001"
          ]
+        },
+        {
+         "fact": "id:KnowledgeArticle/KA-025 med:supersedes id:KnowledgeArticle/KA-008",
+         "source": "inferred",
+         "rule": "R1",
+         "from": [
+          "id:KnowledgeArticle/KA-025 med:supersedes id:KnowledgeArticle/KA-014",
+          "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-008"
+         ]
         }
        ],
-       "how_to_read": "incoming: 'X med:supersedes id:KnowledgeArticle/KA-001'"
+       "incoming_note": "id:KnowledgeArticle/KA-025 has NO incoming med:supersedes facts ('X med:supersedes id:KnowledgeArticle/KA-025').",
+       "how_to_read": "outgoing: 'id:KnowledgeArticle/KA-025 med:supersedes X'; incoming: 'X med:supersedes id:KnowledgeArticle/KA-025'"
       },
-      "tool_call_id": "route-2",
+      "tool_call_id": "route-3",
       "evidence_ids": [
-       "E26",
-       "E27",
-       "E28",
-       "E29"
+       "E31",
+       "E32",
+       "E33",
+       "E34",
+       "E35"
       ],
       "origin": "route"
      },
@@ -2213,17 +2323,17 @@
         "outgoing med:supersedes KnowledgeArticle KA-014"
        ]
       },
-      "tool_call_id": "route-3",
+      "tool_call_id": "route-4",
       "evidence_ids": [
-       "E30",
-       "E31",
-       "E32",
-       "E33",
-       "E34",
-       "E35",
        "E36",
        "E37",
-       "E38"
+       "E38",
+       "E39",
+       "E40",
+       "E41",
+       "E42",
+       "E43",
+       "E44"
       ],
       "origin": "route"
      }
@@ -2233,7 +2343,7 @@
     "route": {
      "name": "versions",
      "kind": "deterministic",
-     "reason": "the matching passage, its revision status and the current revision"
+     "reason": "the current revision of the part's articles and the passage asked about"
     },
     "question": {
      "version": "question-spec/1",
@@ -2286,14 +2396,22 @@
        "reason": "a document section about the entity asked about"
       },
       "C2": {
-       "category": "supporting",
-       "reason": "the revision history of a document about the entity"
-      },
-      "C3": {
        "category": "core",
        "reason": "a document section about the entity asked about"
       },
+      "C3": {
+       "category": "supporting",
+       "reason": "about the entity asked about"
+      },
       "C4": {
+       "category": "core",
+       "reason": "which revision of a document about the entity is current"
+      },
+      "C5": {
+       "category": "core",
+       "reason": "which revision of a document about the entity is current"
+      },
+      "C6": {
        "category": "core",
        "reason": "a document section about the entity asked about"
       }
@@ -2304,22 +2422,365 @@
     "completeness": {
      "status": "complete",
      "asked": [
-      "whether the passage is current"
+      "which revision is current"
      ],
      "missing": []
     },
     "execution": {
      "understanding_ms": 0.18,
-     "routing_ms": 19.62,
-     "verification_ms": 2.27,
-     "total_ms": 25.31,
+     "routing_ms": 17.57,
+     "verification_ms": 2.83,
+     "total_ms": 23.98,
      "model_calls": 0,
-     "tool_calls": 3,
+     "tool_calls": 4,
      "cached_tool_calls": 0,
-     "tool_ms": 0.38,
+     "tool_ms": 0.48,
      "retrieval_ms": 0.08,
      "source_queries": 2,
      "source_connections": 1,
+     "candidate_claims": 6,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
+   }
+  },
+  {
+   "question": "Is PART-0004 more critical than PART-0005?",
+   "result": {
+    "response_status": "partially_answered",
+    "answer": "Collimator assembly (PART-0004) has criticality medium. Gantry bearing (PART-0005) has criticality medium. Some statements could not be verified and are not shown.",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "attribute",
+       "subject": "PART-0004",
+       "predicate": "criticality",
+       "object": "medium",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E1"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "PART-0004.criticality is medium",
+      "evidence_used": [
+       "E1"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Collimator assembly (PART-0004) has criticality medium.",
+      "citation_repair": null
+     },
+     {
+      "claim": {
+       "claim_id": "C2",
+       "claim_type": "attribute",
+       "subject": "PART-0005",
+       "predicate": "criticality",
+       "object": "medium",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E8"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "PART-0005.criticality is medium",
+      "evidence_used": [
+       "E8"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Gantry bearing (PART-0005) has criticality medium.",
+      "citation_repair": null
+     },
+     {
+      "claim": {
+       "claim_id": "C3",
+       "claim_type": "classification",
+       "subject": "PART-0004",
+       "predicate": null,
+       "object": "med:Person",
+       "basis": "inferred",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "contradicted",
+      "reason": "PART-0004 is a med:Part, which is not a med:Person",
+      "evidence_used": [
+       "E1"
+      ],
+      "evidence_provenance": "resolved_by_verifier",
+      "world": "closed",
+      "proof": null,
+      "rendered": null,
+      "citation_repair": null
+     },
+     {
+      "claim": {
+       "claim_id": "C4",
+       "claim_type": "classification",
+       "subject": "PART-0005",
+       "predicate": null,
+       "object": "med:Person",
+       "basis": "inferred",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "contradicted",
+      "reason": "PART-0005 is a med:Part, which is not a med:Person",
+      "evidence_used": [
+       "E8"
+      ],
+      "evidence_provenance": "resolved_by_verifier",
+      "world": "closed",
+      "proof": null,
+      "rendered": null,
+      "citation_repair": null
+     }
+    ],
+    "citations": [
+     {
+      "evidence_id": "E1",
+      "evidence_type": "entity_record",
+      "source_entity": "PART-0004",
+      "summary": "PART-0004 (Part) record: name=Collimator assembly, criticality=medium",
+      "tool": "get_entity",
+      "tool_call_id": "call-1",
+      "location": "result.entity"
+     },
+     {
+      "evidence_id": "E8",
+      "evidence_type": "entity_record",
+      "source_entity": "PART-0005",
+      "summary": "PART-0005 (Part) record: name=Gantry bearing, criticality=medium",
+      "tool": "get_entity",
+      "tool_call_id": "call-2",
+      "location": "result.entity"
+     }
+    ],
+    "verification_summary": {
+     "proposed": 4,
+     "supported": 2,
+     "withheld": 2,
+     "by_status": {
+      "contradicted": 2,
+      "supported": 2
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "Withheld classification claim C3 about PART-0004: contradicted (PART-0004 is a med:Part, which is not a med:Person).",
+     "Withheld classification claim C4 about PART-0005: contradicted (PART-0005 is a med:Part, which is not a med:Person).",
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
+    "trace": [
+     {
+      "tool": "get_entity",
+      "args": {
+       "class_name": "Part",
+       "entity_id": "PART-0004"
+      },
+      "result": {
+       "found": true,
+       "entity": {
+        "id": "PART-0004",
+        "class": "Part",
+        "part_id": "PART-0004",
+        "name": "Collimator assembly",
+        "criticality": "medium",
+        "part_of_system_id": "SYS-001"
+       },
+       "relationships": [
+        "outgoing med:partOf ProductSystem SYS-001",
+        "incoming med:appliesTo ServiceProcedure PROC-004",
+        "incoming med:dependsOn Part PART-0002",
+        "outgoing med:dependsOn Part PART-0005",
+        "incoming med:dependsOn Part PART-0006",
+        "incoming med:documents KnowledgeArticle KA-022"
+       ]
+      },
+      "tool_call_id": "call-1",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3",
+       "E4",
+       "E5",
+       "E6",
+       "E7"
+      ],
+      "origin": "model"
+     },
+     {
+      "tool": "get_entity",
+      "args": {
+       "class_name": "Part",
+       "entity_id": "PART-0005"
+      },
+      "result": {
+       "found": true,
+       "entity": {
+        "id": "PART-0005",
+        "class": "Part",
+        "part_id": "PART-0005",
+        "name": "Gantry bearing",
+        "criticality": "medium",
+        "part_of_system_id": "SYS-001"
+       },
+       "relationships": [
+        "outgoing med:partOf ProductSystem SYS-001",
+        "incoming med:appliesTo ServiceProcedure PROC-005",
+        "incoming med:appliesTo ServiceProcedure PROC-011",
+        "incoming med:dependsOn Part PART-0004",
+        "outgoing med:dependsOn Part PART-0001",
+        "incoming med:documents KnowledgeArticle KA-001",
+        "incoming med:documents KnowledgeArticle KA-008",
+        "incoming med:documents KnowledgeArticle KA-014",
+        "incoming med:documents KnowledgeArticle KA-025"
+       ]
+      },
+      "tool_call_id": "call-2",
+      "evidence_ids": [
+       "E8",
+       "E9",
+       "E10",
+       "E11",
+       "E12",
+       "E13",
+       "E14",
+       "E15",
+       "E16",
+       "E17"
+      ],
+      "origin": "model"
+     }
+    ],
+    "steps": 2,
+    "grounded": true,
+    "route": {
+     "name": "model_assisted",
+     "kind": "model",
+     "reason": "no deterministic route reads this question"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "Is PART-0004 more critical than PART-0005?",
+     "requested": {
+      "intent": "open",
+      "shape": "none",
+      "predicate": null,
+      "direction": null,
+      "target_class": null,
+      "sections": [],
+      "subject_ref": null,
+      "pattern": null
+     },
+     "references": [
+      {
+       "text": "PART-0004",
+       "kind": "id",
+       "status": "resolved",
+       "entity_id": "PART-0004",
+       "class_name": "Part",
+       "candidates": [],
+       "method": "exact_id",
+       "span": [
+        3,
+        12
+       ],
+       "note": null
+      },
+      {
+       "text": "PART-0005",
+       "kind": "id",
+       "status": "resolved",
+       "entity_id": "PART-0005",
+       "class_name": "Part",
+       "candidates": [],
+       "method": "exact_id",
+       "span": [
+        32,
+        41
+       ],
+       "note": null
+      }
+     ],
+     "ambiguities": [],
+     "model_interpretation": [
+      {
+       "tool": "get_entity",
+       "args": {
+        "class_name": "Part",
+        "entity_id": "PART-0004"
+       }
+      },
+      {
+       "tool": "get_entity",
+       "args": {
+        "class_name": "Part",
+        "entity_id": "PART-0005"
+       }
+      }
+     ]
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "core",
+       "reason": "a record of the entity asked about"
+      },
+      "C2": {
+       "category": "core",
+       "reason": "a record of the entity asked about"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "partial",
+     "asked": [],
+     "missing": [],
+     "basis": "response status (model-assisted path)"
+    },
+    "execution": {
+     "understanding_ms": 0.14,
+     "routing_ms": 0.0,
+     "model_ms": 10961.43,
+     "verification_ms": 1.78,
+     "total_ms": 10986.79,
+     "model_calls": 2,
+     "tool_calls": 2,
+     "cached_tool_calls": 0,
+     "tool_ms": 0.2,
+     "retrieval_ms": 0.0,
+     "source_queries": 6,
+     "source_connections": 2,
      "candidate_claims": 4,
      "deadline_s": 55.0,
      "deadline_reached": false
