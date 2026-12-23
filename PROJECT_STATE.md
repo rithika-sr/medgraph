@@ -1,9 +1,10 @@
 # Project state
 
 What MedGraph is today, what has been verified, and how. Updated at the end
-of every mission. Last update: Mission 02, 2026-12-23. The Mission 00, 01
-and 02 commits are local on `main` and not pushed; `origin/main` and the
-hosted demo are still at `d7634b9`. Mission 02 is complete for local
+of every mission. Last update: Mission 03, 2026-12-23. The Mission 00 to 03
+commits are local on `main` and not pushed; `origin/main` and the hosted demo
+are still at `d7634b9`. Mission 03 added a synthetic question corpus and
+frozen evaluation sets; it did not touch Snowflake, the API or the web app. Mission 02 is complete for local
 engineering and for live Snowflake verification; Snowflake was reloaded to v1
 on 2026-12-23 with the owner's authorization.
 
@@ -33,6 +34,9 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Seeded synthetic data generator, dataset v1 (254 entities, 74 relationships) | Implemented | Scenario catalog `scenarios.py`; stability, determinism and 50-seed tests |
 | Independent dataset validator (21 rules) | Implemented | `python -m medgraph.validation`; 0 violations on seed 42; 20 invalid fixtures caught |
 | Ground truth v1 (answer key, 24 seed questions) | Implemented | `data/ground_truth/v1/`, hand-authored; checked by rules G-01 to G-04 |
+| Question corpus qc-v1 and frozen benchmark bench-v1 (1,193 records: dev 506, heldout 152, challenge 55, demand 480) | Implemented | `data/questions/v1/`; `python -m medgraph.corpus check`: 0 violations, byte-identical rebuild; benchmark fingerprint `58d30afa…` |
+| Corpus validator (24 QC rules) and invalid fixtures | Implemented | `tests/test_corpus.py`; 27 named fixtures plus a missing-field case, each caught |
+| Human review of corpus labels | Planned | 80-question packet in `data/questions/v1/review/`; no review done (F-16) |
 | Dataset identity contract and committed expected manifest | Implemented | `data/manifests/medgraph-v1-seed42.json`; `python -m medgraph.manifest --check`; typed canonicalization `medgraph-canon/1` |
 | Source reconciliation (`ready`, `mismatch`, `unavailable`, `unverified`) | Implemented; live verified for `mismatch` and `unavailable` | `python -m medgraph.reconcile`; `tests/test_reconcile.py`; read-only run against Snowflake (v0) on 2026-12-23 |
 | API readiness: `/ready`, 503 on knowledge routes unless verified, graph built from the verified rows | Implemented, locally verified | Controlled-failure cases A to E in the Mission 02 record |
@@ -52,7 +56,20 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Docker image and compose file | Implemented, not verified | `DEPLOYMENT.md` states it has not been built; not built in this mission |
 | Frontend automated tests | Planned | None exist (F-10) |
 | Hosted live agent | Planned | Requirements in `docs/security/HOSTED_LIVE_AGENT.md` |
-| MedGraph 2.0 capabilities (question corpus, retrieval, coverage, claim verification) | Planned | `ROADMAP.md` |
+| MedGraph 2.0 capabilities (retrieval, coverage, claim verification) | Planned | `ROADMAP.md` |
+
+## Verification results, Mission 03 (2026-12-23)
+
+| Check | Result |
+| --- | --- |
+| `cd backend && uv run pytest -q` | 340 passed, 23 skipped, 1 warning (F-13) |
+| `uv run python -m medgraph.corpus check` | 0 violations; reproduction identical |
+| `uv run python -m medgraph.validation --seed 42` | 0 violations |
+| `uv run python -m medgraph.manifest --check` | up to date (dataset v1 unchanged) |
+| `cd web && npm run lint && npm run build` | Pass (web not changed) |
+| Live suites | Not run: Mission 03 does not touch Snowflake or the agent |
+
+Details are in the [Mission 03 record](docs/missions/MISSION_03_QUESTION_CORPUS.md).
 
 ## Verification results, Mission 02 (2026-12-23)
 

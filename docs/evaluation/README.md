@@ -11,6 +11,10 @@ How MedGraph's data, reasoning and agent are measured.
 | [baseline/grounding.py](baseline/grounding.py) | Answers the ID-only grounding check accepts (F-03); needs Snowflake |
 | [baseline/drift.py](baseline/drift.py) | Snowflake contents versus the generator (F-07); needs Snowflake |
 | [REASONER_PROFILE.md](REASONER_PROFILE.md) | What the reasoner computes and where it stops |
+| [QUESTION_CORPUS.md](QUESTION_CORPUS.md) | The question corpus: contract, generation, demand log (Mission 03) |
+| [ANNOTATION_GUIDELINES.md](ANNOTATION_GUIDELINES.md) | Intents, answerability, evidence, claims, provenance, review |
+| [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) | Partitions, leakage, freeze, corrections, validation rules, future metrics |
+| [CORPUS_QUALITY_REPORT.md](CORPUS_QUALITY_REPORT.md) | Measurements of qc-v1 |
 
 Run the scripts from `backend/`, for example:
 
@@ -23,9 +27,6 @@ test suite; once a finding is fixed, its check becomes a test.
 
 ## Planned
 
-- `data/ground_truth/seed-42.json` from Mission 01.
-- Frozen, versioned question sets with relevance judgments from Mission 03
-  (`eval/v1/`, development and held-out splits).
 - Retrieval metrics (recall@k, MRR, nDCG) from Mission 05.
 - Unsupported-claim and refusal rates for the agent from Mission 04.
 

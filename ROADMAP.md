@@ -38,7 +38,7 @@ data. It should answer four questions with evidence:
 | Foundation | 00 Baseline | Verified state, findings, this roadmap | none | done |
 | Foundation | 01 Scenario-driven data integrity | Coherent synthetic world with ground truth | 00 | done (local commits); F-01, F-02, F-04, F-05 resolved, F-06 and F-07 partly |
 | Foundation | 02 Canonical source-to-graph | Startup reconciliation, `/ready`, graph from verified rows; F-06 UI notice | 01 | done (local commits); Snowflake reloaded to v1 and live verified |
-| Evaluation | 03 Question corpus and frozen evaluation sets | Synthetic questions with judged answers | 01 | prerequisite for 04 to 06 |
+| Evaluation | 03 Question corpus and frozen evaluation sets | Synthetic questions with judged answers | 01 | done (local commits); qc-v1 / bench-v1, labels not yet human-reviewed (F-16) |
 | Trust | 04 Claim-level verification and unanswerable handling | Answers checked claim by claim | 03 | F-03 |
 | Retrieval | 05 Lexical, dense, hybrid and graph-enhanced retrieval | Measured retrieval over articles and procedures | 03 | new |
 | Intelligence | 06 Question clustering, canonical questions, coverage and gaps | Which questions the knowledge base answers | 03, 05 | new |
@@ -98,6 +98,13 @@ A's committed expected manifest as the check and C's identity record. Record:
   into development and held-out parts.
 - Includes deliberately unanswerable questions (absent entities, absent
   topics, false premises).
+- **Done in Mission 03.** Outcome differs from the recommendation above: no
+  local-model paraphrases. Wording comes from hand-written frames and a
+  lexicon, labels from rules over the records, so the corpus rebuilds byte
+  for byte without a model (ADR 0006). Files are in `data/questions/v1/`, not
+  `eval/v1/`. Partitions: demand, dev, heldout, challenge; families sit
+  inside leakage groups. Record:
+  [MISSION_03_QUESTION_CORPUS.md](docs/missions/MISSION_03_QUESTION_CORPUS.md).
 
 ### 04 Claim-level verification and unanswerable handling
 
@@ -180,3 +187,4 @@ the release criteria in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 | R-5 | Local embedding model and whether dense retrieval is adopted | Decide from Mission 05 measurements | Mission 05 |
 | R-6 | Reword the agent's "grounded" label before Mission 04 lands | Yes: "Every ID it names came from a tool" | Any time |
 | R-7 | Does the public demo need a hosted live agent, given its cost and risk? | Not until Missions 04 and 10 are done; recorded runs meanwhile | Mission 11 |
+| R-8 | Who reviews the 80-question corpus packet (F-16), and is one reviewer enough? | One independent reviewer for the packet; a second only for disagreements | Before Mission 05 reports results |

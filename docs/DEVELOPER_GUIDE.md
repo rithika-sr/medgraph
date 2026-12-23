@@ -278,6 +278,21 @@ deliberate change to the generator, schema, ontology or reasoner.
    it with the generator output.
 4. Update any counts quoted in the docs. `uv run pytest` prints the current
    asserted and inferred totals at the end of every run.
+5. The question corpus is bound to the dataset identity. A new dataset
+   version needs a new corpus version (`data/questions/v2/`); see below.
+
+**Question corpus** (Mission 03), from `backend/`:
+
+```bash
+uv run python -m medgraph.corpus check
+```
+
+`check` runs the 24 QC rules and rebuilds the corpus in memory to confirm the
+files reproduce byte for byte. `build` rewrites `data/questions/v1/` and
+`report` prints the measurements behind
+[CORPUS_QUALITY_REPORT.md](evaluation/CORPUS_QUALITY_REPORT.md). Do not run
+`build` on v1 after a result on it has been reported; follow
+[EVALUATION_PROTOCOL.md](evaluation/EVALUATION_PROTOCOL.md) section 5.
 
 ## 9. Ontology workflow
 

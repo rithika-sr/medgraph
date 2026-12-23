@@ -65,6 +65,8 @@ read-only role.
 | F-12 | Reasoner profile and headline count need precise wording | Low | Mission 00 (docs) |
 | F-13 | pytest emits one benign warning | Low | Mission 10 |
 | F-14 | Snowflake held dataset v0 while the code generated v1 | Medium | Resolved, Mission 02: reloaded to v1 on 2026-12-23 ([plan](docs/engineering/SNOWFLAKE_RELOAD_PLAN.md)) |
+| F-15 | Revision notes announce changes the article text does not contain | Low | Mission 07 or dataset v2; stated in the Mission 03 answer keys |
+| F-16 | Question-corpus labels are not human-reviewed; one author for catalogue, data, seeds and rules | Medium for reported scores | Review packet ready; review before Mission 05 reports results |
 
 ---
 
@@ -393,6 +395,36 @@ read-only role.
   reports `ready` and the live Snowflake suite passes (313 passed, 8 LLM
   tests skipped).
 
+## F-15: Revision notes announce changes the text does not contain
+
+- **Severity:** Low. Synthetic content, but a revision-history answer that
+  trusts the note is wrong about the text.
+- **Source:** `scenarios.render_article_body` renders every revision of a
+  scenario from the same failure mode; only the revision note differs.
+- **Evidence:** Mission 03 compared each revised article with its
+  predecessor, ignoring the note. KA-008, KA-016, KA-019, KA-021 and KA-023
+  have identical other sections, yet their notes say they add a review, an
+  inspection or a check. KA-014 (removes advice found only in notes) and
+  KA-025 (no change claimed) are consistent.
+- **Impact:** Revision-history questions; retrieval cannot tell revisions
+  apart except by the note.
+- **Remediation:** Render the added step into the revised body in a dataset
+  v2 (Mission 07 or a data mission). Not done now: it would change the v1
+  content fingerprint that Snowflake, the snapshot and the corpus are bound to.
+- **Mitigation in place:** the corpus's reference answers for these articles
+  state the contradiction (ANNOTATION_GUIDELINES section 3).
+
+## F-16: Question-corpus labels are not human-reviewed
+
+- **Severity:** Medium for any score reported on the corpus.
+- **Evidence:** every annotation has status `awaiting_review`; there is no
+  `review_log.jsonl`. Answer keys are rule-derived; hand-written labels and
+  the rules share an author with the catalogue and the generator.
+- **Remediation:** an independent reviewer works through
+  `data/questions/v1/review/review_packet.jsonl` (80 questions); corrections
+  follow EVALUATION_PROTOCOL section 5.
+- **Until then:** results say "against rule-derived keys, not human-reviewed".
+
 ## Open verification items
 
 Carried from Mission 00 and assigned to missions:
@@ -409,3 +441,4 @@ Carried from Mission 00 and assigned to missions:
 | Source change after a successful verification goes unnoticed until restart | Open | Mission 10 |
 | Loader connects as `ACCOUNTADMIN` with secondary roles `ALL` | Open | Mission 11 |
 | Authentication and rate limiting for a hosted API | Open (F-11) | Mission 11 |
+| Human review of the question-corpus packet (F-16) | Open | Before Mission 05 reports results |

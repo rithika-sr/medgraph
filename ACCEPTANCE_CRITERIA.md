@@ -35,6 +35,17 @@ A mission is done only when all of these hold.
 - Generated output is deterministic for a seed, and the static snapshot is
   regenerated and committed when its inputs change (`test_snapshot.py`).
 
+**Evaluation (from Mission 03)**
+
+- `uv run python -m medgraph.corpus check` passes: 0 violations and a
+  byte-identical rebuild. A mission that changes the dataset or the corpus
+  inputs bumps the corpus version instead of editing v1 after results exist.
+- Every reported result names the benchmark fingerprint and the commit, and
+  reports heldout and challenge separately. Nothing is tuned on heldout or
+  challenge (docs/evaluation/EVALUATION_PROTOCOL.md).
+- Until F-16 is closed, results are described as measured against
+  rule-derived keys that no human has reviewed.
+
 **Documentation**
 
 - `PROJECT_STATE.md` shows the new status of every capability touched, with
