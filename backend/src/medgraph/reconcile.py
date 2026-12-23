@@ -92,6 +92,9 @@ class Verification:
     found_fingerprint: str | None = None
     tables: dict[str, dict[str, Any]] = field(default_factory=dict)
     graph: tuple | None = field(default=None, repr=False)  # (asserted, inferred, proofs) when ready
+    # The typed rows the graph was built from, when ready. They passed the content
+    # check above, so they carry the same identity as the graph. Never sent to clients.
+    dataset: dict[str, list[dict[str, Any]]] | None = field(default=None, repr=False)
 
     @property
     def ready(self) -> bool:
@@ -196,7 +199,8 @@ def verify(
         return Verification(MISMATCH, source, checked,
                             ["reasoner profile changed since the expected manifest was written (stale graph)"],
                             summary, found, tables)
-    graph = mf.build_graph(mf.typed_dataset(rows))
+    typed = mf.typed_dataset(rows)
+    graph = mf.build_graph(typed)
     identity = mf.graph_identity(*graph)
     if identity["fingerprint"] != expected["reasoning"]["fingerprint"]:
         return Verification(MISMATCH, source, checked,
@@ -204,7 +208,7 @@ def verify(
                              f"({identity['asserted']} stated, {identity['inferred']} inferred; expected "
                              f"{expected['reasoning']['asserted']}, {expected['reasoning']['inferred']})"],
                             summary, found, tables)
-    return Verification(READY, source, checked, [], summary, found, tables, graph)
+    return Verification(READY, source, checked, [], summary, found, tables, graph, typed)
 
 
 def main(argv: list[str] | None = None) -> int:

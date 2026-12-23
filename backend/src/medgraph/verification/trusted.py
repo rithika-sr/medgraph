@@ -169,6 +169,15 @@ class TrustedView:
                 return str(rec[key])
         return None
 
+    def labels(self) -> dict[str, str]:
+        """Every entity's label (name, model name or title), by ID. Entities without one are left out."""
+        out = {}
+        for entity_id in self.entity_class:
+            label = self.label(entity_id)
+            if label:
+                out[entity_id] = label
+        return out
+
     # --- facts ------------------------------------------------------------------
 
     def fact_source(self, triple: Triple) -> str | None:
@@ -275,16 +284,20 @@ class TrustedView:
 
 
 def dataset_view() -> TrustedView:
-    """The view of the source the API verified at startup. Raises NotReady."""
-    from medgraph.api import repository
+    """The view of the source the API verified at startup. Raises NotReady.
+
+    Record lookups read the verified rows kept by the readiness check (the rows
+    the graph was built from), not the source again: the view and the records
+    always share one dataset identity, and checking a claim costs no source query.
+    """
     from medgraph.api.readiness import STATE
+    from medgraph.understanding.knowledge import knowledge_index
 
     asserted, _, proofs = STATE.graph()
-    result = STATE.check()
-    identity = dict(result.expected or {})
+    index = knowledge_index()
 
     def lookup(cls: str, entity_id: str) -> dict[str, Any] | None:
-        found = repository.get_entity(cls, entity_id)
-        return None if found is None else dict(found["entity"])
+        rec = index.record(entity_id)
+        return None if rec is None or rec["class"] != cls else dict(rec)
 
-    return TrustedView.from_graph(asserted, proofs, identity, lookup)
+    return TrustedView.from_graph(asserted, proofs, dict(index.identity), lookup)

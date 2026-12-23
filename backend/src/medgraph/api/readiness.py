@@ -64,6 +64,13 @@ class Readiness:
             raise NotReady(result)
         return result.graph
 
+    def dataset(self):
+        """The verified typed rows ({table: rows}) behind graph(). Raises NotReady."""
+        result = self.check()
+        if not result.ready or result.dataset is None:
+            raise NotReady(result)
+        return result.dataset
+
     def reset(self) -> None:
         with self._lock:
             self._result = None
