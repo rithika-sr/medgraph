@@ -8,12 +8,16 @@ uses the same viewport, so the set looks consistent.
 | File | Page | Viewport |
 | --- | --- | --- |
 | `landing.jpg` | `/`, demo stopped on the inference stage | 1440 × 1000, DPR 2 |
+| `questions.jpg` | `/questions`, counts and demand by coverage | 1440 × 1000, DPR 2 |
+| `questions-gap.jpg` | `/questions`, Gaps filter, IP-3 peristaltic mechanism selected | 1440 × 1000, DPR 2 |
 | `entity-graph.jpg` | `/entity/ProductSystem/SYS-005`, relationship graph | 1440 × 1000, DPR 2 |
 | `entity-record.jpg` | `/entity/Part/PART-0004`, header and attributes | 1440 × 1000, DPR 2 |
 | `reasoning-proof.jpg` | `/entity/Part/PART-0004`, first proof expanded | 1440 × 1000, DPR 2 |
 | `agent-part-0004.jpg` | `/agent`, "What does PART-0004 depend on?" | 1440 × 1000, DPR 2 |
 | `agent-sys-999.jpg` | `/agent`, "Tell me about SYS-999" | 1440 × 1000, DPR 2 |
+| `agent-withheld.jpg` | `/agent`, "Who was assigned to WO-0058, and is it closed?" (model-assisted, one claim withheld) | 1440 × 1000, DPR 2 |
 | `how-it-works.jpg` | `/about` | 1440 × 1000, DPR 2 |
+| `retrieval-results.jpg` | `/about`, the measured results table | 1440 × 1000, DPR 2 |
 | `mobile-demo.jpg` | `/`, the demo on a phone | 390 × 844, DPR 3 |
 
 ## Prerequisites

@@ -1,18 +1,28 @@
 # MedGraph
 
-A knowledge graph over synthetic medical-device field-service data. It derives
-new facts with three explicit rules, keeps a proof for each one, and lets an
-LLM agent answer only with statements that code has checked against what its
-read-only tools returned.
+A knowledge graph over synthetic medical-device field-service data, built
+around four questions:
+
+1. **What are people looking for?** A simulated log of 480 service questions,
+   grouped into 141 recurring information needs.
+2. **What does the knowledge base cover, and what is missing?** Each need is
+   marked documented, partly documented or a documentation gap, with the
+   equipment and documents behind it.
+3. **How are records and documents connected?** An OWL ontology, a small rule
+   reasoner that keeps a proof for every derived fact, and a graph explorer.
+4. **Can it give a supported, inspectable answer?** An agent that answers
+   only with statements code has checked against what its read-only tools
+   returned, and says what it withheld.
 
 **Status: in active development.** It is a portfolio project, not production
 software.
 
 **Live demo: [medgraph-sand.vercel.app](https://medgraph-sand.vercel.app/)**
 
-The hosted demo is a static snapshot of the synthetic data. The explorer,
-search, and reasoning views work fully; the agent page shows recorded runs,
-labelled as such. The live agent runs locally against a local model (see
+The hosted demo is a static snapshot of the synthetic data. The question
+intelligence, explorer, search and reasoning views work fully; the agent page
+shows recorded runs, labelled as recorded and as either a fixed graph route
+or model-assisted. The live agent runs locally against a local model (see
 [Quick start](#quick-start)).
 
 > **All data is synthetic.** Every hospital site, engineer, system, part,
@@ -23,6 +33,12 @@ labelled as such. The live agent runs locally against a local model (see
 
 ## What it does
 
+- **Shows what people ask.** The Questions page groups the demand log into
+  information needs, counts them by reference intent, clusters their wording
+  with a local embedding model, and shows how much of the demand the dataset
+  can answer. Selecting a need shows its equipment, linked documents and
+  wordings. Only the demand split is published; held-out and challenge
+  questions and all answer keys stay out of the site.
 - **Models a field-service domain as an ontology.** Hospital sites, product
   systems, parts, service procedures, knowledge articles, incidents, work
   orders and engineers are 15 OWL classes with 16 object properties, plus
@@ -34,11 +50,17 @@ labelled as such. The live agent runs locally against a local model (see
 - **Serves the data read-only.** A FastAPI service reads entity records from
   Snowflake through a SELECT-only role and serves reasoning results from an
   in-memory graph.
-- **Checks each statement in an answer.** An agent on a local model can only
-  call five typed, read-only tools. Its answer is a list of typed claims; a
-  deterministic verifier checks each one against the tool results and the
-  dataset, and the page shows only the supported claims, rendered from
-  templates, with the rest withheld and the reason given.
+- **Finds the right document.** Search ranks articles and procedures with
+  BM25 plus three graph signals (drop superseded revisions, follow a named
+  article to its current revision, prefer the kind of document asked for).
+  On 150 development questions this lifts MRR from .746 to .956; see
+  [Measured results](#measured-results).
+- **Checks each statement in an answer.** Questions the graph can answer
+  directly take a fixed route with no model call. Others go to a local model
+  that can only call six typed, read-only tools. Either way the answer is a
+  list of typed claims; a deterministic verifier checks each one against the
+  tool results and the dataset, and the page shows only the supported claims,
+  with the rest withheld and the reason given.
 - **Shows its work.** The web app puts stated and inferred facts side by side,
   opens each proof, and shows every tool call behind an agent answer.
 
@@ -58,6 +80,18 @@ real proof, the agent sequence, and the two deployment modes.
 
 ## Walkthrough
 
+**What people ask.** The demand log, by coverage of each information need.
+43% of demand records are documented; 28% ask about equipment the dataset has
+but no document covers.
+
+![Questions page: corpus and demand counts, and demand by coverage](docs/screenshots/questions.jpg)
+
+**A documentation gap.** Asked 8 times in 7 sessions: a procedure for the
+peristaltic mechanism on the IP-3 infusion pump. The part exists in the graph;
+no article or procedure is about it.
+
+![A documentation gap: the IP-3 peristaltic mechanism, with no linked documents](docs/screenshots/questions-gap.jpg)
+
 **A record and its connections.** Each entity page shows its attributes and a
 graph of its direct relationships.
 
@@ -73,11 +107,10 @@ depends on PART-0005, which depends on PART-0001.
 ![Reasoning view for PART-0004 with one proof expanded](docs/screenshots/reasoning-proof.jpg)
 
 **An answer with evidence.** A question the graph can answer directly is
-answered by a fixed route without a model call ("Direct query"); other
-questions go to the local model, and either way every claim is checked
-before it is shown. The second fact here is inferred, with its rule. Both
-agent screenshots show recorded runs (Mission 05A, 2026-12-23), labelled on
-the page as not live calls.
+answered by a fixed route without a model call; other questions go to the
+local model, and either way every claim is checked before it is shown. The
+second fact here is inferred, with its rule. The agent screenshots show
+recorded runs (2026-12-23), labelled on the page as not live calls.
 
 ![Agent answering what PART-0004 depends on, with its evidence](docs/screenshots/agent-part-0004.jpg)
 
@@ -86,12 +119,48 @@ looks it up, finds nothing, and says so.
 
 ![Agent saying it does not know about SYS-999](docs/screenshots/agent-sys-999.jpg)
 
+**Withholding a claim.** A model-assisted run (`qwen2.5:7b`): the model
+proposed two claims. The assignment is verified against a tool result; the
+status claim used a class that is not in the ontology, so it is withheld and
+the answer is marked partly answered.
+
+![Model-assisted run with one verified claim and one withheld](docs/screenshots/agent-withheld.jpg)
+
 **How it works**, as explained on the site itself, and the landing demo on a
 phone.
 
 ![How it works page](docs/screenshots/how-it-works.jpg)
 
 <img src="docs/screenshots/mobile-demo.jpg" alt="Landing demo on a phone" width="320">
+
+## Measured results
+
+![Retrieval results on the development split](docs/screenshots/retrieval-results.jpg)
+
+Retrieval on 150 development questions (run `20261223T205758Z-8ac39d9`):
+
+| Method | Right document first | In the top 5 | MRR |
+| --- | --- | --- | --- |
+| BM25 | 63% | 88% | .746 |
+| Dense (nomic-embed-text v1.5) | 73% | 93% | .818 |
+| Hybrid | 68% | 91% | .793 |
+| **BM25 + graph (served)** | 92% | 100% | .956 |
+| Dense + graph | 94% | 100% | .970 |
+| Hybrid + graph | 93% | 100% | .960 |
+
+With graph signals, embeddings add .014 MRR (95% interval -0.009 to 0.038),
+so the site serves BM25 plus the graph and needs no model to search
+([ADR 0009](docs/adr/0009-graph-enhanced-lexical-retrieval.md),
+[report](docs/evaluation/retrieval/REPORT.md)).
+
+End to end: 26 of 26 development questions and 25 of 25 regression questions
+were answered as expected, all through fixed graph routes. With routing
+turned off, the local model alone managed 17 of 26.
+
+What these numbers do not show: they are on the development split, scored
+against rule-derived labels that no person has reviewed yet. Two graph signals
+were designed after looking at failures on these same questions. The held-out
+split has not been evaluated.
 
 ## Tech stack
 
@@ -101,6 +170,7 @@ phone.
 | Knowledge representation | RDF and OWL in Turtle, SHACL, rdflib, pySHACL |
 | Reasoning | Custom rule reasoner in Python (3 rules, per-triple proofs) |
 | API | FastAPI, pydantic, uvicorn; Python 3.14 managed with uv |
+| Retrieval | BM25 in Python plus graph signals; `nomic-embed-text:v1.5` through Ollama for the dense comparison and question clustering |
 | Agent | OpenAI Python SDK against any OpenAI-compatible endpoint; Ollama with `qwen2.5:7b` by default |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
 | Hosting | Vercel, static build only |
@@ -140,11 +210,14 @@ configuration, and what to do when something fails.
 
 ## Engineering verification
 
-- **Backend tests:** `uv run pytest` runs 156 offline tests covering the
-  generator, SHACL validation, ontology, reasoner, API, agent loop, loader and
-  snapshot freshness, with Snowflake mocked and the model scripted. 23 more
-  tests run against live Snowflake and Ollama when enabled with
+- **Backend tests:** `uv run pytest` runs 591 offline tests covering the
+  generator, SHACL validation, ontology, reasoner, question corpus, retrieval,
+  routing, claim verification, API, agent loop, loader and snapshot
+  freshness, with Snowflake mocked and the model scripted. 23 more tests run
+  against live Snowflake and Ollama when enabled with
   `MEDGRAPH_SNOWFLAKE_IT=1` and `MEDGRAPH_LLM_IT=1`.
+- **Published data:** a test fails if any question ID, answer key, or
+  held-out or challenge question text appears in the static snapshot.
 - **Frontend:** `npm run lint` and `npm run build` (type-checked).
 - **CI:** GitHub Actions runs the offline suite, lint and build on every push
   to `main` and on pull requests.
@@ -163,13 +236,20 @@ configuration, and what to do when something fails.
 | [System design](docs/architecture/SYSTEM_DESIGN.md) | Architecture and diagrams |
 | [API reference](docs/engineering/API.md) | Routes with real responses |
 | [Security and data governance](docs/security/SECURITY.md) | Trust boundaries, controls, known gaps |
-| [Architecture decisions](docs/README.md#architecture-decision-records) | Four ADRs |
+| [Architecture decisions](docs/README.md#architecture-decision-records) | Nine ADRs |
+| [Question corpus](docs/evaluation/QUESTION_CORPUS.md) | How the questions and splits were built |
+| [Retrieval report](docs/evaluation/retrieval/REPORT.md) | Methods, results and failure analysis |
 | [Deploying to Vercel](docs/engineering/DEPLOY_VERCEL.md) | The static demo |
 
 The full index is in [docs/README.md](docs/README.md).
 
 ## Scope and limitations
 
+- **The demand log is simulated.** Questions, sessions and timestamps were
+  generated for this project. Intents, coverage and needs are reference
+  labels assigned by rule and not yet reviewed by a person. A link between a
+  need and a document means the document is about the same part, not that it
+  answers the question.
 - **The reasoner is intentionally small.** It covers transitivity, inverses
   and subclass typing in one pass over asserted facts. It does not use domains
   and ranges, property chains, cardinality or disjointness. Most of the 800
@@ -186,7 +266,8 @@ The full index is in [docs/README.md](docs/README.md).
   built from the same seeded generator, not from Snowflake. A change made
   directly in Snowflake would not reach the reasoner.
 - **Small local model.** `qwen2.5:7b` handles single-hop questions and can be
-  slow on a laptop. The agent is single-turn, and each request is limited to
+  slow on a laptop; questions outside the fixed routes fail more often (17 of
+  26 without routing). The agent is single-turn, and each request is limited to
   60 seconds.
 - **Local only.** The API has no authentication and allows one origin
   (`http://localhost:3000`). Only the static demo is hosted.

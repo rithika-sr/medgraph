@@ -49,6 +49,28 @@ const SHOTS = [
     ready: `document.querySelector('[data-testid=reasoning-demo]')?.dataset.stage === 'inference'`,
   },
   {
+    name: "questions",
+    path: "/questions",
+    viewport: DESKTOP,
+    ready: `!!document.querySelector('[data-testid=coverage-bar]')`,
+  },
+  {
+    name: "questions-gap",
+    path: "/questions",
+    viewport: DESKTOP,
+    // Scenario B: the infusion pump peristaltic mechanism, a documentation gap.
+    before: `(async () => {
+      const pick = (sel, text) => [...document.querySelectorAll(sel)].find((b) => b.innerText.trim().startsWith(text));
+      pick('button', 'Gaps')?.click();
+      await new Promise((r) => setTimeout(r, 400));
+      [...document.querySelectorAll('[data-testid=need-list] button')]
+        .find((b) => b.innerText.includes('peristaltic mechanism on the infusion pump'))?.click();
+      return true;
+    })()`,
+    ready: `document.querySelector('[data-testid=need-detail]')?.innerText.includes('peristaltic')`,
+    act: scrollTo("[data-testid=need-list]", 132),
+  },
+  {
     name: "entity-graph",
     path: "/entity/ProductSystem/SYS-005",
     viewport: DESKTOP,
@@ -89,15 +111,34 @@ const SHOTS = [
     timeoutMs: 90_000,
   },
   {
+    name: "agent-withheld",
+    path: "/agent",
+    viewport: DESKTOP,
+    // Scenario D: a model-assisted run where one proposed claim is withheld.
+    before: clickChip("Who was assigned to WO-0058, and is it closed?"),
+    ready: `['ok', 'recorded'].includes(document.querySelector('[data-testid=agent-result]')?.dataset.state)`,
+    act: scrollTo("[data-testid=agent-result]", 24),
+    timeoutMs: 90_000,
+  },
+  {
     name: "how-it-works",
     path: "/about",
     viewport: DESKTOP,
     ready: `!!document.querySelector('[data-testid=architecture]')`,
   },
   {
+    name: "retrieval-results",
+    path: "/about",
+    viewport: DESKTOP,
+    ready: `!!document.querySelector('[data-testid=retrieval-table]')`,
+    act: scrollTo("[data-testid=retrieval-table]", 260),
+  },
+  {
     name: "mobile-demo",
     path: "/",
     viewport: PHONE,
+    // The demo plays when half of it is on screen; on a phone it starts below the fold.
+    before: scrollTo("[data-testid=reasoning-demo]", 12),
     ready: `document.querySelector('[data-testid=reasoning-demo]')?.dataset.stage === 'inference'`,
     act: scrollTo("[data-testid=reasoning-demo]", 12),
   },

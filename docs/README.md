@@ -38,6 +38,8 @@ Project state lives at the repository root:
 | [0005](adr/0005-canonical-source-and-verified-graph.md) | One selected source per process, verified against an expected manifest |
 | [0006](adr/0006-rule-derived-question-corpus.md) | A rule-derived question corpus with separate answer keys and frozen splits |
 | [0007](adr/0007-claim-level-verification.md) | Claim-level verification with a deterministic verifier |
+| [0008](adr/0008-deterministic-first-routing.md) | Deterministic-first routing, with the model as a fallback |
+| [0009](adr/0009-graph-enhanced-lexical-retrieval.md) | Serve word matching plus graph signals, not embeddings |
 
 ## Diagrams
 
