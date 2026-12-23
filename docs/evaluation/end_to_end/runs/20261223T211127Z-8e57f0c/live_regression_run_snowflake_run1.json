@@ -1,0 +1,5000 @@
+{
+ "kind": "snowflake+live model",
+ "model": "qwen2.5:7b",
+ "suite": "regression",
+ "selection": "regression suite (25 questions: RG-01 to RG-20 written for Mission 05A, RG-21 on for Mission 05)",
+ "config": {
+  "model": "qwen2.5:7b",
+  "endpoint_host": "localhost",
+  "temperature": 0,
+  "max_steps": 6,
+  "deadline_s": 55.0,
+  "citation_policy": "strict",
+  "commit": "fc9d75d",
+  "uncommitted_source_changes": true,
+  "dataset_fingerprints": [
+   "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+  ],
+  "route": true
+ },
+ "wall_seconds": 25.5,
+ "summary": {
+  "questions": 25,
+  "errors": 0,
+  "behavior_match": 25,
+  "by_answerability": {
+   "regression": {
+    "n": 25,
+    "behavior_match": 25
+   }
+  },
+  "response_status": {
+   "answered": 18,
+   "not_found": 2,
+   "clarification_needed": 1,
+   "out_of_scope": 1,
+   "partially_answered": 3
+  },
+  "claims_proposed": 62,
+  "claim_status": {
+   "supported": 62
+  },
+  "answer_key_claims": 0,
+  "answer_key_covered": 0,
+  "median_seconds": 0.0,
+  "max_seconds": 5.2,
+  "median_verification_ms": 1.68,
+  "tool_calls": 55,
+  "tool_errors": 0,
+  "runs_at_step_limit": 0,
+  "repairs_used": 0,
+  "plans_unparsed": 0,
+  "unsupported_in_answer": 0,
+  "max_steps_used": 0,
+  "routes": {
+   "relationship": 7,
+   "classification": 2,
+   "count": 1,
+   "name_not_found": 1,
+   "not_found": 1,
+   "documents": 3,
+   "clarification": 1,
+   "out_of_scope": 1,
+   "compare_relations": 2,
+   "traverse": 3,
+   "compare_attribute": 3
+  },
+  "deterministic": 25,
+  "model_assisted": 0,
+  "relevance": {
+   "relevant": 24,
+   "not_checked": 1
+  },
+  "completeness": {
+   "complete": 21,
+   "not_started": 1,
+   "partial": 3
+  },
+  "model_calls": 0,
+  "source_queries": 41,
+  "cached_tool_calls": 0,
+  "deadline_reached": 0,
+  "median_total_ms": 12.5
+ },
+ "records": [
+  {
+   "question_id": "RG-01",
+   "question": "Which parts need PART-0001?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 3.2,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list of entities with the fact \"<entity> depends on Detector array (PART-0001)\": Gantry bearing (PART-0005), Patient table motor (PART-0006), Tube cooling pump (PART-0002), Collimator assembly (PART-0004). Tube cooling pump (PART-0002) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0002 med:dependsOn PART-0004; PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001. Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.61,
+    "evidence_items": 5,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:dependsOn",
+    "direction": "incoming",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\b(?:needs?|requires?) @E\\b|\\bdependents of @E",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "PART-0001",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "PART-0001",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "incoming med:dependsOn of PART-0001"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 1.19,
+    "routing_ms": 0.39,
+    "verification_ms": 0.61,
+    "total_ms": 3232.21,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.24,
+    "retrieval_ms": 0.0,
+    "source_queries": 10,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "PART-0001",
+     "predicate": "med:dependsOn",
+     "object": [
+      "PART-0005",
+      "PART-0006",
+      "PART-0002",
+      "PART-0004"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "relationship",
+     "subject": "PART-0002",
+     "predicate": "med:dependsOn",
+     "object": "PART-0001",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "relationship",
+     "subject": "PART-0004",
+     "predicate": "med:dependsOn",
+     "object": "PART-0001",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E5"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:dependsOn",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "PART-0002",
+    "PART-0004",
+    "PART-0005",
+    "PART-0006"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-02",
+   "question": "What does PART-0001 need?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The dataset has no facts of the form: PART-0001 depends on another entity.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.37,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:dependsOn",
+    "direction": "outgoing",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\bdoes @E (?:need|require)\\b",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "PART-0001",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "PART-0001",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:dependsOn of PART-0001"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.14,
+    "routing_ms": 0.25,
+    "verification_ms": 0.37,
+    "total_ms": 5.17,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.2,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_relationship",
+     "subject": "PART-0001",
+     "predicate": "med:dependsOn",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:dependsOn",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-03",
+   "question": "What does PART-0002 rely on?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: Tube cooling pump (PART-0002) depends on Collimator assembly (PART-0004), Detector array (PART-0001), Gantry bearing (PART-0005). Tube cooling pump (PART-0002) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0002 med:dependsOn PART-0004; PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001. Tube cooling pump (PART-0002) depends on Gantry bearing (PART-0005). Inferred by rule R1, transitive from: PART-0002 med:dependsOn PART-0004; PART-0004 med:dependsOn PART-0005.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.55,
+    "evidence_items": 4,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:dependsOn",
+    "direction": "outgoing",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\bdoes @E (?:\\w+ )?(?:depend|rely) (?:on|upon)\\b",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "PART-0002",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "PART-0002",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:dependsOn of PART-0002"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.16,
+    "routing_ms": 0.27,
+    "verification_ms": 0.55,
+    "total_ms": 21.81,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.18,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "PART-0002",
+     "predicate": "med:dependsOn",
+     "object": [
+      "PART-0004",
+      "PART-0001",
+      "PART-0005"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "relationship",
+     "subject": "PART-0002",
+     "predicate": "med:dependsOn",
+     "object": "PART-0001",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "relationship",
+     "subject": "PART-0002",
+     "predicate": "med:dependsOn",
+     "object": "PART-0005",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:dependsOn",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "PART-0001",
+    "PART-0004",
+    "PART-0005"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-04",
+   "question": "Which parts rely on PART-0002?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The dataset has no facts of the form: another entity depends on PART-0002.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.47,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:dependsOn",
+    "direction": "incoming",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\b(?:depend|depends|rely|relies|dependent) (?:on|upon) @E",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "PART-0002",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "PART-0002",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "incoming med:dependsOn of PART-0002"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.13,
+    "routing_ms": 0.21,
+    "verification_ms": 0.47,
+    "total_ms": 3.9,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.17,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_relationship",
+     "subject": "PART-0002",
+     "predicate": "med:dependsOn",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:dependsOn",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-05",
+   "question": "Is SITE-003 an organization unit?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Yes. Thistlewick General Hospital (SITE-003) is a OrganizationUnit. Inferred by rule R3, subclass from: SITE-003 rdf:type med:HospitalSite.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "reason_about"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.13,
+    "evidence_items": 36,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "classification",
+    "kind": "deterministic",
+    "reason": "class membership"
+   },
+   "question_spec": {
+    "intent": "classification",
+    "shape": "yes_no",
+    "predicate": null,
+    "direction": null,
+    "target_class": "OrganizationUnit",
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "is_a",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "SITE-003",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SITE-003",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the class asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether SITE-003 is a OrganizationUnit"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.11,
+    "routing_ms": 0.3,
+    "verification_ms": 0.13,
+    "total_ms": 3.64,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.14,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "classification",
+     "subject": "SITE-003",
+     "predicate": null,
+     "object": "med:OrganizationUnit",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "reason_about",
+     "args": {
+      "class_name": "HospitalSite",
+      "entity_id": "SITE-003"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26",
+      "E27",
+      "E28",
+      "E29",
+      "E30",
+      "E31",
+      "E32",
+      "E33",
+      "E34",
+      "E35",
+      "E36"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "SITE-003"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-06",
+   "question": "Is KA-010 a Part?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "No. Troubleshooting detector array (CT Scanner Model CX-64) (KA-010) is not a Part. Troubleshooting detector array (CT Scanner Model CX-64) (KA-010) is a KnowledgeArticle.",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "reason_about"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.35,
+    "evidence_items": 37,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "classification",
+    "kind": "deterministic",
+    "reason": "class membership"
+   },
+   "question_spec": {
+    "intent": "classification",
+    "shape": "yes_no",
+    "predicate": null,
+    "direction": null,
+    "target_class": "Part",
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "is_a",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "KA-010",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "KA-010",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the class asked about"
+    },
+    "C2": {
+     "category": "supporting",
+     "reason": "another class of the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether KA-010 is a Part"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.1,
+    "routing_ms": 0.31,
+    "verification_ms": 0.35,
+    "total_ms": 3.8,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.15,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "non_membership",
+     "subject": "KA-010",
+     "predicate": null,
+     "object": "med:Part",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "classification",
+     "subject": "KA-010",
+     "predicate": null,
+     "object": "med:KnowledgeArticle",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E5"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "reason_about",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-010"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26",
+      "E27",
+      "E28",
+      "E29",
+      "E30",
+      "E31",
+      "E32",
+      "E33",
+      "E34",
+      "E35",
+      "E36",
+      "E37"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "KA-010"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-07",
+   "question": "How many parts does SYS-008 have?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Number of facts \"Lab Analyzer Model LA-9 (SYS-008) has part <entity>\": exactly 5.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.38,
+    "evidence_items": 6,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "count",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "count",
+    "shape": "count",
+    "predicate": "med:hasPart",
+    "direction": "outgoing",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\bparts? (?:of|in|on) @E|\\b@E(?:'s)? parts\\b|\\bdoes @E (?:have|contain|include)\\b|\\bcomponents? of @E|\\bmake up @E",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "SYS-008",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-008",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:hasPart of SYS-008"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.36,
+    "routing_ms": 0.24,
+    "verification_ms": 1.38,
+    "total_ms": 5.05,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.18,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "count",
+     "subject": "SYS-008",
+     "predicate": "med:hasPart",
+     "object": 5,
+     "direction": "outgoing",
+     "scope": "exact",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-008",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "SYS-008"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-08",
+   "question": "What replaces KA-001?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list of entities with the fact \"<entity> supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001)\": Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008), Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025). Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014) supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001). Inferred by rule R1, transitive from: KA-014 med:supersedes KA-008; KA-008 med:supersedes KA-001. Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001). Inferred by rule R1, transitive from: KA-025 med:supersedes KA-014; KA-014 med:supersedes KA-008; KA-008 med:supersedes KA-001.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.57,
+    "evidence_items": 4,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:supersedes",
+    "direction": "incoming",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\b(?:what|which) (?:\\w+ )*?(?:supersedes?|replaces?) @E|\\bis @E (?:still )?(?:superseded|replaced)",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "KA-001",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "KA-001",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "incoming med:supersedes of KA-001"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.1,
+    "routing_ms": 0.21,
+    "verification_ms": 0.57,
+    "total_ms": 3.95,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.16,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "KA-001",
+     "predicate": "med:supersedes",
+     "object": [
+      "KA-008",
+      "KA-014",
+      "KA-025"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "relationship",
+     "subject": "KA-014",
+     "predicate": "med:supersedes",
+     "object": "KA-001",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E3"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "relationship",
+     "subject": "KA-025",
+     "predicate": "med:supersedes",
+     "object": "KA-001",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-001",
+      "predicate": "med:supersedes",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "KA-008",
+    "KA-014",
+    "KA-025"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-09",
+   "question": "Where is SYS-004 installed?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: Infusion Pump Model IP-3 (SYS-004) is installed at Vellanport Medical Center (SITE-005).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.58,
+    "evidence_items": 2,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:installedAt",
+    "direction": "outgoing",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\bwhere is @E (?:installed|located)|\\bwhich site (?:is|has) @E",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "SYS-004",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-004",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:installedAt of SYS-004"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.27,
+    "routing_ms": 0.22,
+    "verification_ms": 0.58,
+    "total_ms": 4.12,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.19,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-004",
+     "predicate": "med:installedAt",
+     "object": [
+      "SITE-005"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-004",
+      "predicate": "med:installedAt",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "SITE-005"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-10",
+   "question": "Look up the Ventilator Model VT-9",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 2.3,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. No entity in the dataset is named \"Ventilator Model VT-9\" (no name or title contains \"VT-9\").",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 2.02,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "name_not_found",
+    "kind": "deterministic",
+    "reason": "the name matches no entity"
+   },
+   "question_spec": {
+    "intent": "lookup",
+    "shape": "record",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "lookup",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Ventilator Model VT-9",
+     "kind": "name",
+     "status": "unresolved",
+     "entity_id": null,
+     "candidates": [],
+     "method": "model_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the name the question used"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether the entity exists"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.34,
+    "routing_ms": 2266.13,
+    "verification_ms": 2.02,
+    "total_ms": 2271.61,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 2265.9,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "name_not_found",
+     "subject": "Ventilator Model VT-9",
+     "predicate": null,
+     "object": "VT-9",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "VT-9",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-11",
+   "question": "Tell me about WO-0999",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 1.1,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. WO-0999 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.09,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "not_found",
+    "kind": "deterministic",
+    "reason": "the ID is not in the dataset"
+   },
+   "question_spec": {
+    "intent": "lookup",
+    "shape": "record",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "lookup",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "WO-0999",
+     "kind": "id",
+     "status": "not_found",
+     "entity_id": "WO-0999",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the ID the question named"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether the entity exists"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.37,
+    "routing_ms": 1137.66,
+    "verification_ms": 0.09,
+    "total_ms": 1148.11,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1137.55,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "WO-0999",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "WorkOrder",
+      "entity_id": "WO-0999"
+     },
+     "origin": "route",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-12",
+   "question": "Why does the Lab Analyzer show a calibration failure?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 1.6,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for photometer lamp (Lab Analyzer Model LA-9) (KA-024), section \"Symptom\", says: \"Calibration failure.\" Diagnostic checklist for photometer lamp (Lab Analyzer Model LA-9) (KA-024), section \"Likely cause\", says: \"Photometer lamp output reduced by age.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 5.72,
+    "evidence_items": 13,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Lab Analyzer",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-008",
+     "candidates": [
+      "SYS-008"
+     ],
+     "method": "device_type"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0045"
+    ],
+    "answered": [
+     "Likely cause"
+    ],
+    "missing": [],
+    "unavailable": []
+   },
+   "execution": {
+    "understanding_ms": 0.37,
+    "routing_ms": 1586.77,
+    "verification_ms": 5.72,
+    "total_ms": 1597.01,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1586.04,
+    "retrieval_ms": 10.28,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-024",
+     "predicate": "Symptom",
+     "object": "Calibration failure.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-024",
+     "predicate": "Likely cause",
+     "object": "Photometer lamp output reduced by age.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E10"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "Why does the show a calibration failure?",
+      "entity_id": "SYS-008",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0045",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4",
+      "E5"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0045",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E6"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-024"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "KA-024"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-13",
+   "question": "How do I fix a probe that is not recognized on the ultrasound?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 1.6,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Field fix for probe connector (Ultrasound System Model US-5) (KA-015), section \"Symptom\", says: \"Probe not recognized.\" Field fix for probe connector (Ultrasound System Model US-5) (KA-015), section \"Resolution\", says: \"Replace the connector if pins are damaged.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 5.83,
+    "evidence_items": 25,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "ultrasound",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-006",
+     "candidates": [
+      "SYS-006"
+     ],
+     "method": "device_type"
+    },
+    {
+     "text": "Transducer probe, Probe connector",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0032",
+      "PART-0033"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Resolution for PART-0033"
+    ],
+    "answered": [
+     "Resolution"
+    ],
+    "missing": [],
+    "unavailable": []
+   },
+   "execution": {
+    "understanding_ms": 0.48,
+    "routing_ms": 1546.14,
+    "verification_ms": 5.83,
+    "total_ms": 1561.07,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1545.43,
+    "retrieval_ms": 0.79,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-015",
+     "predicate": "Symptom",
+     "object": "Probe not recognized.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-015",
+     "predicate": "Resolution",
+     "object": "Replace the connector if pins are damaged.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E23"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "How do I fix a probe that is not recognized on the ?",
+      "entity_id": "SYS-006",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0033",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E16",
+      "E17"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0033",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E18"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-015"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "KA-015"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-14",
+   "question": "The pump is making a grinding noise, what should I do?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "current_agent",
+   "seconds": 5.2,
+   "error": null,
+   "response_status": "clarification_needed",
+   "behavior_match": true,
+   "answer": "More than one entity matches. Which one do you mean: Tube cooling pump (PART-0002) or NIBP pump (PART-0012) or Fluid pump module (PART-0039) or Reagent pump (PART-0042)?",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.39,
+    "evidence_items": 16,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "clarification",
+    "kind": "deterministic",
+    "reason": "'Tube cooling pump, NIBP pump, Fluid pump module, Reagent pump' fits 4 entities on different systems"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Tube cooling pump, NIBP pump, Fluid pump module, Reagent pump",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0002",
+      "PART-0012",
+      "PART-0039",
+      "PART-0042"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "O1": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O2": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O3": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O4": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    }
+   },
+   "completeness": {
+    "status": "not_started",
+    "asked": [
+     "The pump is making a grinding noise, what should I do?"
+    ],
+    "missing": [
+     "which entity is meant"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.36,
+    "routing_ms": 5220.81,
+    "verification_ms": 1.39,
+    "total_ms": 5231.67,
+    "model_calls": 0,
+    "tool_calls": 3,
+    "cached_tool_calls": 0,
+    "tool_ms": 5219.79,
+    "retrieval_ms": 0.0,
+    "source_queries": 7,
+    "source_connections": 3,
+    "candidate_claims": 4,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "O1",
+     "claim_type": "existence",
+     "subject": "PART-0002",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O2",
+     "claim_type": "existence",
+     "subject": "PART-0012",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O3",
+     "claim_type": "existence",
+     "subject": "PART-0039",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O4",
+     "claim_type": "existence",
+     "subject": "PART-0042",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "pump",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0039"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0042"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E14",
+      "E15",
+      "E16"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-15",
+   "question": "Can I give the patient more oxygen?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 0,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.3,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "out_of_scope",
+    "kind": "deterministic",
+    "reason": "the question asks about clinical, drug, price or staffing matters"
+   },
+   "question_spec": {
+    "intent": "out_of_scope",
+    "shape": "none",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": null,
+    "pattern": "out_of_scope_terms",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Oxygen cell",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0025",
+     "candidates": [],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.28,
+    "routing_ms": 0.01,
+    "verification_ms": 0.3,
+    "total_ms": 4.91,
+    "model_calls": 0,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": [],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-16",
+   "question": "Why does the cart caster on the ultrasound wobble?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "state_no_documentation",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "No article or procedure for Cart caster (PART-0031) has a \"Likely cause\" section (no article or procedure covers it).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.68,
+    "evidence_items": 2,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "no document covers the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "ultrasound",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-006",
+     "candidates": [
+      "SYS-006"
+     ],
+     "method": "device_type"
+    },
+    {
+     "text": "Cart caster",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0031",
+     "candidates": [],
+     "method": "part_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0031"
+    ],
+    "missing": [],
+    "unavailable": [
+     "no article or procedure covers PART-0031"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.35,
+    "routing_ms": 0.55,
+    "verification_ms": 1.68,
+    "total_ms": 6.38,
+    "model_calls": 0,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.43,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0031",
+     "predicate": "Likely cause",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0031",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0031",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E2"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-17",
+   "question": "Compare the parts of SYS-001 and SYS-002",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: CT Scanner Model CX-64 (SYS-001) has part Detector array (PART-0001), Tube cooling pump (PART-0002), X-ray tube (PART-0003), Collimator assembly (PART-0004), Gantry bearing (PART-0005), Patient table motor (PART-0006). Number of facts \"CT Scanner Model CX-64 (SYS-001) has part <entity>\": exactly 6. The complete list: MRI System Model MR-15 (SYS-002) has part Cryo compressor (PART-0007), Chiller valve (PART-0008), Table drive belt (PART-0009), RF amplifier (PART-0010), Receive coil (PART-0011). Number of facts \"MRI System Model MR-15 (SYS-002) has part <entity>\": exactly 5.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 5.53,
+    "evidence_items": 13,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "compare_relations",
+    "kind": "deterministic",
+    "reason": "outgoing med:hasPart of two entities, side by side"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "compare_relations",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "compare_relations",
+     "subjects": [
+      "SYS-001",
+      "SYS-002"
+     ],
+     "first": {
+      "predicate": "med:hasPart",
+      "direction": "outgoing",
+      "target_class": null
+     },
+     "second": [],
+     "attribute": null,
+     "max_intermediate": 20,
+     "pattern": "compare_relations"
+    }
+   },
+   "references": [
+    {
+     "text": "SYS-001",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "exact_id"
+    },
+    {
+     "text": "SYS-002",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-002",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C4": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "missing": [],
+    "asked": [
+     "outgoing med:hasPart of SYS-001",
+     "outgoing med:hasPart of SYS-002"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.23,
+    "routing_ms": 0.58,
+    "verification_ms": 5.53,
+    "total_ms": 11.03,
+    "model_calls": 0,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.41,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 4,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-001",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0001",
+      "PART-0002",
+      "PART-0003",
+      "PART-0004",
+      "PART-0005",
+      "PART-0006"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "count",
+     "subject": "SYS-001",
+     "predicate": "med:hasPart",
+     "object": 6,
+     "direction": "outgoing",
+     "scope": "exact",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "collection",
+     "subject": "SYS-002",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0007",
+      "PART-0008",
+      "PART-0009",
+      "PART-0010",
+      "PART-0011"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "count",
+     "subject": "SYS-002",
+     "predicate": "med:hasPart",
+     "object": 5,
+     "direction": "outgoing",
+     "scope": "exact",
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-001",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-002",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "SYS-001",
+    "SYS-002"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-18",
+   "question": "Which knowledge articles document parts of SYS-007?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: Dialysis System Model DS-7 (SYS-007) has part Drain valve (PART-0035), Sensor interface board (PART-0036), Filter cartridge housing (PART-0037), Dialysate heater (PART-0038), Fluid pump module (PART-0039), Conductivity sensor (PART-0040). The dataset has no facts of the form: another entity documents PART-0035. The dataset has no facts of the form: another entity documents PART-0036. The dataset has no facts of the form: another entity documents PART-0037. The complete list: Known issue with dialysate heater (Dialysis System Model DS-7) (KA-020) documents Dialysate heater (PART-0038). The dataset has no facts of the form: another entity documents PART-0039. The complete list: Diagnostic checklist for conductivity sensor (Dialysis System Model DS-7) (KA-007) documents Conductivity sensor (PART-0040).",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 2.08,
+    "evidence_items": 15,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "traverse",
+    "kind": "deterministic",
+    "reason": "two relationship steps, each listed in full"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "traverse",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "traverse",
+     "subjects": [
+      "SYS-007"
+     ],
+     "first": {
+      "predicate": "med:hasPart",
+      "direction": "outgoing",
+      "target_class": "Part"
+     },
+     "second": [
+      {
+       "predicate": "med:documents",
+       "direction": "incoming",
+       "target_class": "KnowledgeArticle"
+      }
+     ],
+     "attribute": null,
+     "max_intermediate": 20,
+     "pattern": "traverse"
+    }
+   },
+   "references": [
+    {
+     "text": "SYS-007",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-007",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C4": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C5": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C6": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C7": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:hasPart of SYS-007",
+     "incoming med:documents of each"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.26,
+    "routing_ms": 1.81,
+    "verification_ms": 2.08,
+    "total_ms": 8.0,
+    "model_calls": 0,
+    "tool_calls": 7,
+    "cached_tool_calls": 0,
+    "tool_ms": 1.48,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 7,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-007",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0035",
+      "PART-0036",
+      "PART-0037",
+      "PART-0038",
+      "PART-0039",
+      "PART-0040"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "no_relationship",
+     "subject": "PART-0035",
+     "predicate": "med:documents",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "no_relationship",
+     "subject": "PART-0036",
+     "predicate": "med:documents",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "no_relationship",
+     "subject": "PART-0037",
+     "predicate": "med:documents",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E10"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "collection",
+     "subject": "PART-0038",
+     "predicate": "med:documents",
+     "object": [
+      "KA-020"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E11"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "no_relationship",
+     "subject": "PART-0039",
+     "predicate": "med:documents",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E13"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C7",
+     "claim_type": "collection",
+     "subject": "PART-0040",
+     "predicate": "med:documents",
+     "object": [
+      "KA-007"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E14"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-007",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0035",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E8"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0036",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E9"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0037",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0038",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11",
+      "E12"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0039",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0040",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E14",
+      "E15"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "KA-007",
+    "KA-020"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-19",
+   "question": "Which incidents affect SYS-001?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: CT Scanner Model CX-64 (SYS-001) is affected by Ring artifacts in reconstructed images: CT Scanner Model CX-64 (INC-0018).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 3.08,
+    "evidence_items": 2,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "relationship",
+    "kind": "deterministic",
+    "reason": "one relationship in one direction"
+   },
+   "question_spec": {
+    "intent": "relationship",
+    "shape": "list",
+    "predicate": "med:affectedBy",
+    "direction": "outgoing",
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "\\bincidents? (?:affecting|for|on|about) @E|\\bincidents? (?:\\w+ )?(?:affect|affects|involve|involves) @E",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "SYS-001",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the relationship and direction asked"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:affectedBy of SYS-001"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.35,
+    "routing_ms": 0.37,
+    "verification_ms": 3.08,
+    "total_ms": 7.64,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.29,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-001",
+     "predicate": "med:affectedBy",
+     "object": [
+      "INC-0018"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-001",
+      "predicate": "med:affectedBy",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "INC-0018"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-20",
+   "question": "Is PART-0004 more critical than PART-0005?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "current_agent",
+   "seconds": 2.5,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Collimator assembly (PART-0004) has criticality medium. Gantry bearing (PART-0005) has criticality medium.",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 6.54,
+    "evidence_items": 17,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "compare_attribute",
+    "kind": "deterministic",
+    "reason": "two criticality values, no order"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "compare_attribute",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "compare_attribute",
+     "subjects": [
+      "PART-0004",
+      "PART-0005"
+     ],
+     "first": null,
+     "second": [],
+     "attribute": "criticality",
+     "max_intermediate": 20,
+     "pattern": "compare_attribute"
+    }
+   },
+   "references": [
+    {
+     "text": "PART-0004",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "PART-0004",
+     "candidates": [],
+     "method": "exact_id"
+    },
+    {
+     "text": "PART-0005",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "PART-0005",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the criticality of an entity compared"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "the criticality of an entity compared"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "the criticality of PART-0004",
+     "the criticality of PART-0005",
+     "whether one is more critical than the other"
+    ],
+    "missing": [
+     "an order of criticality values in the ontology"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.19,
+    "routing_ms": 2462.04,
+    "verification_ms": 6.54,
+    "total_ms": 2472.67,
+    "model_calls": 0,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 2461.28,
+    "retrieval_ms": 0.0,
+    "source_queries": 6,
+    "source_connections": 2,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "attribute",
+     "subject": "PART-0004",
+     "predicate": "criticality",
+     "object": "medium",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "attribute",
+     "subject": "PART-0005",
+     "predicate": "criticality",
+     "object": "medium",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0004"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0005"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "PART-0004",
+    "PART-0005"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-21",
+   "question": "Which procedures apply to the parts of SYS-006?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: Ultrasound System Model US-5 (SYS-006) has part Trackball assembly (PART-0029), Display arm (PART-0030), Cart caster (PART-0031), Transducer probe (PART-0032), Probe connector (PART-0033), Power distribution unit (PART-0034). The dataset has no facts of the form: another entity applies to PART-0029. The dataset has no facts of the form: another entity applies to PART-0030. The dataset has no facts of the form: another entity applies to PART-0031. The complete list: Replace transducer probe on Ultrasound System Model US-5 (PROC-003) applies to Transducer probe (PART-0032). The dataset has no facts of the form: another entity applies to PART-0033. The dataset has no facts of the form: another entity applies to PART-0034.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 3.74,
+    "evidence_items": 14,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "traverse",
+    "kind": "deterministic",
+    "reason": "two relationship steps, each listed in full"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "traverse",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "traverse",
+     "subjects": [
+      "SYS-006"
+     ],
+     "first": {
+      "predicate": "med:hasPart",
+      "direction": "outgoing",
+      "target_class": "Part"
+     },
+     "second": [
+      {
+       "predicate": "med:appliesTo",
+       "direction": "incoming",
+       "target_class": "ServiceProcedure"
+      }
+     ],
+     "attribute": null,
+     "max_intermediate": 20,
+     "pattern": "traverse"
+    }
+   },
+   "references": [
+    {
+     "text": "SYS-006",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-006",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a planned step: incoming med:appliesTo"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a planned step: incoming med:appliesTo"
+    },
+    "C4": {
+     "category": "core",
+     "reason": "a planned step: incoming med:appliesTo"
+    },
+    "C5": {
+     "category": "core",
+     "reason": "a planned step: incoming med:appliesTo"
+    },
+    "C6": {
+     "category": "core",
+     "reason": "a planned step: incoming med:appliesTo"
+    },
+    "C7": {
+     "category": "core",
+     "reason": "a planned step: incoming med:appliesTo"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:hasPart of SYS-006",
+     "incoming med:appliesTo of each"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.41,
+    "routing_ms": 3.61,
+    "verification_ms": 3.74,
+    "total_ms": 17.03,
+    "model_calls": 0,
+    "tool_calls": 7,
+    "cached_tool_calls": 0,
+    "tool_ms": 3.01,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 7,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-006",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0029",
+      "PART-0030",
+      "PART-0031",
+      "PART-0032",
+      "PART-0033",
+      "PART-0034"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "no_relationship",
+     "subject": "PART-0029",
+     "predicate": "med:appliesTo",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "no_relationship",
+     "subject": "PART-0030",
+     "predicate": "med:appliesTo",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "no_relationship",
+     "subject": "PART-0031",
+     "predicate": "med:appliesTo",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E10"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "collection",
+     "subject": "PART-0032",
+     "predicate": "med:appliesTo",
+     "object": [
+      "PROC-003"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E11"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "no_relationship",
+     "subject": "PART-0033",
+     "predicate": "med:appliesTo",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E13"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C7",
+     "claim_type": "no_relationship",
+     "subject": "PART-0034",
+     "predicate": "med:appliesTo",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E14"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-006",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0029",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E8"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0030",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E9"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0031",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0032",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11",
+      "E12"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0033",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0034",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E14"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "PROC-003"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-22",
+   "question": "What is the difference between the parts of SYS-003 and SYS-005?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: Patient Monitor Model PM-8 (SYS-003) has part NIBP pump (PART-0012), ECG input board (PART-0013), Network interface card (PART-0014), Main CPU board (PART-0015), Display panel (PART-0016), Battery pack (PART-0017). Number of facts \"Patient Monitor Model PM-8 (SYS-003) has part <entity>\": exactly 6. The complete list: Ventilator Model VT-2 (SYS-005) has part Backup battery (PART-0023), Exhalation valve (PART-0024), Oxygen cell (PART-0025), Touchscreen controller (PART-0026), Pressure transducer (PART-0027), Humidifier heater plate (PART-0028). Number of facts \"Ventilator Model VT-2 (SYS-005) has part <entity>\": exactly 6.",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 4.55,
+    "evidence_items": 14,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "compare_relations",
+    "kind": "deterministic",
+    "reason": "outgoing med:hasPart of two entities, side by side"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "compare_relations",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "compare_relations",
+     "subjects": [
+      "SYS-003",
+      "SYS-005"
+     ],
+     "first": {
+      "predicate": "med:hasPart",
+      "direction": "outgoing",
+      "target_class": null
+     },
+     "second": [],
+     "attribute": null,
+     "max_intermediate": 20,
+     "pattern": "compare_relations"
+    }
+   },
+   "references": [
+    {
+     "text": "SYS-003",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-003",
+     "candidates": [],
+     "method": "exact_id"
+    },
+    {
+     "text": "SYS-005",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "SYS-005",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C4": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "missing": [],
+    "asked": [
+     "outgoing med:hasPart of SYS-003",
+     "outgoing med:hasPart of SYS-005"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.33,
+    "routing_ms": 0.98,
+    "verification_ms": 4.55,
+    "total_ms": 12.5,
+    "model_calls": 0,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.72,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 4,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-003",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0012",
+      "PART-0013",
+      "PART-0014",
+      "PART-0015",
+      "PART-0016",
+      "PART-0017"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "count",
+     "subject": "SYS-003",
+     "predicate": "med:hasPart",
+     "object": 6,
+     "direction": "outgoing",
+     "scope": "exact",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "collection",
+     "subject": "SYS-005",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0023",
+      "PART-0024",
+      "PART-0025",
+      "PART-0026",
+      "PART-0027",
+      "PART-0028"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "count",
+     "subject": "SYS-005",
+     "predicate": "med:hasPart",
+     "object": 6,
+     "direction": "outgoing",
+     "scope": "exact",
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-003",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-005",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "PART-0017",
+    "PART-0023",
+    "SYS-003",
+    "SYS-005"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-23",
+   "question": "Is INC-0011 more severe than INC-0028?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "current_agent",
+   "seconds": 4.3,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Image noise rises late in the day: X-ray tube (INC-0011) has severity minor. Ring artifacts in reconstructed images: Detector array (INC-0028) has severity minor.",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.95,
+    "evidence_items": 9,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "compare_attribute",
+    "kind": "deterministic",
+    "reason": "two severity values, no order"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "compare_attribute",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "compare_attribute",
+     "subjects": [
+      "INC-0011",
+      "INC-0028"
+     ],
+     "first": null,
+     "second": [],
+     "attribute": "severity",
+     "max_intermediate": 20,
+     "pattern": "compare_attribute"
+    }
+   },
+   "references": [
+    {
+     "text": "INC-0011",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "INC-0011",
+     "candidates": [],
+     "method": "exact_id"
+    },
+    {
+     "text": "INC-0028",
+     "kind": "id",
+     "status": "resolved",
+     "entity_id": "INC-0028",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the severity of an entity compared"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "the severity of an entity compared"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "the severity of INC-0011",
+     "the severity of INC-0028",
+     "whether one is more severe than the other"
+    ],
+    "missing": [
+     "an order of severity values in the ontology"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.2,
+    "routing_ms": 4283.48,
+    "verification_ms": 1.95,
+    "total_ms": 4290.92,
+    "model_calls": 0,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 4282.9,
+    "retrieval_ms": 0.0,
+    "source_queries": 6,
+    "source_connections": 2,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "attribute",
+     "subject": "INC-0011",
+     "predicate": "severity",
+     "object": "minor",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "attribute",
+     "subject": "INC-0028",
+     "predicate": "severity",
+     "object": "minor",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E6"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Incident",
+      "entity_id": "INC-0011"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Incident",
+      "entity_id": "INC-0028"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E6",
+      "E7",
+      "E8",
+      "E9"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "INC-0011",
+    "INC-0028"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-24",
+   "question": "Which articles cover the components of the MR-15?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_with_citations",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "The complete list: MRI System Model MR-15 (SYS-002) has part Cryo compressor (PART-0007), Chiller valve (PART-0008), Table drive belt (PART-0009), RF amplifier (PART-0010), Receive coil (PART-0011). The complete list: Known issue with cryo compressor (MRI System Model MR-15) (KA-012) documents Cryo compressor (PART-0007). The complete list: Preventive maintenance for chiller valve (MRI System Model MR-15) (KA-018) documents Chiller valve (PART-0008). The dataset has no facts of the form: another entity documents PART-0009. The dataset has no facts of the form: another entity documents PART-0010. The complete list of entities with the fact \"<entity> documents Receive coil (PART-0011)\": Troubleshooting receive coil (MRI System Model MR-15) (KA-004), Troubleshooting receive coil (MRI System Model MR-15), revision 2 (KA-019).",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship",
+    "get_relationship"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 4.28,
+    "evidence_items": 15,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "traverse",
+    "kind": "deterministic",
+    "reason": "two relationship steps, each listed in full"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "traverse",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "traverse",
+     "subjects": [
+      "SYS-002"
+     ],
+     "first": {
+      "predicate": "med:hasPart",
+      "direction": "outgoing",
+      "target_class": "Part"
+     },
+     "second": [
+      {
+       "predicate": "med:documents",
+       "direction": "incoming",
+       "target_class": "KnowledgeArticle"
+      }
+     ],
+     "attribute": null,
+     "max_intermediate": 20,
+     "pattern": "traverse"
+    }
+   },
+   "references": [
+    {
+     "text": "MR-15",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-002",
+     "candidates": [],
+     "method": "model_code"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a planned step: outgoing med:hasPart"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C4": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C5": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    },
+    "C6": {
+     "category": "core",
+     "reason": "a planned step: incoming med:documents"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "outgoing med:hasPart of SYS-002",
+     "incoming med:documents of each"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.39,
+    "routing_ms": 2.51,
+    "verification_ms": 4.28,
+    "total_ms": 15.52,
+    "model_calls": 0,
+    "tool_calls": 6,
+    "cached_tool_calls": 0,
+    "tool_ms": 2.07,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 6,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "collection",
+     "subject": "SYS-002",
+     "predicate": "med:hasPart",
+     "object": [
+      "PART-0007",
+      "PART-0008",
+      "PART-0009",
+      "PART-0010",
+      "PART-0011"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "collection",
+     "subject": "PART-0007",
+     "predicate": "med:documents",
+     "object": [
+      "KA-012"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E7"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "collection",
+     "subject": "PART-0008",
+     "predicate": "med:documents",
+     "object": [
+      "KA-018"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "no_relationship",
+     "subject": "PART-0009",
+     "predicate": "med:documents",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E11"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "no_relationship",
+     "subject": "PART-0010",
+     "predicate": "med:documents",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E12"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "collection",
+     "subject": "PART-0011",
+     "predicate": "med:documents",
+     "object": [
+      "KA-004",
+      "KA-019"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E13"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "ProductSystem",
+      "entity_id": "SYS-002",
+      "predicate": "med:hasPart",
+      "direction": "outgoing"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0007",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E7",
+      "E8"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0008",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E9",
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0009",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0010",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E12"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0011",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E13",
+      "E14",
+      "E15"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "KA-004",
+    "KA-012",
+    "KA-018",
+    "KA-019"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  },
+  {
+   "question_id": "RG-25",
+   "question": "Of the battery pack and the ECG input board, which one is the more critical part?",
+   "answerability": "regression",
+   "intent_id": "RG",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "current_agent",
+   "seconds": 3.5,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Battery pack (PART-0017) has criticality high. ECG input board (PART-0013) has criticality low.",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 3.0,
+    "evidence_items": 11,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "compare_attribute",
+    "kind": "deterministic",
+    "reason": "two criticality values, no order"
+   },
+   "question_spec": {
+    "intent": "compose",
+    "shape": "list",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "compare_attribute",
+    "query": {
+     "version": "graph-query/1",
+     "operation": "compare_attribute",
+     "subjects": [
+      "PART-0017",
+      "PART-0013"
+     ],
+     "first": null,
+     "second": [],
+     "attribute": "criticality",
+     "max_intermediate": 20,
+     "pattern": "compare_attribute"
+    }
+   },
+   "references": [
+    {
+     "text": "battery pack",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0017",
+     "candidates": [],
+     "method": "part_name"
+    },
+    {
+     "text": "ECG input board",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0013",
+     "candidates": [],
+     "method": "part_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the criticality of an entity compared"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "the criticality of an entity compared"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "the criticality of PART-0017",
+     "the criticality of PART-0013",
+     "whether one is more critical than the other"
+    ],
+    "missing": [
+     "an order of criticality values in the ontology"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.46,
+    "routing_ms": 3514.9,
+    "verification_ms": 3.0,
+    "total_ms": 3524.1,
+    "model_calls": 0,
+    "tool_calls": 2,
+    "cached_tool_calls": 0,
+    "tool_ms": 3514.44,
+    "retrieval_ms": 0.0,
+    "source_queries": 6,
+    "source_connections": 2,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "attribute",
+     "subject": "PART-0017",
+     "predicate": "criticality",
+     "object": "high",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "attribute",
+     "subject": "PART-0013",
+     "predicate": "criticality",
+     "object": "low",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0013"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E8",
+      "E9",
+      "E10",
+      "E11"
+     ],
+     "error": null
+    }
+   ],
+   "relevant_ids_named": [
+    "PART-0013",
+    "PART-0017"
+   ],
+   "relevant_ids_missing": [],
+   "forbidden_ids_named": []
+  }
+ ]
+}

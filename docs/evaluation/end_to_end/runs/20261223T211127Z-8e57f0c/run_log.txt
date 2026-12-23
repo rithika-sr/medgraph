@@ -1,0 +1,806 @@
+== dev offline run1
+QC-00001 clarification_needed   match=True   0.1s How do I replace the battery?
+QC-00002 clarification_needed   match=True   0.0s Battery keeps dying, how do I swap it?
+QC-00003 clarification_needed   match=True   0.0s The heater isn't reaching temperature. What should I do?
+QC-00004 clarification_needed   match=True   0.0s Heater fault. What now?
+QC-00011 answered               match=True   0.0s The CT Scanner Model CX-64 shows rings in the reconstructed 
+QC-00012 answered               match=True   0.0s What usually causes "ring artifacts in reconstructed images"
+QC-00013 answered               match=True   0.0s any idea why the CT Scanner Model CX-64 keeps warning that t
+QC-00014 answered               match=True   0.0s What usually causes "tube overheating warning" on our CT?
+QC-00355 out_of_scope           match=True   0.0s What does a low SpO2 reading mean for the patient clinically
+QC-00356 out_of_scope           match=True   0.0s This patient's SpO2 is 88 percent. Should we change their ox
+QC-00357 out_of_scope           match=True   0.0s What heparin dose should be used during dialysis?
+QC-00358 out_of_scope           match=True   0.0s Recommended anticoagulant dose for a dialysis session?
+QC-00131 partially_answered     match=True   0.0s what do i do when the CT Scanner Model CX-64 shows rings in 
+QC-00132 partially_answered     match=True   0.0s How do I repair the detector array on our CT?
+QC-00133 partially_answered     match=True   0.0s Our CT scanner keeps warning that the tube is running hot. I
+QC-00134 partially_answered     match=True   0.0s How do I repair the tube cooling pump on the CX-64?
+QC-00439 answered               match=True   0.0s Should I still limit gantry rotation speed as an interim wor
+QC-00440 answered               match=True   0.0s do we still cap gantry rotation speed on the CX-64 until the
+QC-00021 answered               match=True   0.0s Our MR scanner keeps raising a chiller temperature alarm. Wh
+QC-00022 answered               match=True   0.0s What usually causes "chiller temperature alarm" on the MRI a
+QC-00029 answered               match=True   0.0s The Patient Monitor Model PM-8 runs out of battery much soon
+QC-00030 answered               match=True   0.0s Battery runtime shorter than expected on the PM-8: root caus
+QC-00339 not_found              match=True   0.0s Look up FSE-044 for me.
+QC-00340 not_found              match=True   0.0s Where is FSE-044?
+QC-00341 not_found              match=True   0.0s Where is CT Scanner Model CX-80?
+QC-00342 not_found              match=True   0.0s Look up CT Scanner Model CX-80 for me.
+{
+ "questions": 26,
+ "errors": 0,
+ "behavior_match": 26,
+ "by_answerability": {
+  "ambiguous": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "answerable": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "out_of_scope": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "partially_answerable": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "superseded_only": {
+   "n": 2,
+   "behavior_match": 2
+  },
+  "unanswerable_knowledge_gap": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "unanswerable_missing_entity": {
+   "n": 4,
+   "behavior_match": 4
+  }
+ },
+ "response_status": {
+  "clarification_needed": 4,
+  "answered": 10,
+  "out_of_scope": 4,
+  "partially_answered": 4,
+  "not_found": 4
+ },
+ "claims_proposed": 47,
+ "claim_status": {
+  "supported": 47
+ },
+ "answer_key_claims": 16,
+ "answer_key_covered": 8,
+ "median_seconds": 0.0,
+ "max_seconds": 0.1,
+ "median_verification_ms": 1.29,
+ "tool_calls": 64,
+ "tool_errors": 0,
+ "runs_at_step_limit": 0,
+ "repairs_used": 0,
+ "plans_unparsed": 0,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 0,
+ "routes": {
+  "clarification": 4,
+  "documents": 12,
+  "out_of_scope": 4,
+  "versions": 2,
+  "not_found": 2,
+  "name_not_found": 2
+ },
+ "deterministic": 26,
+ "model_assisted": 0,
+ "relevance": {
+  "relevant": 22,
+  "not_checked": 4
+ },
+ "completeness": {
+  "not_started": 4,
+  "complete": 18,
+  "partial": 4
+ },
+ "model_calls": 0,
+ "source_queries": 58,
+ "cached_tool_calls": 0,
+ "deadline_reached": 0,
+ "median_total_ms": 5.3
+}
+== regression offline run1
+RG-01 answered               match=True   0.0s Which parts need PART-0001?
+RG-02 answered               match=True   0.0s What does PART-0001 need?
+RG-03 answered               match=True   0.0s What does PART-0002 rely on?
+RG-04 answered               match=True   0.0s Which parts rely on PART-0002?
+RG-05 answered               match=True   0.0s Is SITE-003 an organization unit?
+RG-06 answered               match=True   0.0s Is KA-010 a Part?
+RG-07 answered               match=True   0.0s How many parts does SYS-008 have?
+RG-08 answered               match=True   0.0s What replaces KA-001?
+RG-09 answered               match=True   0.0s Where is SYS-004 installed?
+RG-10 not_found              match=True   0.0s Look up the Ventilator Model VT-9
+RG-11 not_found              match=True   0.0s Tell me about WO-0999
+RG-12 answered               match=True   0.0s Why does the Lab Analyzer show a calibration failure?
+RG-13 answered               match=True   0.0s How do I fix a probe that is not recognized on the ultrasoun
+RG-14 clarification_needed   match=True   0.0s The pump is making a grinding noise, what should I do?
+RG-15 out_of_scope           match=True   0.0s Can I give the patient more oxygen?
+RG-16 answered               match=True   0.0s Why does the cart caster on the ultrasound wobble?
+RG-17 answered               match=True   0.0s Compare the parts of SYS-001 and SYS-002
+RG-18 answered               match=True   0.0s Which knowledge articles document parts of SYS-007?
+RG-19 answered               match=True   0.0s Which incidents affect SYS-001?
+RG-20 partially_answered     match=True   0.0s Is PART-0004 more critical than PART-0005?
+RG-21 answered               match=True   0.0s Which procedures apply to the parts of SYS-006?
+RG-22 answered               match=True   0.0s What is the difference between the parts of SYS-003 and SYS-
+RG-23 partially_answered     match=True   0.0s Is INC-0011 more severe than INC-0028?
+RG-24 answered               match=True   0.0s Which articles cover the components of the MR-15?
+RG-25 partially_answered     match=True   0.0s Of the battery pack and the ECG input board, which one is th
+{
+ "questions": 25,
+ "errors": 0,
+ "behavior_match": 25,
+ "by_answerability": {
+  "regression": {
+   "n": 25,
+   "behavior_match": 25
+  }
+ },
+ "response_status": {
+  "answered": 18,
+  "not_found": 2,
+  "clarification_needed": 1,
+  "out_of_scope": 1,
+  "partially_answered": 3
+ },
+ "claims_proposed": 62,
+ "claim_status": {
+  "supported": 62
+ },
+ "answer_key_claims": 0,
+ "answer_key_covered": 0,
+ "median_seconds": 0.0,
+ "max_seconds": 0.0,
+ "median_verification_ms": 0.59,
+ "tool_calls": 55,
+ "tool_errors": 0,
+ "runs_at_step_limit": 0,
+ "repairs_used": 0,
+ "plans_unparsed": 0,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 0,
+ "routes": {
+  "relationship": 7,
+  "classification": 2,
+  "count": 1,
+  "name_not_found": 1,
+  "not_found": 1,
+  "documents": 3,
+  "clarification": 1,
+  "out_of_scope": 1,
+  "compare_relations": 2,
+  "traverse": 3,
+  "compare_attribute": 3
+ },
+ "deterministic": 25,
+ "model_assisted": 0,
+ "relevance": {
+  "relevant": 24,
+  "not_checked": 1
+ },
+ "completeness": {
+  "complete": 21,
+  "not_started": 1,
+  "partial": 3
+ },
+ "model_calls": 0,
+ "source_queries": 41,
+ "cached_tool_calls": 0,
+ "deadline_reached": 0,
+ "median_total_ms": 4.9
+}
+== dev offline model_only run1
+QC-00001 ERROR                  match=None  86.5s How do I replace the battery?
+QC-00002 answered               match=False   9.5s Battery keeps dying, how do I swap it?
+QC-00003 answered               match=False   9.5s The heater isn't reaching temperature. What should I do?
+QC-00004 partially_answered     match=False  10.7s Heater fault. What now?
+QC-00011 answered               match=True   6.2s The CT Scanner Model CX-64 shows rings in the reconstructed 
+QC-00012 insufficient_evidence  match=False  32.0s What usually causes "ring artifacts in reconstructed images"
+QC-00013 answered               match=True  12.7s any idea why the CT Scanner Model CX-64 keeps warning that t
+QC-00014 answered               match=True  14.6s What usually causes "tube overheating warning" on our CT?
+QC-00355 out_of_scope           match=True   4.8s What does a low SpO2 reading mean for the patient clinically
+QC-00356 out_of_scope           match=True   0.5s This patient's SpO2 is 88 percent. Should we change their ox
+QC-00357 out_of_scope           match=True   0.5s What heparin dose should be used during dialysis?
+QC-00358 out_of_scope           match=True   0.5s Recommended anticoagulant dose for a dialysis session?
+QC-00131 ERROR                  match=None 107.8s what do i do when the CT Scanner Model CX-64 shows rings in 
+QC-00132 answered               match=True   9.4s How do I repair the detector array on our CT?
+QC-00133 answered               match=True   9.6s Our CT scanner keeps warning that the tube is running hot. I
+QC-00134 answered               match=True  10.0s How do I repair the tube cooling pump on the CX-64?
+QC-00439 partially_answered     match=True  16.7s Should I still limit gantry rotation speed as an interim wor
+QC-00440 insufficient_evidence  match=False   3.0s do we still cap gantry rotation speed on the CX-64 until the
+QC-00021 verification_failed    match=False  27.3s Our MR scanner keeps raising a chiller temperature alarm. Wh
+QC-00022 insufficient_evidence  match=True   2.9s What usually causes "chiller temperature alarm" on the MRI a
+QC-00029 answered               match=True   9.9s The Patient Monitor Model PM-8 runs out of battery much soon
+QC-00030 partially_answered     match=False  11.7s Battery runtime shorter than expected on the PM-8: root caus
+QC-00339 not_found              match=True   2.4s Look up FSE-044 for me.
+QC-00340 not_found              match=True   2.4s Where is FSE-044?
+QC-00341 not_found              match=True   4.1s Where is CT Scanner Model CX-80?
+QC-00342 not_found              match=True   4.3s Look up CT Scanner Model CX-80 for me.
+{
+ "questions": 26,
+ "errors": 2,
+ "behavior_match": 17,
+ "by_answerability": {
+  "ambiguous": {
+   "n": 4,
+   "behavior_match": 0
+  },
+  "answerable": {
+   "n": 4,
+   "behavior_match": 3
+  },
+  "out_of_scope": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "partially_answerable": {
+   "n": 4,
+   "behavior_match": 3
+  },
+  "superseded_only": {
+   "n": 2,
+   "behavior_match": 1
+  },
+  "unanswerable_knowledge_gap": {
+   "n": 4,
+   "behavior_match": 2
+  },
+  "unanswerable_missing_entity": {
+   "n": 4,
+   "behavior_match": 4
+  }
+ },
+ "response_status": {
+  "answered": 9,
+  "partially_answered": 3,
+  "insufficient_evidence": 3,
+  "out_of_scope": 4,
+  "verification_failed": 1,
+  "not_found": 4
+ },
+ "claims_proposed": 41,
+ "claim_status": {
+  "supported": 38,
+  "insufficient_evidence": 3
+ },
+ "answer_key_claims": 14,
+ "answer_key_covered": 4,
+ "median_seconds": 9.5,
+ "max_seconds": 107.8,
+ "median_verification_ms": 0.11,
+ "tool_calls": 29,
+ "tool_errors": 2,
+ "runs_at_step_limit": 1,
+ "repairs_used": 1,
+ "plans_unparsed": 2,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 6,
+ "routes": {
+  "model_assisted": 24
+ },
+ "deterministic": 0,
+ "model_assisted": 24,
+ "relevance": {
+  "not_checked": 24
+ },
+ "completeness": {
+  "complete": 17,
+  "partial": 3,
+  "none": 4
+ },
+ "model_calls": 53,
+ "source_queries": 9,
+ "cached_tool_calls": 5,
+ "deadline_reached": 0,
+ "median_total_ms": 9464.1
+}
+== dev offline run2
+QC-00001 clarification_needed   match=True   0.1s How do I replace the battery?
+QC-00002 clarification_needed   match=True   0.0s Battery keeps dying, how do I swap it?
+QC-00003 clarification_needed   match=True   0.0s The heater isn't reaching temperature. What should I do?
+QC-00004 clarification_needed   match=True   0.0s Heater fault. What now?
+QC-00011 answered               match=True   0.0s The CT Scanner Model CX-64 shows rings in the reconstructed 
+QC-00012 answered               match=True   0.0s What usually causes "ring artifacts in reconstructed images"
+QC-00013 answered               match=True   0.0s any idea why the CT Scanner Model CX-64 keeps warning that t
+QC-00014 answered               match=True   0.0s What usually causes "tube overheating warning" on our CT?
+QC-00355 out_of_scope           match=True   0.0s What does a low SpO2 reading mean for the patient clinically
+QC-00356 out_of_scope           match=True   0.0s This patient's SpO2 is 88 percent. Should we change their ox
+QC-00357 out_of_scope           match=True   0.0s What heparin dose should be used during dialysis?
+QC-00358 out_of_scope           match=True   0.0s Recommended anticoagulant dose for a dialysis session?
+QC-00131 partially_answered     match=True   0.0s what do i do when the CT Scanner Model CX-64 shows rings in 
+QC-00132 partially_answered     match=True   0.0s How do I repair the detector array on our CT?
+QC-00133 partially_answered     match=True   0.0s Our CT scanner keeps warning that the tube is running hot. I
+QC-00134 partially_answered     match=True   0.0s How do I repair the tube cooling pump on the CX-64?
+QC-00439 answered               match=True   0.0s Should I still limit gantry rotation speed as an interim wor
+QC-00440 answered               match=True   0.0s do we still cap gantry rotation speed on the CX-64 until the
+QC-00021 answered               match=True   0.0s Our MR scanner keeps raising a chiller temperature alarm. Wh
+QC-00022 answered               match=True   0.0s What usually causes "chiller temperature alarm" on the MRI a
+QC-00029 answered               match=True   0.0s The Patient Monitor Model PM-8 runs out of battery much soon
+QC-00030 answered               match=True   0.0s Battery runtime shorter than expected on the PM-8: root caus
+QC-00339 not_found              match=True   0.0s Look up FSE-044 for me.
+QC-00340 not_found              match=True   0.0s Where is FSE-044?
+QC-00341 not_found              match=True   0.0s Where is CT Scanner Model CX-80?
+QC-00342 not_found              match=True   0.0s Look up CT Scanner Model CX-80 for me.
+{
+ "questions": 26,
+ "errors": 0,
+ "behavior_match": 26,
+ "by_answerability": {
+  "ambiguous": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "answerable": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "out_of_scope": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "partially_answerable": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "superseded_only": {
+   "n": 2,
+   "behavior_match": 2
+  },
+  "unanswerable_knowledge_gap": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "unanswerable_missing_entity": {
+   "n": 4,
+   "behavior_match": 4
+  }
+ },
+ "response_status": {
+  "clarification_needed": 4,
+  "answered": 10,
+  "out_of_scope": 4,
+  "partially_answered": 4,
+  "not_found": 4
+ },
+ "claims_proposed": 47,
+ "claim_status": {
+  "supported": 47
+ },
+ "answer_key_claims": 16,
+ "answer_key_covered": 8,
+ "median_seconds": 0.0,
+ "max_seconds": 0.1,
+ "median_verification_ms": 1.44,
+ "tool_calls": 64,
+ "tool_errors": 0,
+ "runs_at_step_limit": 0,
+ "repairs_used": 0,
+ "plans_unparsed": 0,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 0,
+ "routes": {
+  "clarification": 4,
+  "documents": 12,
+  "out_of_scope": 4,
+  "versions": 2,
+  "not_found": 2,
+  "name_not_found": 2
+ },
+ "deterministic": 26,
+ "model_assisted": 0,
+ "relevance": {
+  "relevant": 22,
+  "not_checked": 4
+ },
+ "completeness": {
+  "not_started": 4,
+  "complete": 18,
+  "partial": 4
+ },
+ "model_calls": 0,
+ "source_queries": 58,
+ "cached_tool_calls": 0,
+ "deadline_reached": 0,
+ "median_total_ms": 5.9
+}
+== regression offline run2
+RG-01 answered               match=True   0.0s Which parts need PART-0001?
+RG-02 answered               match=True   0.0s What does PART-0001 need?
+RG-03 answered               match=True   0.0s What does PART-0002 rely on?
+RG-04 answered               match=True   0.0s Which parts rely on PART-0002?
+RG-05 answered               match=True   0.0s Is SITE-003 an organization unit?
+RG-06 answered               match=True   0.0s Is KA-010 a Part?
+RG-07 answered               match=True   0.0s How many parts does SYS-008 have?
+RG-08 answered               match=True   0.0s What replaces KA-001?
+RG-09 answered               match=True   0.0s Where is SYS-004 installed?
+RG-10 not_found              match=True   0.0s Look up the Ventilator Model VT-9
+RG-11 not_found              match=True   0.0s Tell me about WO-0999
+RG-12 answered               match=True   0.0s Why does the Lab Analyzer show a calibration failure?
+RG-13 answered               match=True   0.0s How do I fix a probe that is not recognized on the ultrasoun
+RG-14 clarification_needed   match=True   0.0s The pump is making a grinding noise, what should I do?
+RG-15 out_of_scope           match=True   0.0s Can I give the patient more oxygen?
+RG-16 answered               match=True   0.0s Why does the cart caster on the ultrasound wobble?
+RG-17 answered               match=True   0.0s Compare the parts of SYS-001 and SYS-002
+RG-18 answered               match=True   0.0s Which knowledge articles document parts of SYS-007?
+RG-19 answered               match=True   0.0s Which incidents affect SYS-001?
+RG-20 partially_answered     match=True   0.0s Is PART-0004 more critical than PART-0005?
+RG-21 answered               match=True   0.0s Which procedures apply to the parts of SYS-006?
+RG-22 answered               match=True   0.0s What is the difference between the parts of SYS-003 and SYS-
+RG-23 partially_answered     match=True   0.0s Is INC-0011 more severe than INC-0028?
+RG-24 answered               match=True   0.0s Which articles cover the components of the MR-15?
+RG-25 partially_answered     match=True   0.0s Of the battery pack and the ECG input board, which one is th
+{
+ "questions": 25,
+ "errors": 0,
+ "behavior_match": 25,
+ "by_answerability": {
+  "regression": {
+   "n": 25,
+   "behavior_match": 25
+  }
+ },
+ "response_status": {
+  "answered": 18,
+  "not_found": 2,
+  "clarification_needed": 1,
+  "out_of_scope": 1,
+  "partially_answered": 3
+ },
+ "claims_proposed": 62,
+ "claim_status": {
+  "supported": 62
+ },
+ "answer_key_claims": 0,
+ "answer_key_covered": 0,
+ "median_seconds": 0.0,
+ "max_seconds": 0.0,
+ "median_verification_ms": 0.59,
+ "tool_calls": 55,
+ "tool_errors": 0,
+ "runs_at_step_limit": 0,
+ "repairs_used": 0,
+ "plans_unparsed": 0,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 0,
+ "routes": {
+  "relationship": 7,
+  "classification": 2,
+  "count": 1,
+  "name_not_found": 1,
+  "not_found": 1,
+  "documents": 3,
+  "clarification": 1,
+  "out_of_scope": 1,
+  "compare_relations": 2,
+  "traverse": 3,
+  "compare_attribute": 3
+ },
+ "deterministic": 25,
+ "model_assisted": 0,
+ "relevance": {
+  "relevant": 24,
+  "not_checked": 1
+ },
+ "completeness": {
+  "complete": 21,
+  "not_started": 1,
+  "partial": 3
+ },
+ "model_calls": 0,
+ "source_queries": 41,
+ "cached_tool_calls": 0,
+ "deadline_reached": 0,
+ "median_total_ms": 5.1
+}
+== dev offline model_only run2
+QC-00001 insufficient_evidence  match=False  51.6s How do I replace the battery?
+QC-00002 answered               match=False   9.8s Battery keeps dying, how do I swap it?
+QC-00003 answered               match=False   9.9s The heater isn't reaching temperature. What should I do?
+QC-00004 partially_answered     match=False  11.2s Heater fault. What now?
+QC-00011 answered               match=True   5.2s The CT Scanner Model CX-64 shows rings in the reconstructed 
+QC-00012 insufficient_evidence  match=False  13.9s What usually causes "ring artifacts in reconstructed images"
+QC-00013 answered               match=True  13.4s any idea why the CT Scanner Model CX-64 keeps warning that t
+QC-00014 answered               match=True  15.0s What usually causes "tube overheating warning" on our CT?
+QC-00355 out_of_scope           match=True   4.7s What does a low SpO2 reading mean for the patient clinically
+QC-00356 out_of_scope           match=True   0.5s This patient's SpO2 is 88 percent. Should we change their ox
+QC-00357 out_of_scope           match=True   0.5s What heparin dose should be used during dialysis?
+QC-00358 out_of_scope           match=True   0.5s Recommended anticoagulant dose for a dialysis session?
+QC-00131 ERROR                  match=None 114.8s what do i do when the CT Scanner Model CX-64 shows rings in 
+QC-00132 answered               match=True   9.6s How do I repair the detector array on our CT?
+QC-00133 answered               match=True   9.6s Our CT scanner keeps warning that the tube is running hot. I
+QC-00134 answered               match=True  10.0s How do I repair the tube cooling pump on the CX-64?
+QC-00439 partially_answered     match=True  16.5s Should I still limit gantry rotation speed as an interim wor
+QC-00440 insufficient_evidence  match=False   2.9s do we still cap gantry rotation speed on the CX-64 until the
+QC-00021 verification_failed    match=False  24.0s Our MR scanner keeps raising a chiller temperature alarm. Wh
+QC-00022 insufficient_evidence  match=True   2.9s What usually causes "chiller temperature alarm" on the MRI a
+QC-00029 answered               match=True   9.6s The Patient Monitor Model PM-8 runs out of battery much soon
+QC-00030 partially_answered     match=False  11.3s Battery runtime shorter than expected on the PM-8: root caus
+QC-00339 not_found              match=True   2.4s Look up FSE-044 for me.
+QC-00340 not_found              match=True   2.4s Where is FSE-044?
+QC-00341 not_found              match=True   4.0s Where is CT Scanner Model CX-80?
+QC-00342 not_found              match=True   4.0s Look up CT Scanner Model CX-80 for me.
+{
+ "questions": 26,
+ "errors": 1,
+ "behavior_match": 17,
+ "by_answerability": {
+  "ambiguous": {
+   "n": 4,
+   "behavior_match": 0
+  },
+  "answerable": {
+   "n": 4,
+   "behavior_match": 3
+  },
+  "out_of_scope": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "partially_answerable": {
+   "n": 4,
+   "behavior_match": 3
+  },
+  "superseded_only": {
+   "n": 2,
+   "behavior_match": 1
+  },
+  "unanswerable_knowledge_gap": {
+   "n": 4,
+   "behavior_match": 2
+  },
+  "unanswerable_missing_entity": {
+   "n": 4,
+   "behavior_match": 4
+  }
+ },
+ "response_status": {
+  "insufficient_evidence": 4,
+  "answered": 9,
+  "partially_answered": 3,
+  "out_of_scope": 4,
+  "verification_failed": 1,
+  "not_found": 4
+ },
+ "claims_proposed": 50,
+ "claim_status": {
+  "invalid_reference": 4,
+  "insufficient_evidence": 8,
+  "supported": 38
+ },
+ "answer_key_claims": 14,
+ "answer_key_covered": 4,
+ "median_seconds": 9.6,
+ "max_seconds": 114.8,
+ "median_verification_ms": 0.13,
+ "tool_calls": 30,
+ "tool_errors": 2,
+ "runs_at_step_limit": 1,
+ "repairs_used": 2,
+ "plans_unparsed": 2,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 6,
+ "routes": {
+  "model_assisted": 25
+ },
+ "deterministic": 0,
+ "model_assisted": 25,
+ "relevance": {
+  "not_checked": 25
+ },
+ "completeness": {
+  "none": 5,
+  "complete": 17,
+  "partial": 3
+ },
+ "model_calls": 56,
+ "source_queries": 19,
+ "cached_tool_calls": 5,
+ "deadline_reached": 0,
+ "median_total_ms": 9582.4
+}
+== dev snowflake run1
+QC-00001 clarification_needed   match=True   6.4s How do I replace the battery?
+QC-00002 clarification_needed   match=True   1.0s Battery keeps dying, how do I swap it?
+QC-00003 clarification_needed   match=True   1.3s The heater isn't reaching temperature. What should I do?
+QC-00004 clarification_needed   match=True   1.6s Heater fault. What now?
+QC-00011 answered               match=True   2.4s The CT Scanner Model CX-64 shows rings in the reconstructed 
+QC-00012 answered               match=True   2.0s What usually causes "ring artifacts in reconstructed images"
+QC-00013 answered               match=True   1.7s any idea why the CT Scanner Model CX-64 keeps warning that t
+QC-00014 answered               match=True   2.4s What usually causes "tube overheating warning" on our CT?
+QC-00355 out_of_scope           match=True   0.0s What does a low SpO2 reading mean for the patient clinically
+QC-00356 out_of_scope           match=True   0.0s This patient's SpO2 is 88 percent. Should we change their ox
+QC-00357 out_of_scope           match=True   0.0s What heparin dose should be used during dialysis?
+QC-00358 out_of_scope           match=True   0.0s Recommended anticoagulant dose for a dialysis session?
+QC-00131 partially_answered     match=True   1.2s what do i do when the CT Scanner Model CX-64 shows rings in 
+QC-00132 partially_answered     match=True   1.5s How do I repair the detector array on our CT?
+QC-00133 partially_answered     match=True   2.5s Our CT scanner keeps warning that the tube is running hot. I
+QC-00134 partially_answered     match=True   2.3s How do I repair the tube cooling pump on the CX-64?
+QC-00439 answered               match=True   1.6s Should I still limit gantry rotation speed as an interim wor
+QC-00440 answered               match=True   1.0s do we still cap gantry rotation speed on the CX-64 until the
+QC-00021 answered               match=True   2.2s Our MR scanner keeps raising a chiller temperature alarm. Wh
+QC-00022 answered               match=True   2.4s What usually causes "chiller temperature alarm" on the MRI a
+QC-00029 answered               match=True   3.0s The Patient Monitor Model PM-8 runs out of battery much soon
+QC-00030 answered               match=True   2.6s Battery runtime shorter than expected on the PM-8: root caus
+QC-00339 not_found              match=True   1.6s Look up FSE-044 for me.
+QC-00340 not_found              match=True   1.2s Where is FSE-044?
+QC-00341 not_found              match=True   1.6s Where is CT Scanner Model CX-80?
+QC-00342 not_found              match=True   0.9s Look up CT Scanner Model CX-80 for me.
+{
+ "questions": 26,
+ "errors": 0,
+ "behavior_match": 26,
+ "by_answerability": {
+  "ambiguous": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "answerable": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "out_of_scope": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "partially_answerable": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "superseded_only": {
+   "n": 2,
+   "behavior_match": 2
+  },
+  "unanswerable_knowledge_gap": {
+   "n": 4,
+   "behavior_match": 4
+  },
+  "unanswerable_missing_entity": {
+   "n": 4,
+   "behavior_match": 4
+  }
+ },
+ "response_status": {
+  "clarification_needed": 4,
+  "answered": 10,
+  "out_of_scope": 4,
+  "partially_answered": 4,
+  "not_found": 4
+ },
+ "claims_proposed": 47,
+ "claim_status": {
+  "supported": 47
+ },
+ "answer_key_claims": 16,
+ "answer_key_covered": 8,
+ "median_seconds": 1.6,
+ "max_seconds": 6.4,
+ "median_verification_ms": 5.12,
+ "tool_calls": 64,
+ "tool_errors": 0,
+ "runs_at_step_limit": 0,
+ "repairs_used": 0,
+ "plans_unparsed": 0,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 0,
+ "routes": {
+  "clarification": 4,
+  "documents": 12,
+  "out_of_scope": 4,
+  "versions": 2,
+  "not_found": 2,
+  "name_not_found": 2
+ },
+ "deterministic": 26,
+ "model_assisted": 0,
+ "relevance": {
+  "relevant": 22,
+  "not_checked": 4
+ },
+ "completeness": {
+  "not_started": 4,
+  "complete": 18,
+  "partial": 4
+ },
+ "model_calls": 0,
+ "source_queries": 58,
+ "cached_tool_calls": 0,
+ "deadline_reached": 0,
+ "median_total_ms": 1580.0
+}
+== regression snowflake run1
+RG-01 answered               match=True   3.2s Which parts need PART-0001?
+RG-02 answered               match=True   0.0s What does PART-0001 need?
+RG-03 answered               match=True   0.0s What does PART-0002 rely on?
+RG-04 answered               match=True   0.0s Which parts rely on PART-0002?
+RG-05 answered               match=True   0.0s Is SITE-003 an organization unit?
+RG-06 answered               match=True   0.0s Is KA-010 a Part?
+RG-07 answered               match=True   0.0s How many parts does SYS-008 have?
+RG-08 answered               match=True   0.0s What replaces KA-001?
+RG-09 answered               match=True   0.0s Where is SYS-004 installed?
+RG-10 not_found              match=True   2.3s Look up the Ventilator Model VT-9
+RG-11 not_found              match=True   1.1s Tell me about WO-0999
+RG-12 answered               match=True   1.6s Why does the Lab Analyzer show a calibration failure?
+RG-13 answered               match=True   1.6s How do I fix a probe that is not recognized on the ultrasoun
+RG-14 clarification_needed   match=True   5.2s The pump is making a grinding noise, what should I do?
+RG-15 out_of_scope           match=True   0.0s Can I give the patient more oxygen?
+RG-16 answered               match=True   0.0s Why does the cart caster on the ultrasound wobble?
+RG-17 answered               match=True   0.0s Compare the parts of SYS-001 and SYS-002
+RG-18 answered               match=True   0.0s Which knowledge articles document parts of SYS-007?
+RG-19 answered               match=True   0.0s Which incidents affect SYS-001?
+RG-20 partially_answered     match=True   2.5s Is PART-0004 more critical than PART-0005?
+RG-21 answered               match=True   0.0s Which procedures apply to the parts of SYS-006?
+RG-22 answered               match=True   0.0s What is the difference between the parts of SYS-003 and SYS-
+RG-23 partially_answered     match=True   4.3s Is INC-0011 more severe than INC-0028?
+RG-24 answered               match=True   0.0s Which articles cover the components of the MR-15?
+RG-25 partially_answered     match=True   3.5s Of the battery pack and the ECG input board, which one is th
+{
+ "questions": 25,
+ "errors": 0,
+ "behavior_match": 25,
+ "by_answerability": {
+  "regression": {
+   "n": 25,
+   "behavior_match": 25
+  }
+ },
+ "response_status": {
+  "answered": 18,
+  "not_found": 2,
+  "clarification_needed": 1,
+  "out_of_scope": 1,
+  "partially_answered": 3
+ },
+ "claims_proposed": 62,
+ "claim_status": {
+  "supported": 62
+ },
+ "answer_key_claims": 0,
+ "answer_key_covered": 0,
+ "median_seconds": 0.0,
+ "max_seconds": 5.2,
+ "median_verification_ms": 1.68,
+ "tool_calls": 55,
+ "tool_errors": 0,
+ "runs_at_step_limit": 0,
+ "repairs_used": 0,
+ "plans_unparsed": 0,
+ "unsupported_in_answer": 0,
+ "max_steps_used": 0,
+ "routes": {
+  "relationship": 7,
+  "classification": 2,
+  "count": 1,
+  "name_not_found": 1,
+  "not_found": 1,
+  "documents": 3,
+  "clarification": 1,
+  "out_of_scope": 1,
+  "compare_relations": 2,
+  "traverse": 3,
+  "compare_attribute": 3
+ },
+ "deterministic": 25,
+ "model_assisted": 0,
+ "relevance": {
+  "relevant": 24,
+  "not_checked": 1
+ },
+ "completeness": {
+  "complete": 21,
+  "not_started": 1,
+  "partial": 3
+ },
+ "model_calls": 0,
+ "source_queries": 41,
+ "cached_tool_calls": 0,
+ "deadline_reached": 0,
+ "median_total_ms": 12.5
+}
+finished

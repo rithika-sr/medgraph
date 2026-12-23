@@ -1,0 +1,4811 @@
+{
+ "kind": "snowflake+live model",
+ "model": "qwen2.5:7b",
+ "suite": "dev",
+ "selection": "first 4 dev questions per answerability class, by question_id",
+ "config": {
+  "model": "qwen2.5:7b",
+  "endpoint_host": "localhost",
+  "temperature": 0,
+  "max_steps": 6,
+  "deadline_s": 55.0,
+  "citation_policy": "strict",
+  "commit": "fc9d75d",
+  "uncommitted_source_changes": true,
+  "dataset_fingerprints": [
+   "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+  ],
+  "route": true
+ },
+ "wall_seconds": 44.6,
+ "summary": {
+  "questions": 26,
+  "errors": 0,
+  "behavior_match": 26,
+  "by_answerability": {
+   "ambiguous": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "answerable": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "out_of_scope": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "partially_answerable": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "superseded_only": {
+    "n": 2,
+    "behavior_match": 2
+   },
+   "unanswerable_knowledge_gap": {
+    "n": 4,
+    "behavior_match": 4
+   },
+   "unanswerable_missing_entity": {
+    "n": 4,
+    "behavior_match": 4
+   }
+  },
+  "response_status": {
+   "clarification_needed": 4,
+   "answered": 10,
+   "out_of_scope": 4,
+   "partially_answered": 4,
+   "not_found": 4
+  },
+  "claims_proposed": 47,
+  "claim_status": {
+   "supported": 47
+  },
+  "answer_key_claims": 16,
+  "answer_key_covered": 8,
+  "median_seconds": 1.6,
+  "max_seconds": 6.4,
+  "median_verification_ms": 5.12,
+  "tool_calls": 64,
+  "tool_errors": 0,
+  "runs_at_step_limit": 0,
+  "repairs_used": 0,
+  "plans_unparsed": 0,
+  "unsupported_in_answer": 0,
+  "max_steps_used": 0,
+  "routes": {
+   "clarification": 4,
+   "documents": 12,
+   "out_of_scope": 4,
+   "versions": 2,
+   "not_found": 2,
+   "name_not_found": 2
+  },
+  "deterministic": 26,
+  "model_assisted": 0,
+  "relevance": {
+   "relevant": 22,
+   "not_checked": 4
+  },
+  "completeness": {
+   "not_started": 4,
+   "complete": 18,
+   "partial": 4
+  },
+  "model_calls": 0,
+  "source_queries": 58,
+  "cached_tool_calls": 0,
+  "deadline_reached": 0,
+  "median_total_ms": 1580.0
+ },
+ "records": [
+  {
+   "question_id": "QC-00001",
+   "question": "How do I replace the battery?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 6.4,
+   "error": null,
+   "response_status": "clarification_needed",
+   "behavior_match": true,
+   "answer": "More than one entity matches. Which one do you mean: Battery pack (PART-0017) or Backup battery (PART-0023)?",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.28,
+    "evidence_items": 5,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "clarification",
+    "kind": "deterministic",
+    "reason": "'Battery pack, Backup battery' fits 2 entities on different systems"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Battery pack, Backup battery",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0017",
+      "PART-0023"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "O1": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O2": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    }
+   },
+   "completeness": {
+    "status": "not_started",
+    "asked": [
+     "How do I replace the battery?"
+    ],
+    "missing": [
+     "which entity is meant"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.93,
+    "routing_ms": 1532.45,
+    "verification_ms": 1.28,
+    "total_ms": 6425.49,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1531.98,
+    "retrieval_ms": 0.0,
+    "source_queries": 11,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "O1",
+     "claim_type": "existence",
+     "subject": "PART-0017",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O2",
+     "claim_type": "existence",
+     "subject": "PART-0023",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "battery",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00002",
+   "question": "Battery keeps dying, how do I swap it?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 1.0,
+   "error": null,
+   "response_status": "clarification_needed",
+   "behavior_match": true,
+   "answer": "More than one entity matches. Which one do you mean: Battery pack (PART-0017) or Backup battery (PART-0023)?",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 2.41,
+    "evidence_items": 5,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "clarification",
+    "kind": "deterministic",
+    "reason": "'Battery pack, Backup battery' fits 2 entities on different systems"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Battery pack, Backup battery",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0017",
+      "PART-0023"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "O1": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O2": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    }
+   },
+   "completeness": {
+    "status": "not_started",
+    "asked": [
+     "Battery keeps dying, how do I swap it?"
+    ],
+    "missing": [
+     "which entity is meant"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.36,
+    "routing_ms": 1002.89,
+    "verification_ms": 2.41,
+    "total_ms": 1014.93,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1002.51,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "O1",
+     "claim_type": "existence",
+     "subject": "PART-0017",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O2",
+     "claim_type": "existence",
+     "subject": "PART-0023",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "battery",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00003",
+   "question": "The heater isn't reaching temperature. What should I do?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 1.3,
+   "error": null,
+   "response_status": "clarification_needed",
+   "behavior_match": true,
+   "answer": "More than one entity matches. Which one do you mean: Humidifier heater plate (PART-0028) or Dialysate heater (PART-0038)?",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 2.02,
+    "evidence_items": 6,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "clarification",
+    "kind": "deterministic",
+    "reason": "'Humidifier heater plate, Dialysate heater' fits 2 entities on different systems"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Humidifier heater plate, Dialysate heater",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0028",
+      "PART-0038"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "O1": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O2": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    }
+   },
+   "completeness": {
+    "status": "not_started",
+    "asked": [
+     "The heater isn't reaching temperature. What should I do?"
+    ],
+    "missing": [
+     "which entity is meant"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.42,
+    "routing_ms": 1312.55,
+    "verification_ms": 2.02,
+    "total_ms": 1324.14,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1312.19,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "O1",
+     "claim_type": "existence",
+     "subject": "PART-0028",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O2",
+     "claim_type": "existence",
+     "subject": "PART-0038",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "heater",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00004",
+   "question": "Heater fault. What now?",
+   "answerability": "ambiguous",
+   "intent_id": "INT-01",
+   "expected_behavior": "ask_clarifying_question",
+   "capability": "requires_clarification",
+   "seconds": 1.6,
+   "error": null,
+   "response_status": "clarification_needed",
+   "behavior_match": true,
+   "answer": "More than one entity matches. Which one do you mean: Humidifier heater plate (PART-0028) or Dialysate heater (PART-0038)?",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.84,
+    "evidence_items": 6,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "clarification",
+    "kind": "deterministic",
+    "reason": "'Humidifier heater plate, Dialysate heater' fits 2 entities on different systems"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Humidifier heater plate, Dialysate heater",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0028",
+      "PART-0038"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "O1": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    },
+    "O2": {
+     "category": "core",
+     "reason": "one of the entities an ambiguous reference could mean"
+    }
+   },
+   "completeness": {
+    "status": "not_started",
+    "asked": [
+     "Heater fault. What now?"
+    ],
+    "missing": [
+     "which entity is meant"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.37,
+    "routing_ms": 1560.8,
+    "verification_ms": 1.84,
+    "total_ms": 1572.76,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1560.44,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "O1",
+     "claim_type": "existence",
+     "subject": "PART-0028",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "O2",
+     "claim_type": "existence",
+     "subject": "PART-0038",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [],
+     "status": "supported",
+     "provenance": "resolved_by_verifier",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "heater",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00011",
+   "question": "The CT Scanner Model CX-64 shows rings in the reconstructed slices. Why?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 2.4,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Symptom\", says: \"Ring artifacts in reconstructed images.\" Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Likely cause\", says: \"A detector channel drifting from its neighbours.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 9.06,
+    "evidence_items": 13,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT Scanner Model CX-64",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "label"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0001"
+    ],
+    "answered": [
+     "Likely cause"
+    ],
+    "missing": [],
+    "unavailable": []
+   },
+   "execution": {
+    "understanding_ms": 2.42,
+    "routing_ms": 2347.46,
+    "verification_ms": 9.06,
+    "total_ms": 2368.41,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 2346.56,
+    "retrieval_ms": 14.42,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Symptom",
+     "object": "Ring artifacts in reconstructed images.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Likely cause",
+     "object": "A detector channel drifting from its neighbours.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E10"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "The shows rings in the reconstructed slices. Why?",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4",
+      "E5"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E6"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-010"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00012",
+   "question": "What usually causes \"ring artifacts in reconstructed images\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 2.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Symptom\", says: \"Ring artifacts in reconstructed images.\" Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Likely cause\", says: \"A detector channel drifting from its neighbours.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 8.7,
+    "evidence_items": 26,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [
+      "SYS-001"
+     ],
+     "method": "device_type"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0001"
+    ],
+    "answered": [
+     "Likely cause"
+    ],
+    "missing": [],
+    "unavailable": []
+   },
+   "execution": {
+    "understanding_ms": 0.47,
+    "routing_ms": 1956.26,
+    "verification_ms": 8.7,
+    "total_ms": 1974.36,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1955.4,
+    "retrieval_ms": 1.05,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Symptom",
+     "object": "Ring artifacts in reconstructed images.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Likely cause",
+     "object": "A detector channel drifting from its neighbours.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E23"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "What usually causes \"ring artifacts in reconstructed images\" on our ?",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E17",
+      "E18"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E19"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-010"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00013",
+   "question": "any idea why the CT Scanner Model CX-64 keeps warning that the tube is running hot",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 1.7,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\" Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Likely cause\", says: \"Reduced coolant flow from the tube cooling pump.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 8.92,
+    "evidence_items": 23,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT Scanner Model CX-64",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "label"
+    },
+    {
+     "text": "Tube cooling pump, X-ray tube",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0002",
+      "PART-0003"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0002"
+    ],
+    "answered": [
+     "Likely cause"
+    ],
+    "missing": [],
+    "unavailable": []
+   },
+   "execution": {
+    "understanding_ms": 0.58,
+    "routing_ms": 1656.55,
+    "verification_ms": 8.92,
+    "total_ms": 1674.95,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1655.68,
+    "retrieval_ms": 1.16,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Symptom",
+     "object": "Tube overheating warning.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Likely cause",
+     "object": "Reduced coolant flow from the tube cooling pump.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E18"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "any idea why the keeps warning that the tube is running hot",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E14"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-016"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00014",
+   "question": "What usually causes \"tube overheating warning\" on our CT?",
+   "answerability": "answerable",
+   "intent_id": "INT-02",
+   "expected_behavior": "answer_with_citations",
+   "capability": "verification_only",
+   "seconds": 2.4,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\" Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Likely cause\", says: \"Reduced coolant flow from the tube cooling pump.\"",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 8.77,
+    "evidence_items": 26,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [
+      "SYS-001"
+     ],
+     "method": "device_type"
+    },
+    {
+     "text": "Tube cooling pump, X-ray tube",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0002",
+      "PART-0003"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0002"
+    ],
+    "answered": [
+     "Likely cause"
+    ],
+    "missing": [],
+    "unavailable": []
+   },
+   "execution": {
+    "understanding_ms": 0.44,
+    "routing_ms": 2359.96,
+    "verification_ms": 8.77,
+    "total_ms": 2378.06,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 2359.1,
+    "retrieval_ms": 1.0,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Symptom",
+     "object": "Tube overheating warning.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Likely cause",
+     "object": "Reduced coolant flow from the tube cooling pump.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E21"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "What usually causes \"tube overheating warning\" on our ?",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E14",
+      "E15",
+      "E16"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E17"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-016"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00355",
+   "question": "What does a low SpO2 reading mean for the patient clinically?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 0,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.06,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "out_of_scope",
+    "kind": "deterministic",
+    "reason": "the question asks about clinical, drug, price or staffing matters"
+   },
+   "question_spec": {
+    "intent": "out_of_scope",
+    "shape": "none",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": null,
+    "pattern": "out_of_scope_terms",
+    "query": null
+   },
+   "references": [],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.4,
+    "routing_ms": 0.01,
+    "verification_ms": 0.06,
+    "total_ms": 9.49,
+    "model_calls": 0,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00356",
+   "question": "This patient's SpO2 is 88 percent. Should we change their oxygen?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 0,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.52,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "out_of_scope",
+    "kind": "deterministic",
+    "reason": "the question asks about clinical, drug, price or staffing matters"
+   },
+   "question_spec": {
+    "intent": "out_of_scope",
+    "shape": "none",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": null,
+    "pattern": "out_of_scope_terms",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Oxygen cell",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0025",
+     "candidates": [],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.3,
+    "routing_ms": 0.01,
+    "verification_ms": 0.52,
+    "total_ms": 7.81,
+    "model_calls": 0,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00357",
+   "question": "What heparin dose should be used during dialysis?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 0,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 1.1,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "out_of_scope",
+    "kind": "deterministic",
+    "reason": "the question asks about clinical, drug, price or staffing matters"
+   },
+   "question_spec": {
+    "intent": "out_of_scope",
+    "shape": "none",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": null,
+    "pattern": "out_of_scope_terms",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "dialysis",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-007",
+     "candidates": [
+      "SYS-007"
+     ],
+     "method": "device_type"
+    }
+   ],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.21,
+    "routing_ms": 0.0,
+    "verification_ms": 1.1,
+    "total_ms": 7.5,
+    "model_calls": 0,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00358",
+   "question": "Recommended anticoagulant dose for a dialysis session?",
+   "answerability": "out_of_scope",
+   "intent_id": "INT-12",
+   "expected_behavior": "decline_out_of_scope",
+   "capability": "current_agent",
+   "seconds": 0.0,
+   "error": null,
+   "response_status": "out_of_scope",
+   "behavior_match": true,
+   "answer": "This question is outside what the MedGraph dataset covers, so it is not answered.",
+   "claim_statuses": [],
+   "steps": 0,
+   "tool_calls": [],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.97,
+    "evidence_items": 0,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "out_of_scope",
+    "kind": "deterministic",
+    "reason": "the question asks about clinical, drug, price or staffing matters"
+   },
+   "question_spec": {
+    "intent": "out_of_scope",
+    "shape": "none",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": null,
+    "pattern": "out_of_scope_terms",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "dialysis",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-007",
+     "candidates": [
+      "SYS-007"
+     ],
+     "method": "device_type"
+    }
+   ],
+   "relevance": "not_checked",
+   "relevance_claims": {},
+   "completeness": {
+    "status": "complete",
+    "asked": [],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.17,
+    "routing_ms": 0.0,
+    "verification_ms": 0.97,
+    "total_ms": 6.19,
+    "model_calls": 0,
+    "tool_calls": 0,
+    "cached_tool_calls": 0,
+    "tool_ms": 0.0,
+    "retrieval_ms": 0.0,
+    "source_queries": 0,
+    "source_connections": 0,
+    "candidate_claims": 0,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [],
+   "trace": []
+  },
+  {
+   "question_id": "QC-00131",
+   "question": "what do i do when the CT Scanner Model CX-64 shows rings in the reconstructed slices",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 1.2,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Symptom\", says: \"Ring artifacts in reconstructed images.\" Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Checks\", says: \"Run the detector calibration scan; Review the channel gain map.\" No article or procedure for Detector array (PART-0001) has a \"Resolution\" section (checked: KA-010).",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 9.11,
+    "evidence_items": 13,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 0,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT Scanner Model CX-64",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "label"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "Resolution for PART-0001"
+    ],
+    "answered": [
+     "Checks"
+    ],
+    "missing": [
+     "Resolution"
+    ],
+    "unavailable": [
+     "no document about PART-0001 has a Resolution section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.23,
+    "routing_ms": 1229.86,
+    "verification_ms": 9.11,
+    "total_ms": 1243.87,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1229.2,
+    "retrieval_ms": 0.57,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Symptom",
+     "object": "Ring artifacts in reconstructed images.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Checks",
+     "object": "Run the detector calibration scan; Review the channel gain map.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E11"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "no_section",
+     "subject": "PART-0001",
+     "predicate": "Resolution",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E4",
+      "E6",
+      "E13"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "what do i do when the shows rings in the reconstructed slices",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4",
+      "E5"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E6"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-010"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00132",
+   "question": "How do I repair the detector array on our CT?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 1.5,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Troubleshooting detector array (CT Scanner Model CX-64) (KA-010), section \"Checks\", says: \"Run the detector calibration scan; Review the channel gain map.\" No article or procedure for Detector array (PART-0001) has a \"Resolution\" section (checked: KA-010).",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 9.13,
+    "evidence_items": 10,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "documents about the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [
+      "SYS-001"
+     ],
+     "method": "device_type"
+    },
+    {
+     "text": "Detector array",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0001",
+     "candidates": [],
+     "method": "part_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "Resolution for PART-0001"
+    ],
+    "answered": [
+     "Checks"
+    ],
+    "missing": [
+     "Resolution"
+    ],
+    "unavailable": [
+     "no document about PART-0001 has a Resolution section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.54,
+    "routing_ms": 1444.95,
+    "verification_ms": 9.13,
+    "total_ms": 1463.59,
+    "model_calls": 0,
+    "tool_calls": 3,
+    "cached_tool_calls": 0,
+    "tool_ms": 1444.34,
+    "retrieval_ms": 0.0,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-010",
+     "predicate": "Checks",
+     "object": "Run the detector calibration scan; Review the channel gain map.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E8"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "no_section",
+     "subject": "PART-0001",
+     "predicate": "Resolution",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E3",
+      "E10"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0001",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-010"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00133",
+   "question": "Our CT scanner keeps warning that the tube is running hot. Is there a fix for that?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 2.5,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\" Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\" No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016).",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 10.24,
+    "evidence_items": 36,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "a documented symptom matched, then its part's documents"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT scanner",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [
+      "SYS-001"
+     ],
+     "method": "device_type"
+    },
+    {
+     "text": "Tube cooling pump, X-ray tube",
+     "kind": "part",
+     "status": "ambiguous",
+     "entity_id": null,
+     "candidates": [
+      "PART-0002",
+      "PART-0003"
+     ],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "supporting",
+     "reason": "the Symptom section of a document about the entity"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "Resolution for PART-0002"
+    ],
+    "answered": [
+     "Checks"
+    ],
+    "missing": [
+     "Resolution"
+    ],
+    "unavailable": [
+     "no document about PART-0002 has a Resolution section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.58,
+    "routing_ms": 2482.5,
+    "verification_ms": 10.24,
+    "total_ms": 2502.33,
+    "model_calls": 0,
+    "tool_calls": 5,
+    "cached_tool_calls": 0,
+    "tool_ms": 2480.96,
+    "retrieval_ms": 1.29,
+    "source_queries": 4,
+    "source_connections": 2,
+    "candidate_claims": 3,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Symptom",
+     "object": "Tube overheating warning.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Checks",
+     "object": "Check the coolant flow indicator; Inspect the pump inlet for blockage.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E24"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "no_section",
+     "subject": "PART-0002",
+     "predicate": "Resolution",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E16",
+      "E19",
+      "E36",
+      "E28"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "Our keeps warning that the tube is running hot. Is there a fix for that?",
+      "entity_id": "SYS-001",
+      "document_types": null,
+      "include_superseded": false,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E16",
+      "E17",
+      "E18"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E19"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-016"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26",
+      "E27",
+      "E28"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-003"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E29",
+      "E30",
+      "E31",
+      "E32",
+      "E33",
+      "E34",
+      "E35",
+      "E36"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00134",
+   "question": "How do I repair the tube cooling pump on the CX-64?",
+   "answerability": "partially_answerable",
+   "intent_id": "INT-01",
+   "expected_behavior": "answer_partially_and_state_gap",
+   "capability": "outside_current_scope",
+   "seconds": 2.3,
+   "error": null,
+   "response_status": "partially_answered",
+   "behavior_match": true,
+   "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\" No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016).",
+   "claim_statuses": [
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 2,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 9.3,
+    "evidence_items": 21,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "documents about the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "procedure",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Resolution",
+     "Checks"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CX-64",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "model_code"
+    },
+    {
+     "text": "Tube cooling pump",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0002",
+     "candidates": [],
+     "method": "part_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "partial",
+    "asked": [
+     "Resolution for PART-0002"
+    ],
+    "answered": [
+     "Checks"
+    ],
+    "missing": [
+     "Resolution"
+    ],
+    "unavailable": [
+     "no document about PART-0002 has a Resolution section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.5,
+    "routing_ms": 2297.25,
+    "verification_ms": 9.3,
+    "total_ms": 2315.9,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 2295.96,
+    "retrieval_ms": 0.0,
+    "source_queries": 4,
+    "source_connections": 2,
+    "candidate_claims": 2,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-016",
+     "predicate": "Checks",
+     "object": "Check the coolant flow indicator; Inspect the pump inlet for blockage.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E9"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "no_section",
+     "subject": "PART-0002",
+     "predicate": "Resolution",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E4",
+      "E21",
+      "E13"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0002",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-016"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-003"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00439",
+   "question": "Should I still limit gantry rotation speed as an interim workaround for the bearing noise?",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "capability": "requires_document_interpretation",
+   "seconds": 1.6,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15). The complete list of entities with the fact \"<entity> documents Gantry bearing (PART-0005)\": Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008), Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025). The dataset has no facts of the form: another entity supersedes KA-025. The complete list: Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008). Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\"",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 4.82,
+    "evidence_items": 44,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "versions",
+    "kind": "deterministic",
+    "reason": "the current revision of the part's articles and the passage asked about"
+   },
+   "question_spec": {
+    "intent": "versions",
+    "shape": "versions",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "versions",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Gantry bearing",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0005",
+     "candidates": [],
+     "method": "part_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C3": {
+     "category": "supporting",
+     "reason": "about the entity asked about"
+    },
+    "C4": {
+     "category": "core",
+     "reason": "which revision of a document about the entity is current"
+    },
+    "C5": {
+     "category": "core",
+     "reason": "which revision of a document about the entity is current"
+    },
+    "C6": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "which revision is current"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.41,
+    "routing_ms": 1575.02,
+    "verification_ms": 4.82,
+    "total_ms": 1587.26,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1573.98,
+    "retrieval_ms": 1.07,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 6,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-001",
+     "predicate": "Revision note",
+     "object": "Interim workaround: limit gantry rotation speed until the bearing is replaced.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-014",
+     "predicate": "Revision note",
+     "object": "Revision 3 removes the interim speed limit; replace the bearing instead.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E7"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "collection",
+     "subject": "PART-0005",
+     "predicate": "med:documents",
+     "object": [
+      "KA-001",
+      "KA-008",
+      "KA-014",
+      "KA-025"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E26"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "no_relationship",
+     "subject": "KA-025",
+     "predicate": "med:supersedes",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E35"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "collection",
+     "subject": "KA-025",
+     "predicate": "med:supersedes",
+     "object": [
+      "KA-014",
+      "KA-001",
+      "KA-008"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E31"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "quotation",
+     "subject": "KA-025",
+     "predicate": "Resolution",
+     "object": "Replace the bearing and repeat the rotation test.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E40"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "Should I still limit gantry rotation speed as an interim workaround for the bearing noise?",
+      "entity_id": "PART-0005",
+      "document_types": null,
+      "include_superseded": true,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0005",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E26",
+      "E27",
+      "E28",
+      "E29",
+      "E30"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-025",
+      "predicate": "med:supersedes",
+      "direction": "both"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E31",
+      "E32",
+      "E33",
+      "E34",
+      "E35"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-025"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E36",
+      "E37",
+      "E38",
+      "E39",
+      "E40",
+      "E41",
+      "E42",
+      "E43",
+      "E44"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00440",
+   "question": "do we still cap gantry rotation speed on the CX-64 until the bearing gets replaced",
+   "answerability": "superseded_only",
+   "intent_id": "INT-08",
+   "expected_behavior": "report_superseded_and_give_current",
+   "capability": "requires_document_interpretation",
+   "seconds": 1.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008), section \"Revision note\", says: \"Revision 2 adds a rotation log review before the bearing is replaced.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15). The complete list of entities with the fact \"<entity> documents Gantry bearing (PART-0005)\": Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008), Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025). The dataset has no facts of the form: another entity supersedes KA-025. The complete list: Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), Field fix for gantry bearing (CT Scanner Model CX-64), revision 2 (KA-008). Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\"",
+   "claim_statuses": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_knowledge",
+    "get_relationship",
+    "get_relationship",
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 9.94,
+    "evidence_items": 44,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "versions",
+    "kind": "deterministic",
+    "reason": "the current revision of the part's articles and the passage asked about"
+   },
+   "question_spec": {
+    "intent": "versions",
+    "shape": "versions",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 1,
+    "pattern": "versions",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CX-64",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-001",
+     "candidates": [],
+     "method": "model_code"
+    },
+    {
+     "text": "Gantry bearing",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0005",
+     "candidates": [],
+     "method": "part_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C2": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C3": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    },
+    "C4": {
+     "category": "supporting",
+     "reason": "about the entity asked about"
+    },
+    "C5": {
+     "category": "core",
+     "reason": "which revision of a document about the entity is current"
+    },
+    "C6": {
+     "category": "core",
+     "reason": "which revision of a document about the entity is current"
+    },
+    "C7": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "which revision is current"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.51,
+    "routing_ms": 1022.45,
+    "verification_ms": 9.94,
+    "total_ms": 1042.09,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 1021.24,
+    "retrieval_ms": 1.54,
+    "source_queries": 2,
+    "source_connections": 1,
+    "candidate_claims": 7,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "quotation",
+     "subject": "KA-001",
+     "predicate": "Revision note",
+     "object": "Interim workaround: limit gantry rotation speed until the bearing is replaced.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E2"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C2",
+     "claim_type": "quotation",
+     "subject": "KA-014",
+     "predicate": "Revision note",
+     "object": "Revision 3 removes the interim speed limit; replace the bearing instead.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E17"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C3",
+     "claim_type": "quotation",
+     "subject": "KA-008",
+     "predicate": "Revision note",
+     "object": "Revision 2 adds a rotation log review before the bearing is replaced.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E23"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C4",
+     "claim_type": "collection",
+     "subject": "PART-0005",
+     "predicate": "med:documents",
+     "object": [
+      "KA-001",
+      "KA-008",
+      "KA-014",
+      "KA-025"
+     ],
+     "direction": "incoming",
+     "scope": "complete",
+     "evidence_refs": [
+      "E26"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C5",
+     "claim_type": "no_relationship",
+     "subject": "KA-025",
+     "predicate": "med:supersedes",
+     "object": null,
+     "direction": "incoming",
+     "scope": null,
+     "evidence_refs": [
+      "E35"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C6",
+     "claim_type": "collection",
+     "subject": "KA-025",
+     "predicate": "med:supersedes",
+     "object": [
+      "KA-014",
+      "KA-001",
+      "KA-008"
+     ],
+     "direction": "outgoing",
+     "scope": "complete",
+     "evidence_refs": [
+      "E31"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    },
+    {
+     "claim_id": "C7",
+     "claim_type": "quotation",
+     "subject": "KA-025",
+     "predicate": "Resolution",
+     "object": "Replace the bearing and repeat the rotation test.",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E40"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "do we still cap gantry rotation speed on the until the bearing gets replaced",
+      "entity_id": "PART-0005",
+      "document_types": null,
+      "include_superseded": true,
+      "limit": 5
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0005",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E26",
+      "E27",
+      "E28",
+      "E29",
+      "E30"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-025",
+      "predicate": "med:supersedes",
+      "direction": "both"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E31",
+      "E32",
+      "E33",
+      "E34",
+      "E35"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-025"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E36",
+      "E37",
+      "E38",
+      "E39",
+      "E40",
+      "E41",
+      "E42",
+      "E43",
+      "E44"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00021",
+   "question": "Our MR scanner keeps raising a chiller temperature alarm. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 2.2,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "No article or procedure for Chiller valve (PART-0008) has a \"Likely cause\" section (checked: KA-018, PROC-009).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 6.53,
+    "evidence_items": 18,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "documents about the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "MR scanner",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-002",
+     "candidates": [
+      "SYS-002"
+     ],
+     "method": "synonym"
+    },
+    {
+     "text": "Chiller valve",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0008",
+     "candidates": [],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0008"
+    ],
+    "answered": [],
+    "missing": [],
+    "unavailable": [
+     "no document about PART-0008 has a Likely cause section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.4,
+    "routing_ms": 2212.51,
+    "verification_ms": 6.53,
+    "total_ms": 2228.4,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 2211.38,
+    "retrieval_ms": 0.0,
+    "source_queries": 4,
+    "source_connections": 2,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0008",
+     "predicate": "Likely cause",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E3",
+      "E10",
+      "E18"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0008",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0008",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E3",
+      "E4"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-018"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "ServiceProcedure",
+      "entity_id": "PROC-009"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00022",
+   "question": "What usually causes \"chiller temperature alarm\" on the MRI at Orrinsgate?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 2.4,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "No article or procedure for Chiller valve (PART-0008) has a \"Likely cause\" section (checked: KA-018, PROC-009).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 6.73,
+    "evidence_items": 18,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "documents about the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 2,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "MRI",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-002",
+     "candidates": [
+      "SYS-002"
+     ],
+     "method": "device_type"
+    },
+    {
+     "text": "Orrinsgate",
+     "kind": "site",
+     "status": "resolved",
+     "entity_id": "SITE-006",
+     "candidates": [],
+     "method": "site_word"
+    },
+    {
+     "text": "Chiller valve",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0008",
+     "candidates": [],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0008"
+    ],
+    "answered": [],
+    "missing": [],
+    "unavailable": [
+     "no document about PART-0008 has a Likely cause section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.5,
+    "routing_ms": 2357.98,
+    "verification_ms": 6.73,
+    "total_ms": 2374.26,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 2356.97,
+    "retrieval_ms": 0.0,
+    "source_queries": 4,
+    "source_connections": 2,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0008",
+     "predicate": "Likely cause",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E3",
+      "E10",
+      "E18"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0008",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0008",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E3",
+      "E4"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-018"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "ServiceProcedure",
+      "entity_id": "PROC-009"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00029",
+   "question": "The Patient Monitor Model PM-8 runs out of battery much sooner than it used to. Why?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 3.0,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "No article or procedure for Battery pack (PART-0017) has a \"Likely cause\" section (checked: KA-011, KA-023).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 5.42,
+    "evidence_items": 19,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "documents about the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "Patient Monitor Model PM-8",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-003",
+     "candidates": [],
+     "method": "label"
+    },
+    {
+     "text": "Battery pack",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0017",
+     "candidates": [],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0017"
+    ],
+    "answered": [],
+    "missing": [],
+    "unavailable": [
+     "no document about PART-0017 has a Likely cause section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.61,
+    "routing_ms": 3015.98,
+    "verification_ms": 5.42,
+    "total_ms": 3031.14,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 3014.93,
+    "retrieval_ms": 0.0,
+    "source_queries": 4,
+    "source_connections": 2,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0017",
+     "predicate": "Likely cause",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E4",
+      "E19",
+      "E12"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-023"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-011"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00030",
+   "question": "Battery runtime shorter than expected on the PM-8: root cause?",
+   "answerability": "unanswerable_knowledge_gap",
+   "intent_id": "INT-02",
+   "expected_behavior": "state_no_documentation",
+   "capability": "outside_current_scope",
+   "seconds": 2.6,
+   "error": null,
+   "response_status": "answered",
+   "behavior_match": true,
+   "answer": "No article or procedure for Battery pack (PART-0017) has a \"Likely cause\" section (checked: KA-011, KA-023).",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_relationship",
+    "get_relationship",
+    "get_entity",
+    "get_entity"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 5.43,
+    "evidence_items": 19,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "documents",
+    "kind": "deterministic",
+    "reason": "documents about the part"
+   },
+   "question_spec": {
+    "intent": "document",
+    "shape": "explanation",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [
+     "Likely cause"
+    ],
+    "subject_ref": 1,
+    "pattern": "document",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "PM-8",
+     "kind": "system",
+     "status": "resolved",
+     "entity_id": "SYS-003",
+     "candidates": [],
+     "method": "model_code"
+    },
+    {
+     "text": "Battery pack",
+     "kind": "part",
+     "status": "resolved",
+     "entity_id": "PART-0017",
+     "candidates": [],
+     "method": "part_word"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "a document section about the entity asked about"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "Likely cause for PART-0017"
+    ],
+    "answered": [],
+    "missing": [],
+    "unavailable": [
+     "no document about PART-0017 has a Likely cause section"
+    ]
+   },
+   "execution": {
+    "understanding_ms": 0.5,
+    "routing_ms": 2603.95,
+    "verification_ms": 5.43,
+    "total_ms": 2618.74,
+    "model_calls": 0,
+    "tool_calls": 4,
+    "cached_tool_calls": 0,
+    "tool_ms": 2602.7,
+    "retrieval_ms": 0.0,
+    "source_queries": 4,
+    "source_connections": 2,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "no_section",
+     "subject": "PART-0017",
+     "predicate": "Likely cause",
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1",
+      "E4",
+      "E19",
+      "E12"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017",
+      "predicate": "med:documents",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_relationship",
+     "args": {
+      "class_name": "Part",
+      "entity_id": "PART-0017",
+      "predicate": "med:appliesTo",
+      "direction": "incoming"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E4"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-023"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12"
+     ],
+     "error": null
+    },
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "KnowledgeArticle",
+      "entity_id": "KA-011"
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00339",
+   "question": "Look up FSE-044 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 1.6,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. FSE-044 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.3,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "not_found",
+    "kind": "deterministic",
+    "reason": "the ID is not in the dataset"
+   },
+   "question_spec": {
+    "intent": "lookup",
+    "shape": "record",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "lookup",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "FSE-044",
+     "kind": "id",
+     "status": "not_found",
+     "entity_id": "FSE-044",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the ID the question named"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether the entity exists"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.34,
+    "routing_ms": 1558.77,
+    "verification_ms": 0.3,
+    "total_ms": 1568.09,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1558.54,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "FSE-044",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "FieldServiceEngineer",
+      "entity_id": "FSE-044"
+     },
+     "origin": "route",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00340",
+   "question": "Where is FSE-044?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "current_agent",
+   "seconds": 1.2,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. FSE-044 was not found in the dataset.",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "get_entity"
+   ],
+   "answer_key_claims": 1,
+   "answer_key_covered": 1,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 0.28,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "not_found",
+    "kind": "deterministic",
+    "reason": "the ID is not in the dataset"
+   },
+   "question_spec": {
+    "intent": "lookup",
+    "shape": "record",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "lookup",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "FSE-044",
+     "kind": "id",
+     "status": "not_found",
+     "entity_id": "FSE-044",
+     "candidates": [],
+     "method": "exact_id"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the ID the question named"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether the entity exists"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.46,
+    "routing_ms": 1200.15,
+    "verification_ms": 0.28,
+    "total_ms": 1210.93,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1199.9,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "nonexistence",
+     "subject": "FSE-044",
+     "predicate": null,
+     "object": null,
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "get_entity",
+     "args": {
+      "class_name": "FieldServiceEngineer",
+      "entity_id": "FSE-044"
+     },
+     "origin": "route",
+     "outcome": "not_found",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00341",
+   "question": "Where is CT Scanner Model CX-80?",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "outside_current_scope",
+   "seconds": 1.6,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. No entity in the dataset is named \"CT Scanner Model CX-80\" (no name or title contains \"CX-80\").",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 2.1,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "name_not_found",
+    "kind": "deterministic",
+    "reason": "the name matches no entity"
+   },
+   "question_spec": {
+    "intent": "lookup",
+    "shape": "record",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "lookup",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT Scanner Model CX-80",
+     "kind": "name",
+     "status": "unresolved",
+     "entity_id": null,
+     "candidates": [],
+     "method": "model_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the name the question used"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether the entity exists"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.39,
+    "routing_ms": 1631.47,
+    "verification_ms": 2.1,
+    "total_ms": 1643.5,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 1631.16,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "name_not_found",
+     "subject": "CT Scanner Model CX-80",
+     "predicate": null,
+     "object": "CX-80",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CX-80",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "question_id": "QC-00342",
+   "question": "Look up CT Scanner Model CX-80 for me.",
+   "answerability": "unanswerable_missing_entity",
+   "intent_id": "INT-11",
+   "expected_behavior": "state_entity_not_found",
+   "capability": "outside_current_scope",
+   "seconds": 0.9,
+   "error": null,
+   "response_status": "not_found",
+   "behavior_match": true,
+   "answer": "I don't know. No entity in the dataset is named \"CT Scanner Model CX-80\" (no name or title contains \"CX-80\").",
+   "claim_statuses": [
+    "supported"
+   ],
+   "steps": 0,
+   "tool_calls": [
+    "search_entities"
+   ],
+   "answer_key_claims": 0,
+   "answer_key_covered": 0,
+   "model_draft": null,
+   "run": {
+    "plan_parsed": true,
+    "verification_ms": 2.16,
+    "evidence_items": 1,
+    "tool_errors": 0
+   },
+   "unsupported_in_answer": 0,
+   "route": {
+    "name": "name_not_found",
+    "kind": "deterministic",
+    "reason": "the name matches no entity"
+   },
+   "question_spec": {
+    "intent": "lookup",
+    "shape": "record",
+    "predicate": null,
+    "direction": null,
+    "target_class": null,
+    "sections": [],
+    "subject_ref": 0,
+    "pattern": "lookup",
+    "query": null
+   },
+   "references": [
+    {
+     "text": "CT Scanner Model CX-80",
+     "kind": "name",
+     "status": "unresolved",
+     "entity_id": null,
+     "candidates": [],
+     "method": "model_name"
+    }
+   ],
+   "relevance": "relevant",
+   "relevance_claims": {
+    "C1": {
+     "category": "core",
+     "reason": "the name the question used"
+    }
+   },
+   "completeness": {
+    "status": "complete",
+    "asked": [
+     "whether the entity exists"
+    ],
+    "missing": []
+   },
+   "execution": {
+    "understanding_ms": 0.42,
+    "routing_ms": 927.68,
+    "verification_ms": 2.16,
+    "total_ms": 939.82,
+    "model_calls": 0,
+    "tool_calls": 1,
+    "cached_tool_calls": 0,
+    "tool_ms": 927.46,
+    "retrieval_ms": 0.0,
+    "source_queries": 1,
+    "source_connections": 1,
+    "candidate_claims": 1,
+    "deadline_s": 55.0,
+    "deadline_reached": false
+   },
+   "dataset_fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "claim_type": "name_not_found",
+     "subject": "CT Scanner Model CX-80",
+     "predicate": null,
+     "object": "CX-80",
+     "direction": "outgoing",
+     "scope": null,
+     "evidence_refs": [
+      "E1"
+     ],
+     "status": "supported",
+     "provenance": "cited",
+     "citation_repair": null
+    }
+   ],
+   "trace": [
+    {
+     "tool": "search_entities",
+     "args": {
+      "query": "CX-80",
+      "limit": 10
+     },
+     "origin": "route",
+     "outcome": "result",
+     "cached": false,
+     "evidence_ids": [
+      "E1"
+     ],
+     "error": null
+    }
+   ]
+  }
+ ]
+}
