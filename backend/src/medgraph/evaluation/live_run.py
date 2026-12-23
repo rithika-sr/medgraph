@@ -137,6 +137,7 @@ def run(questions: list[dict[str, Any]], ask=None, quiet: bool = False) -> list[
                 "relevance_claims": (result.get("relevance") or {}).get("claims"),
                 "completeness": result.get("completeness"),
                 "execution": result.get("execution"),
+                "dataset_fingerprint": (result.get("dataset_identity") or {}).get("fingerprint"),
                 "claims": [{**{k: c["claim"].get(k) for k in ("claim_id", "claim_type", "subject", "predicate",
                                                               "object", "direction", "scope", "evidence_refs")},
                             "status": c["status"], "provenance": c.get("evidence_provenance"),
@@ -204,6 +205,31 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def run_config(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """What a run depended on: model settings, agent limits, code commit and the dataset it read."""
+    import inspect
+    import subprocess
+    from urllib.parse import urlparse
+
+    from medgraph.agent.agent import LLMConfig, answer
+
+    defaults = {k: v.default for k, v in inspect.signature(answer).parameters.items()
+                if v.default is not inspect.Parameter.empty}
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                                cwd=REPO, check=False).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "backend/src"], capture_output=True,
+                                    text=True, cwd=REPO, check=False).stdout.strip())
+    except OSError:
+        commit, dirty = "", False
+    config = LLMConfig.from_env()
+    fingerprints = sorted({r.get("dataset_fingerprint") or "" for r in records} - {""})
+    return {"model": config.model, "endpoint_host": urlparse(config.base_url).hostname, "temperature": 0,
+            "max_steps": defaults.get("max_steps"), "deadline_s": defaults.get("deadline_s"),
+            "citation_policy": defaults.get("citation_policy"), "route": defaults.get("route"),
+            "commit": commit, "uncommitted_source_changes": dirty, "dataset_fingerprints": fingerprints}
+
+
 def main() -> None:
     """Run the 26 selected dev questions, or with --suite regression the Mission 05A regression suite.
 
@@ -226,6 +252,7 @@ def main() -> None:
     started = time.monotonic()
     records = run(questions)
     report = {"kind": label, "model": LLMConfig.from_env().model, "suite": suite, "selection": selection,
+              "config": run_config(records),
               "wall_seconds": round(time.monotonic() - started, 1),
               "summary": summarize(records), "records": records}
     print(json.dumps(report["summary"], indent=1))
