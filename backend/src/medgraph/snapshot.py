@@ -131,8 +131,14 @@ AGENT_EXAMPLES = (
     "Tell me about SYS-999",
     "Our CT scanner shows a tube overheating warning. How do I fix it?",
     "Is the interim gantry speed limit on the CX-64 still in place?",
-    # No route reads a comparison, so this one shows the model-assisted path (Mission 05A).
+    # A documentation gap: no article or procedure covers any part of the infusion pump (IP-3).
+    "How do I repair the peristaltic mechanism on the IP-3?",
+    # A typed comparison (Mission 05): both values, and the statement that the data defines no order.
     "Is PART-0004 more critical than PART-0005?",
+    # No route reads these two, so they show the model-assisted path; in the second, one claim fails
+    # verification and is withheld.
+    "Is there an article about image ghosting on the MR-15?",
+    "Who was assigned to WO-0058, and is it closed?",
 )
 LOCAL_API = "http://localhost:8000"
 

@@ -2,7 +2,7 @@
 
 // Single-turn agent screen: one question in; the answer rendered from verified claims,
 // the claims that were withheld and why, the evidence, and the tool trace out.
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { Container } from "@/components/container";
 import { LinkedIds } from "@/components/linked-ids";
@@ -78,6 +78,12 @@ function ModelAvailability() {
 
 function LiveAgent() {
   const [input, setInput] = useState("");
+  // A question handed over from another page (?q=) is filled in, never sent on its own.
+  useEffect(() => {
+    const handed = new URLSearchParams(window.location.search).get("q");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL after hydration
+    if (handed) setInput(handed.slice(0, MAX_LENGTH));
+  }, []);
   const [state, setState] = useState<State>({ status: "idle" });
   const requestId = useRef(0);
   const busy = state.status === "loading";
@@ -228,7 +234,9 @@ function RecordedRun({
         <>
           <AskedQuestion question={run.question} />
           <p data-testid="recorded-label" className="mt-3 text-xs text-faint">
-            Recorded example run · not a live call · {model} · {recordedOn} · synthetic dataset {datasetVersion} ·
+            Recorded example run · not a live call ·{" "}
+            {run.result.route.kind === "model" ? `model-assisted (${model})` : "fixed graph route, no model"} ·{" "}
+            {recordedOn} · synthetic dataset {datasetVersion} ·
             checked by {run.result.verification_summary.verifier}
           </p>
           <AgentResult result={run.result} />
@@ -284,7 +292,7 @@ function AskedQuestion({ question }: { question: string }) {
 
 const RESPONSE_TEXT: Record<ResponseStatus, string> = {
   answered: "Answered from verified claims.",
-  partially_answered: "Partly answered: some proposed claims could not be verified and are not shown.",
+  partially_answered: "Partly answered. Only verified claims are shown; the notes below say what is missing.",
   not_found: "Not found in the dataset.",
   insufficient_evidence: "Not enough verified evidence to answer.",
   clarification_needed: "More than one entity matches: clarification needed.",
