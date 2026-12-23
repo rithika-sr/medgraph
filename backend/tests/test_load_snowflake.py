@@ -103,3 +103,17 @@ def test_run_ddl_runs_every_statement_in_order(recorded_queries):
     count = run_ddl(conn)
     assert count == len(split_sql_statements(DDL_FILE.read_text())) == len(conn.log)
     assert [entry[1] for entry in conn.log] == split_sql_statements(DDL_FILE.read_text())
+
+
+def test_dry_run_describes_the_load_without_connecting(monkeypatch):
+    import medgraph.load_snowflake as loader
+
+    def refuse(*_a, **_k):
+        raise AssertionError("dry run must not connect")
+
+    monkeypatch.setattr(loader, "connect", refuse)
+    monkeypatch.setattr(loader, "run_query", refuse)
+    text = loader.dry_run(42)
+    assert text.startswith("DRY RUN: nothing is written")
+    for fq in loader.TABLES.values():
+        assert fq in text

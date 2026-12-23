@@ -5,10 +5,16 @@ bulk-inserts the generated rows with qmark-bound executemany. Rerunnable:
 every run leaves the same contents.
 
     uv run python -m medgraph.load_snowflake
+    uv run python -m medgraph.load_snowflake --dry-run   # no connection, no writes
+
+The dry run prints what a load would write (tables, row counts, dataset
+fingerprint) without opening a connection. See
+docs/engineering/SNOWFLAKE_RELOAD_PLAN.md before reloading a shared account.
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from snowflake.connector import SnowflakeConnection
@@ -79,8 +85,24 @@ def load_all(seed: int = 42) -> dict[str, int]:
         conn.close()
 
 
+def dry_run(seed: int = 42) -> str:
+    """Describe the load without connecting: target tables, rows and fingerprint."""
+    from medgraph.manifest import dataset_manifest
+
+    m = dataset_manifest(seed)
+    width = max(len(fq) for fq in TABLES.values())
+    lines = [f"DRY RUN: nothing is written. dataset {m['dataset_version']} seed {m['seed']}",
+             f"fingerprint {m['fingerprint']}",
+             f"{'table':<{width}}  rows to load  table sha256"]
+    lines += [f"{fq:<{width}}  {m['rows'][name]:>12}  {m['tables'][name][:16]}" for name, fq in TABLES.items()]
+    return "\n".join(lines)
+
+
 def main() -> None:
-    """CLI: load all tables and print row counts."""
+    """CLI: load all tables and print row counts (or --dry-run)."""
+    if "--dry-run" in sys.argv[1:]:
+        print(dry_run())
+        return
     counts = load_all()
     width = max(len(fq) for fq in TABLES.values())
     print(f"{'table':<{width}}  rows loaded")
