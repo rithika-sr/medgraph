@@ -64,3 +64,25 @@ med:IncidentShape
         sh:minCount 1 ;
         sh:maxCount 1 ;
     ] .
+
+med:KnowledgeArticleShape
+    a sh:NodeShape ;
+    sh:targetClass med:KnowledgeArticle ;
+    rdfs:label "Knowledge article shape" ;
+    sh:property [
+        sh:path med:documents ;
+        sh:class med:Part ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
+
+med:ServiceProcedureShape
+    a sh:NodeShape ;
+    sh:targetClass med:ServiceProcedure ;
+    rdfs:label "Service procedure shape" ;
+    sh:property [
+        sh:path med:appliesTo ;
+        sh:class med:Part ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .

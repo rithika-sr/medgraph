@@ -1,0 +1,90 @@
+{
+  "columns": {
+    "DEPARTMENTS": [
+      "department_id",
+      "name"
+    ],
+    "FIELD_SERVICE_ENGINEERS": [
+      "engineer_id",
+      "name",
+      "employed_by_department_id"
+    ],
+    "HOSPITAL_SITES": [
+      "site_id",
+      "name",
+      "city",
+      "region"
+    ],
+    "INCIDENTS": [
+      "incident_id",
+      "severity",
+      "affects_equipment_id",
+      "affects_equipment_class",
+      "created_at"
+    ],
+    "KNOWLEDGE_ARTICLES": [
+      "article_id",
+      "published_on"
+    ],
+    "PARTS": [
+      "part_id",
+      "name",
+      "criticality",
+      "part_of_system_id"
+    ],
+    "PRODUCT_SYSTEMS": [
+      "system_id",
+      "model_name",
+      "serial_number",
+      "installed_at_site_id"
+    ],
+    "SERVICE_PROCEDURES": [
+      "procedure_id"
+    ],
+    "WORK_ORDERS": [
+      "work_order_id",
+      "status",
+      "addresses_incident_id",
+      "created_at"
+    ]
+  },
+  "seeds": {
+    "1": {
+      "DEPARTMENTS": "469edf9912b27d5b6ac5217c1d03a948000f767baf6ee2d61608fc13de230aa0",
+      "DEPENDS_ON": "e225d085f32fe2dabc92562aa63e4df46458aa2749d97e5c2e5a6414aa319cd5",
+      "FIELD_SERVICE_ENGINEERS": "6c0ac19b7a17d0e46d8b3b84131c6d7ba253cb3f3a6557f43070daa0e2d7e49b",
+      "HOSPITAL_SITES": "a54e5983b0f7423ccf89682034d49be7bc7e55d7c7a839ace8946ddef5c3652b",
+      "INCIDENTS": "0663a071a04ecea52744b17f52d131932ac4b0e49179e9d24022f8d64cad0618",
+      "KNOWLEDGE_ARTICLES": "d7f150101e6aca4ee04e8ce1bb976f9f972be608420067d5d19f65ac5220cc64",
+      "PARTS": "79879a145e1d4023ee12d45542170aa8ca629d35c6e6e3fab32df2b9c57c7ae5",
+      "PRODUCT_SYSTEMS": "27a99087b78b1116d354379f17c2ec6b01ed0e9f87476afcd9375ed43783e1cb",
+      "SERVICE_PROCEDURES": "f9323f289229c9ff13e436d3b0b35d3961aaf4098eb2ff8dfb4f72f64d10ddc7",
+      "WORK_ORDERS": "44b6387860f957c9ea6bb25942a4d596e0ef4779b7186ff43f70ec6a21229fc7"
+    },
+    "42": {
+      "DEPARTMENTS": "469edf9912b27d5b6ac5217c1d03a948000f767baf6ee2d61608fc13de230aa0",
+      "DEPENDS_ON": "35055dd132703af5fa0317a99bcc27b94508632fa61a0587a32c5d9ea2f3d9f5",
+      "FIELD_SERVICE_ENGINEERS": "64c10bb3ddbd069d3e177b68f8cecab986aefbe3fdcff3db26ca943c4b34632f",
+      "HOSPITAL_SITES": "a54e5983b0f7423ccf89682034d49be7bc7e55d7c7a839ace8946ddef5c3652b",
+      "INCIDENTS": "252d0d0a59bad6aef270f954b21dea7024d47b58679f10e77c485422fcbe8e99",
+      "KNOWLEDGE_ARTICLES": "1a906d8233bc8a9eaf3d9430d83635ef01b3663abe91ade9f031ea1fbc8b31cc",
+      "PARTS": "a5b1977faf065cad826aeb3e9acdfe1d2300f0461eac714fcf3db5d35891d394",
+      "PRODUCT_SYSTEMS": "7f61e53cc36a96f1057b7be20ffac5b915a66eaf691f4e4d5c7d20f975a6513d",
+      "SERVICE_PROCEDURES": "f9323f289229c9ff13e436d3b0b35d3961aaf4098eb2ff8dfb4f72f64d10ddc7",
+      "WORK_ORDERS": "7c9edc6f4f26086665fe463533347615ab3dffee9d28013857487efb0cb25cb6"
+    },
+    "7": {
+      "DEPARTMENTS": "469edf9912b27d5b6ac5217c1d03a948000f767baf6ee2d61608fc13de230aa0",
+      "DEPENDS_ON": "2026e07c8823054d9c485d2380d6e0cce628f20ca899f6967301bf709387ccf3",
+      "FIELD_SERVICE_ENGINEERS": "634e8f0bcfacbc4cb9b53e279fdb0b0dd7f62b0b9efa5e4e5062be0d45eb094a",
+      "HOSPITAL_SITES": "a54e5983b0f7423ccf89682034d49be7bc7e55d7c7a839ace8946ddef5c3652b",
+      "INCIDENTS": "34b9e7755d104d7e253ebf39bca10cb12ffe5eebfdf8600702d3ea6bb9a9a028",
+      "KNOWLEDGE_ARTICLES": "f2e959b05f1a43948e1b15703f6fe3bbf4d1809345ed5f5aefcb75516bab1414",
+      "PARTS": "e99a0725d4ec15742fc08bc5241e53d1e0484b6b00b68e64b9caed24a8b85965",
+      "PRODUCT_SYSTEMS": "90d30ee28e627a5059ab8bee8be9997f7dd50398707e58721421de9f277b411f",
+      "SERVICE_PROCEDURES": "f9323f289229c9ff13e436d3b0b35d3961aaf4098eb2ff8dfb4f72f64d10ddc7",
+      "WORK_ORDERS": "055e215848f38f99a034f804c4d1b87bd70f49a50e80d7245dfb1e7dfb370a74"
+    }
+  },
+  "source": "generate_dataset(seed) at commit d7634b9, stable columns only (Mission 01, D-4)"
+}

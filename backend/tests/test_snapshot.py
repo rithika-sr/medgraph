@@ -4,6 +4,8 @@ Regenerate it after any data or API change with:
     uv run python -m medgraph.snapshot
 """
 
+import json
+
 from medgraph.snapshot import DEFAULT_OUT, build_snapshot, render, to_sqlite
 
 
@@ -24,3 +26,21 @@ def test_snapshot_has_no_extra_generated_files():
     on_disk = {p.relative_to(DEFAULT_OUT).as_posix() for p in DEFAULT_OUT.rglob("*.json")}
     extra = on_disk - expected - {"agent-examples.json"}
     assert not extra, f"unexpected snapshot files: {sorted(extra)[:5]}"
+
+
+def test_recorded_agent_runs_match_current_data():
+    """A recorded run is only shown if replaying its tool calls today gives the same results.
+
+    The model is not called: only the deterministic tools are replayed, against
+    the same seed-42 data the static demo serves.
+    """
+    from medgraph.agent.tools import get_tool
+    from medgraph.snapshot import snapshot_api
+
+    record = json.loads((DEFAULT_OUT / "agent-examples.json").read_text(encoding="utf-8"))
+    assert record["runs"]
+    with snapshot_api(42):
+        for run in record["runs"]:
+            for step in run["result"]["trace"]:
+                now = json.loads(json.dumps(get_tool(step["tool"])(**step["args"]), default=str))
+                assert now == step["result"], f"stale recorded run: {run['question']}"

@@ -162,7 +162,11 @@ def build_conforming_graph() -> Graph:
     g.add((EX.article1, RDF.type, MED.KnowledgeArticle))
     g.add((EX.article1, MED.title, Literal("Recalibrating the imaging gantry")))
     g.add((EX.article1, MED.publishedOn, Literal("2026-01-15", datatype=XSD.date)))
-    g.add((EX.article1, MED.documents, EX.system1))
+    g.add((EX.article1, MED.documents, EX.part1))
+
+    g.add((EX.proc1, RDF.type, MED.ServiceProcedure))
+    g.add((EX.proc1, MED.title, Literal("Inspect the gantry bearing")))
+    g.add((EX.proc1, MED.appliesTo, EX.part1))
     return g
 
 
@@ -184,3 +188,29 @@ def test_invalid_status_fails_shacl_on_status(shapes: Graph) -> None:
     assert results.value(violation, SH.resultPath) == MED.status
     assert results.value(violation, SH.focusNode) == EX.wo1
     assert "status" in report_text
+
+
+def _violation_paths(data: Graph, shapes: Graph) -> set:
+    conforms, results, _ = validate(data, shacl_graph=shapes)
+    assert conforms is False
+    return {results.value(v, SH.resultPath) for v in results.subjects(RDF.type, SH.ValidationResult)}
+
+
+def test_article_documenting_a_whole_system_fails_shacl(shapes: Graph) -> None:
+    data = build_conforming_graph()
+    data.set((EX.article1, MED.documents, EX.system1))
+    assert _violation_paths(data, shapes) == {MED.documents}
+
+
+def test_article_documenting_two_parts_fails_shacl(shapes: Graph) -> None:
+    data = build_conforming_graph()
+    data.add((EX.part2, RDF.type, MED.Part))
+    data.add((EX.part2, MED.partOf, EX.system1))
+    data.add((EX.article1, MED.documents, EX.part2))
+    assert _violation_paths(data, shapes) == {MED.documents}
+
+
+def test_procedure_without_applicability_fails_shacl(shapes: Graph) -> None:
+    data = build_conforming_graph()
+    data.remove((EX.proc1, MED.appliesTo, None))
+    assert _violation_paths(data, shapes) == {MED.appliesTo}

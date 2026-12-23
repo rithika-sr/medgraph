@@ -51,6 +51,7 @@ Relationships (a fact reads "subject predicate object"):
 - Inverse pairs: installedAt/hostsSystem (system and site), affects/affectedBy (incident and
   equipment), addresses/addressedBy (work order and incident), assignedTo/hasAssignee (work order
   and engineer), employs/employedBy (department and engineer). med:documents = article covers equipment.
+- med:appliesTo = a ServiceProcedure applies to (is performed on) equipment.
 Facts come split into outgoing and incoming. Answer only the relationship the user asked about.
 If the tool says the entity has NO facts for that predicate (or none in the direction asked), say the
 data has no such relationship for that entity and stop: do not substitute another relationship.

@@ -48,6 +48,7 @@ CLASS_TABLE = {
     "Part": "PARTS",
     "ProductSystem": "PRODUCT_SYSTEMS",
     "KnowledgeArticle": "KNOWLEDGE_ARTICLES",
+    "ServiceProcedure": "SERVICE_PROCEDURES",
 }
 
 
@@ -153,7 +154,8 @@ def test_relationship_endpoints_resolve_by_class(data):
     expected = {
         "DEPENDS_ON": ({"Part"}, {"Part"}),
         "SUPERSEDES": ({"KnowledgeArticle"}, {"KnowledgeArticle"}),
-        "DOCUMENTS": ({"KnowledgeArticle"}, {"ProductSystem", "Part"}),
+        "DOCUMENTS": ({"KnowledgeArticle"}, {"Part"}),
+        "APPLIES_TO": ({"ServiceProcedure"}, {"Part"}),
     }
     pairs = set()
     for r in data["ENTITY_RELATIONSHIPS"]:
@@ -269,7 +271,8 @@ def to_rdf(data) -> Graph:
         g.add((s, MED.status, Literal(r["status"])))
         g.add((s, MED.assignedTo, DATA[r["assigned_to_engineer_id"]]))
         g.add((s, MED.addresses, DATA[r["addresses_incident_id"]]))
-    predicate = {"DEPENDS_ON": MED.dependsOn, "SUPERSEDES": MED.supersedes, "DOCUMENTS": MED.documents}
+    predicate = {"DEPENDS_ON": MED.dependsOn, "SUPERSEDES": MED.supersedes,
+                 "DOCUMENTS": MED.documents, "APPLIES_TO": MED.appliesTo}
     for r in data["ENTITY_RELATIONSHIPS"]:
         g.add((DATA[r["source_id"]], predicate[r["relationship_code"]], DATA[r["target_id"]]))
     return g

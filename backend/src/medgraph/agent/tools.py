@@ -61,7 +61,8 @@ class ListArgs(_Args):
 # Every owl:ObjectProperty in ontology/medgraph.ttl. An offline test asserts this
 # equals the ontology's set exactly, so a new relationship forces an update here.
 RELATIONSHIP_PREDICATES = (
-    "med:addressedBy", "med:addresses", "med:affectedBy", "med:affects", "med:assignedTo",
+    "med:addressedBy", "med:addresses", "med:affectedBy", "med:affects", "med:appliesTo",
+    "med:assignedTo",
     "med:dependsOn", "med:documents", "med:employedBy", "med:employs", "med:hasAssignee",
     "med:hasPart", "med:hostsSystem", "med:installedAt", "med:partOf", "med:supersedes",
 )

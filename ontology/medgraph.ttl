@@ -217,6 +217,16 @@ med:documents
     rdfs:domain med:KnowledgeArticle ;
     rdfs:range med:Equipment .
 
+# A procedure is the instruction for working on a component; it applies to
+# that component. Kept separate from med:documents (an article describes a
+# component) so that "what documents X" and "what may be performed on X"
+# stay distinct questions. No inverse, not transitive.
+med:appliesTo
+    a owl:ObjectProperty ;
+    rdfs:label "applies to" ;
+    rdfs:domain med:ServiceProcedure ;
+    rdfs:range med:Equipment .
+
 med:supersedes
     a owl:ObjectProperty , owl:TransitiveProperty ;
     rdfs:label "supersedes" ;

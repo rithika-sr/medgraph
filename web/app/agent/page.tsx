@@ -137,7 +137,7 @@ function RecordedAgent() {
       <div data-testid="static-agent-notice" className="rounded-panel border border-line px-5 py-4 text-[14px] leading-relaxed">
         <p className="font-medium">The live agent is not running in this hosted demo.</p>
         <p className="mt-1 text-muted">
-          It runs locally against a local model. Below are recorded runs of three questions. They are not live calls.
+          It runs locally against a local model. Below are recorded runs of example questions. They are not live calls.
           {SITE.repoUrl && (
             <>
               {" "}

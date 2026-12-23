@@ -57,6 +57,7 @@ RELATIONSHIP_PROPERTIES = {
     "DEPENDS_ON": MED.dependsOn,
     "SUPERSEDES": MED.supersedes,
     "DOCUMENTS": MED.documents,
+    "APPLIES_TO": MED.appliesTo,
 }
 
 

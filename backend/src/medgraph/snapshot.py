@@ -138,10 +138,14 @@ def build_snapshot(seed: int = SEED) -> dict[str, Any]:
         files["search-index.json"] = sorted(index, key=lambda r: (r["class"], r["id"]))
     from medgraph.api.app import knowledge_graph
 
+    from medgraph.manifest import dataset_manifest
+
     asserted, inferred, proofs = knowledge_graph()
+    dataset = dataset_manifest(seed)
     files["manifest.json"] = {
         "source": "medgraph.snapshot: seed-42 synthetic data through the read-only API routes",
         "seed": seed,
+        "dataset": {key: dataset[key] for key in ("dataset_version", "catalog_version", "fingerprint")},
         "entities": {name: len(files[f"entities/{name}.json"]) for name in repository.CLASSES},
         "graph": {
             "asserted": len(asserted),

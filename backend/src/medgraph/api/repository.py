@@ -95,6 +95,7 @@ EDGE_PREDICATES = {
     "DEPENDS_ON": "med:dependsOn",
     "SUPERSEDES": "med:supersedes",
     "DOCUMENTS": "med:documents",
+    "APPLIES_TO": "med:appliesTo",
 }
 
 

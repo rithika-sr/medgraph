@@ -47,8 +47,9 @@ def proofs_by_triple(result):
 
 
 def test_asserted_graph_triple_count(asserted):
-    # 254 type + 245 datatype + 231 FK + 50 affects + 85 edge-table triples
-    assert len(asserted) == 865
+    # 254 type + 245 datatype + 231 FK + 50 affects + 74 edge-table triples
+    # (30 dependsOn + 7 supersedes + 25 documents + 12 appliesTo; Mission 01)
+    assert len(asserted) == 854
 
 
 def test_asserted_graph_has_typed_literals(asserted):
@@ -99,16 +100,22 @@ def test_r1_depends_on_chain_closure(asserted, proofs_by_triple):
         assert proof["axioms"] == [(MED.dependsOn, RDF.type, OWL.TransitiveProperty)]
 
 
-def test_r1_supersedes_depth_four_chain(proofs_by_triple):
-    triple = (article("KA-013"), MED.supersedes, article("KA-001"))
+def test_r1_supersedes_lineage_chain(proofs_by_triple):
+    # Four revisions of one article series (seed 42, scenario SC-01).
+    triple = (article("KA-025"), MED.supersedes, article("KA-001"))
     proof = proofs_by_triple[triple]
     assert proof["rule"] == "R1"
     assert [(s, o) for s, _, o in proof["from"]] == [
-        (article("KA-013"), article("KA-008")),
-        (article("KA-008"), article("KA-006")),
-        (article("KA-006"), article("KA-005")),
-        (article("KA-005"), article("KA-001")),
+        (article("KA-025"), article("KA-014")),
+        (article("KA-014"), article("KA-008")),
+        (article("KA-008"), article("KA-001")),
     ]
+
+
+def test_r1_supersedes_stays_within_one_documented_part(asserted, result):
+    inferred, _ = result
+    for s, _, o in inferred.triples((None, MED.supersedes, None)):
+        assert set(asserted.objects(s, MED.documents)) == set(asserted.objects(o, MED.documents))
 
 
 def test_r1_never_infers_self_loops(result):
@@ -176,7 +183,7 @@ def test_every_inferred_triple_has_exactly_one_valid_proof(asserted, ontology, r
 
 def test_rule_counts(result):
     counts = Counter(p["rule"] for p in result[1])
-    assert counts == {"R1": 24, "R2": 281, "R3": 508}
+    assert counts == {"R1": 11, "R2": 281, "R3": 508}
 
 
 def test_reasoning_is_deterministic(ontology):
@@ -191,4 +198,4 @@ def test_reasoning_is_deterministic(ontology):
 def test_asserted_vs_inferred_summary(asserted, result):
     inferred, _ = result
     print(f"\nasserted triples: {len(asserted)}  inferred triples: {len(inferred)}")
-    assert (len(asserted), len(inferred)) == (865, 813)
+    assert (len(asserted), len(inferred)) == (854, 800)
