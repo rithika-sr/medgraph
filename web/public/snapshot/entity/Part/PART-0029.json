@@ -1,0 +1,1 @@
+{"entity":{"id":"PART-0029","class":"Part","part_id":"PART-0029","name":"Trackball assembly","criticality":"low","part_of_system_id":"SYS-006"},"relationships":[{"direction":"outgoing","predicate":"med:partOf","class":"ProductSystem","id":"SYS-006"},{"direction":"incoming","predicate":"med:affects","class":"Incident","id":"INC-0030"}]}

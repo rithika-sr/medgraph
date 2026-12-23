@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-001","class":"HospitalSite","site_id":"SITE-001","name":"Quillbrook Regional Medical Center","city":"Quillbrook","region":"North"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-005"}]}

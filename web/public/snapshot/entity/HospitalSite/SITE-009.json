@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-009","class":"HospitalSite","site_id":"SITE-009","name":"Kestrelby Children's Hospital","city":"Kestrelby","region":"Central"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-007"}]}

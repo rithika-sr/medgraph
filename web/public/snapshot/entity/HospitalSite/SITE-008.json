@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-008","class":"HospitalSite","site_id":"SITE-008","name":"Saltmere Valley Hospital","city":"Saltmere","region":"West"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-006"}]}

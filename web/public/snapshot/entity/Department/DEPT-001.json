@@ -1,0 +1,1 @@
+{"entity":{"id":"DEPT-001","class":"Department","department_id":"DEPT-001","name":"Imaging Field Service"},"relationships":[{"direction":"incoming","predicate":"med:employedBy","class":"FieldServiceEngineer","id":"FSE-001"},{"direction":"incoming","predicate":"med:employedBy","class":"FieldServiceEngineer","id":"FSE-013"}]}

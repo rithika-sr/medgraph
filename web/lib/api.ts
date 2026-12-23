@@ -2,6 +2,18 @@
 // Every function mirrors one backend route; a non-2xx response or a network
 // failure throws ApiError.
 
+/**
+ * Where data comes from, fixed at build time:
+ * - "live" (default): the FastAPI backend at API_BASE_URL.
+ * - "static": the JSON snapshot in public/snapshot, for a hosted demo with no
+ *   backend. The agent is not available in this mode.
+ */
+export const DATA_MODE: "live" | "static" = process.env.NEXT_PUBLIC_DATA_MODE === "static" ? "static" : "live";
+
+// Loaded only in static mode, so the live build never fetches snapshot code.
+const snapshot = () => import("./snapshot");
+export type { RecordedAgentExamples, RecordedAgentRun } from "./snapshot";
+
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000"
 ).replace(/\/+$/, "");
@@ -134,30 +146,46 @@ const segment = encodeURIComponent;
 // --- Endpoints -----------------------------------------------------------------------
 
 export function health(): Promise<Health> {
+  if (DATA_MODE === "static") return Promise.resolve({ status: "static" });
   return request<Health>("/health");
 }
 
 export function listEntities(className: ClassName, limit = 50): Promise<EntitySummary[]> {
+  if (DATA_MODE === "static") return snapshot().then((s) => s.listEntities(className, limit));
   return request<EntitySummary[]>(`/entities/${segment(className)}`, { limit });
 }
 
 export function getEntity(className: ClassName, id: string): Promise<EntityDetail> {
+  if (DATA_MODE === "static") return snapshot().then((s) => s.getEntity(className, id));
   return request<EntityDetail>(`/entities/${segment(className)}/${segment(id)}`);
 }
 
 export function search(q: string, limit = 25): Promise<EntitySummary[]> {
+  if (DATA_MODE === "static") return snapshot().then((s) => s.search(q, limit));
   return request<EntitySummary[]>("/search", { q, limit });
 }
 
 export function reason(className: ClassName, id: string): Promise<Reasoning> {
+  if (DATA_MODE === "static") return snapshot().then((s) => s.reason(className, id));
   return request<Reasoning>(`/reason/${segment(className)}/${segment(id)}`);
 }
 
 /**
  * Ask the grounded agent (POST /agent). Needs the backend's local LLM (Ollama):
  * throws ApiError 503 if it is unreachable, 504 if it times out, 422 for an
- * invalid question (empty or over 500 characters).
+ * invalid question (empty or over 500 characters). In static mode there is no
+ * agent: this rejects with 503 and never calls anything.
  */
 export function ask(question: string): Promise<AgentAnswer> {
+  if (DATA_MODE === "static") {
+    return Promise.reject(
+      new ApiError(503, "The live agent runs locally against a local model and is not part of this hosted demo.", "/agent"),
+    );
+  }
   return request<AgentAnswer>("/agent", undefined, { method: "POST", json: { question } });
+}
+
+/** Static mode only: real agent runs recorded from the local stack, shown as recordings. */
+export function recordedAgentExamples(): Promise<import("./snapshot").RecordedAgentExamples> {
+  return snapshot().then((s) => s.recordedAgentExamples());
 }

@@ -1,0 +1,184 @@
+{
+ "recorded_on": "2026-12-22",
+ "model": "qwen2.5:7b",
+ "note": "Recorded from the local agent. Not a live call.",
+ "runs": [
+  {
+   "question": "What does PART-0004 depend on?",
+   "result": {
+    "answer": "Part PART-0004 depends on Part PART-0005 and Part PART-0001.",
+    "trace": [
+     {
+      "tool": "get_relationship",
+      "args": {
+       "class_name": "Part",
+       "entity_id": "PART-0004",
+       "predicate": "med:dependsOn",
+       "direction": "outgoing"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:Part/PART-0004",
+       "predicate": "med:dependsOn",
+       "direction": "outgoing",
+       "outgoing": [
+        {
+         "fact": "id:Part/PART-0004 med:dependsOn id:Part/PART-0005",
+         "source": "asserted"
+        },
+        {
+         "fact": "id:Part/PART-0004 med:dependsOn id:Part/PART-0001",
+         "source": "inferred",
+         "rule": "R1",
+         "from": [
+          "id:Part/PART-0004 med:dependsOn id:Part/PART-0005",
+          "id:Part/PART-0005 med:dependsOn id:Part/PART-0001"
+         ]
+        }
+       ],
+       "how_to_read": "outgoing: 'id:Part/PART-0004 med:dependsOn X'"
+      }
+     }
+    ],
+    "grounded": true,
+    "steps": 2
+   }
+  },
+  {
+   "question": "Is FSE-001 a Person?",
+   "result": {
+    "answer": "Yes, FSE-001 is a Person. The entity ID FSE-001 has the RDF type med:Person inferred from its type med:FieldServiceEngineer.",
+    "trace": [
+     {
+      "tool": "reason_about",
+      "args": {
+       "class_name": "FieldServiceEngineer",
+       "entity_id": "FSE-001"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:FieldServiceEngineer/FSE-001",
+       "no_facts_for": [
+        "med:addressedBy",
+        "med:addresses",
+        "med:affectedBy",
+        "med:affects",
+        "med:dependsOn",
+        "med:documents",
+        "med:hasPart",
+        "med:hostsSystem",
+        "med:installedAt",
+        "med:partOf",
+        "med:supersedes"
+       ],
+       "note": "id:FieldServiceEngineer/FSE-001 has NO facts at all for: med:addressedBy, med:addresses, med:affectedBy, med:affects, med:dependsOn, med:documents, med:hasPart, med:hostsSystem, med:installedAt, med:partOf, med:supersedes.",
+       "how_to_read": "outgoing: facts '<entity> predicate X'; incoming: facts 'X predicate <entity>'",
+       "facts_by_predicate": {
+        "med:assignedTo": {
+         "incoming": [
+          {
+           "fact": "id:WorkOrder/WO-0002 med:assignedTo id:FieldServiceEngineer/FSE-001",
+           "source": "asserted"
+          },
+          {
+           "fact": "id:WorkOrder/WO-0075 med:assignedTo id:FieldServiceEngineer/FSE-001",
+           "source": "asserted"
+          }
+         ]
+        },
+        "med:employedBy": {
+         "outgoing": [
+          {
+           "fact": "id:FieldServiceEngineer/FSE-001 med:employedBy id:Department/DEPT-001",
+           "source": "asserted"
+          }
+         ]
+        },
+        "med:employs": {
+         "incoming": [
+          {
+           "fact": "id:Department/DEPT-001 med:employs id:FieldServiceEngineer/FSE-001",
+           "source": "inferred",
+           "rule": "R2",
+           "from": [
+            "id:FieldServiceEngineer/FSE-001 med:employedBy id:Department/DEPT-001"
+           ]
+          }
+         ]
+        },
+        "med:hasAssignee": {
+         "outgoing": [
+          {
+           "fact": "id:FieldServiceEngineer/FSE-001 med:hasAssignee id:WorkOrder/WO-0002",
+           "source": "inferred",
+           "rule": "R2",
+           "from": [
+            "id:WorkOrder/WO-0002 med:assignedTo id:FieldServiceEngineer/FSE-001"
+           ]
+          },
+          {
+           "fact": "id:FieldServiceEngineer/FSE-001 med:hasAssignee id:WorkOrder/WO-0075",
+           "source": "inferred",
+           "rule": "R2",
+           "from": [
+            "id:WorkOrder/WO-0075 med:assignedTo id:FieldServiceEngineer/FSE-001"
+           ]
+          }
+         ]
+        },
+        "rdf:type": {
+         "outgoing": [
+          {
+           "fact": "id:FieldServiceEngineer/FSE-001 rdf:type med:FieldServiceEngineer",
+           "source": "asserted"
+          },
+          {
+           "fact": "id:FieldServiceEngineer/FSE-001 rdf:type med:BusinessEntity",
+           "source": "inferred",
+           "rule": "R3",
+           "from": [
+            "id:FieldServiceEngineer/FSE-001 rdf:type med:FieldServiceEngineer"
+           ]
+          },
+          {
+           "fact": "id:FieldServiceEngineer/FSE-001 rdf:type med:Person",
+           "source": "inferred",
+           "rule": "R3",
+           "from": [
+            "id:FieldServiceEngineer/FSE-001 rdf:type med:FieldServiceEngineer"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "grounded": true,
+    "steps": 2
+   }
+  },
+  {
+   "question": "Tell me about SYS-999",
+   "result": {
+    "answer": "I don't know about SYS-999. It was not found in the system.",
+    "trace": [
+     {
+      "tool": "get_entity",
+      "args": {
+       "class_name": "ProductSystem",
+       "entity_id": "SYS-999"
+      },
+      "result": {
+       "found": false,
+       "class_name": "ProductSystem",
+       "entity_id": "SYS-999"
+      }
+     }
+    ],
+    "grounded": true,
+    "steps": 2
+   }
+  }
+ ]
+}

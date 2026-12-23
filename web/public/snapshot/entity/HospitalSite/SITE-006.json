@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-006","class":"HospitalSite","site_id":"SITE-006","name":"Orrinsgate Teaching Hospital","city":"Orrinsgate","region":"South"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-001"},{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-002"}]}

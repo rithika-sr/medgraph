@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-002","class":"HospitalSite","site_id":"SITE-002","name":"Larkmoor Community Hospital","city":"Larkmoor","region":"North"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-008"}]}

@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-005","class":"HospitalSite","site_id":"SITE-005","name":"Vellanport Medical Center","city":"Vellanport","region":"South"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-004"}]}

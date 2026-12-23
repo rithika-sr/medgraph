@@ -2,11 +2,29 @@
 
 import { useMemo } from "react";
 
-import { health } from "@/lib/api";
+import { DATA_MODE, health } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 
-/** Subtle backend-connectivity dot for the footer. */
+/** Subtle backend-connectivity dot for the footer (a static label in static mode). */
 export function HealthIndicator() {
+  return DATA_MODE === "static" ? <StaticIndicator /> : <LiveIndicator />;
+}
+
+function StaticIndicator() {
+  return (
+    <span
+      data-testid="backend-status"
+      data-state="static"
+      title="This hosted demo reads a built-in snapshot of the synthetic data. No backend is running."
+      className="flex items-center gap-1.5"
+    >
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-neutral-400" />
+      <span>Static snapshot</span>
+    </span>
+  );
+}
+
+function LiveIndicator() {
   const request = useMemo(() => health, []);
   const state = useApi(request);
   const ok = state.status === "ok" && state.data.status === "ok";

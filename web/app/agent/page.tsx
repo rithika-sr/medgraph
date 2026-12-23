@@ -1,10 +1,13 @@
 "use client";
 
 // Single-turn agent screen: one question in, one grounded answer + tool trace out.
-import { useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 
 import { PageHeader } from "@/components/page-header";
-import { ApiError, ask, type AgentAnswer } from "@/lib/api";
+import { ErrorMessage, Loading, Notice } from "@/components/status";
+import { ApiError, ask, DATA_MODE, recordedAgentExamples, type AgentAnswer, type RecordedAgentRun } from "@/lib/api";
+import { SITE } from "@/lib/site";
+import { useApi } from "@/lib/use-api";
 import { TraceView } from "./trace-view";
 
 const EXAMPLES = ["What does PART-0004 depend on?", "Is FSE-001 a Person?", "Tell me about SYS-999"];
@@ -16,7 +19,14 @@ type State =
   | { status: "ok"; question: string; result: AgentAnswer }
   | { status: "error"; question: string; error: unknown };
 
+const DESCRIPTION =
+  "Ask about sites, systems, parts, incidents or engineers. The agent answers only from read-only tools and shows every call it made. If a draft cites an entity no tool returned, it is withheld.";
+
 export default function AgentPage() {
+  return DATA_MODE === "static" ? <RecordedAgent /> : <LiveAgent />;
+}
+
+function LiveAgent() {
   const [input, setInput] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
   const requestId = useRef(0);
@@ -45,7 +55,7 @@ export default function AgentPage() {
       <PageHeader
         eyebrow="Grounded agent"
         title="Ask the agent"
-        description="Ask about sites, systems, parts, incidents or engineers. The agent answers only from read-only tools and shows every call it made. If a draft cites an entity no tool returned, it is withheld."
+        description={DESCRIPTION}
       />
 
       <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
@@ -103,6 +113,78 @@ export default function AgentPage() {
         {state.status === "error" && <AgentError error={state.error} />}
         {state.status === "ok" && <AgentResult result={state.result} />}
       </section>
+    </main>
+  );
+}
+
+/** Static mode: no live agent. Shows the notice and real runs recorded from the local stack. */
+function RecordedAgent() {
+  const request = useMemo(() => recordedAgentExamples, []);
+  const examples = useApi(request);
+  const [selected, setSelected] = useState<RecordedAgentRun | null>(null);
+
+  return (
+    <main className="space-y-6">
+      <PageHeader eyebrow="Grounded agent" title="Ask the agent" description={DESCRIPTION} />
+
+      <div data-testid="static-agent-notice">
+        <Notice title="The live agent is not running in this hosted demo.">
+          <p>
+            The live agent runs locally against a local model; this hosted demo shows the explorer and reasoning.
+            {SITE.repoUrl ? (
+              <>
+                {" "}See the{" "}
+                <a href={SITE.repoUrl} className="text-accent-700 hover:underline dark:text-accent-400">repo</a>{" "}
+                to run the agent.
+              </>
+            ) : (
+              " See the repo to run the agent."
+            )}
+          </p>
+          <p className="mt-2">Below are recorded runs of the three example questions. They are not live calls.</p>
+        </Notice>
+      </div>
+
+      {examples.status === "loading" && <Loading what="recorded runs" />}
+      {examples.status === "error" && <ErrorMessage title="Could not load the recorded runs." error={examples.error} />}
+      {examples.status === "ok" && (
+        <>
+          <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-neutral-500">View a recorded run:</span>
+              {examples.data.runs.map((run) => (
+                <button
+                  key={run.question}
+                  type="button"
+                  data-testid="example-chip"
+                  aria-pressed={selected?.question === run.question}
+                  onClick={() => setSelected(run)}
+                  className="rounded-full border border-neutral-300 px-3 py-1 text-xs hover:border-neutral-500 hover:bg-neutral-50 aria-pressed:border-accent-500 dark:border-neutral-700 dark:hover:bg-neutral-900"
+                >
+                  {run.question}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section data-testid="agent-result" data-state={selected ? "recorded" : "idle"} aria-live="polite" className="space-y-4">
+            {selected === null ? (
+              <p className="text-sm text-neutral-500">Pick a question above to see how the agent answered it.</p>
+            ) : (
+              <>
+                <AskedQuestion question={selected.question} />
+                <p
+                  data-testid="recorded-label"
+                  className="inline-block rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                >
+                  Recorded example run · not a live call · {examples.data.model} · {examples.data.recorded_on}
+                </p>
+                <AgentResult result={selected.result} />
+              </>
+            )}
+          </section>
+        </>
+      )}
     </main>
   );
 }

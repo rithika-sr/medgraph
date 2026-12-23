@@ -3,8 +3,8 @@ export const SITE = {
   name: "MedGraph",
   tagline: "A knowledge-graph assistant for medical-device field service — grounded answers, with their proof.",
   author: "Rithika Sankar Rajeswari",
-  // No public repository yet; the footer shows a placeholder until this is set.
-  repoUrl: null as string | null,
+  // Public repository; the footer shows a placeholder when this is null.
+  repoUrl: "https://github.com/rithika-sr/medgraph" as string | null,
 };
 
 export const NAV = [

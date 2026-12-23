@@ -1,0 +1,1 @@
+{"entity":{"id":"SITE-010","class":"HospitalSite","site_id":"SITE-010","name":"Corvane Heights Medical Center","city":"Corvane Heights","region":"Central"},"relationships":[{"direction":"incoming","predicate":"med:installedAt","class":"ProductSystem","id":"SYS-003"}]}
