@@ -124,11 +124,18 @@ def write_snapshot(out: Path = DEFAULT_OUT, seed: int = SEED) -> int:
     return len(files)
 
 
-AGENT_EXAMPLES = ("What does PART-0004 depend on?", "Is FSE-001 a Person?", "Tell me about SYS-999")
+AGENT_EXAMPLES = (
+    "What does PART-0004 depend on?",
+    "What depends on PART-0004?",
+    "Is FSE-001 a Person?",
+    "Tell me about SYS-999",
+    "Our CT scanner shows a tube overheating warning. How do I fix it?",
+    "Is the interim gantry speed limit on the CX-64 still in place?",
+)
 LOCAL_API = "http://localhost:8000"
 
 
-AGENT_CONTRACT = "agent-response/2"  # Mission 04: answers rendered from verified claims
+AGENT_CONTRACT = "agent-response/3"  # Mission 05A: adds route, question, relevance, completeness, execution
 
 
 def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API, *, in_process: bool = False) -> int:
@@ -195,7 +202,9 @@ def record_agent_examples(out: Path = DEFAULT_OUT, api: str = LOCAL_API, *, in_p
         "dataset": expected,
         "tools": sorted(TOOLS),
         "note": "Recorded from the local agent. Not a live call. A test replays each recorded tool call "
-                "and re-runs the claim verifier on the recorded claims against the current dataset.",
+                "and re-runs the claim verifier on the recorded claims against the current dataset. "
+                "Each run's route says whether a deterministic route or the model produced it; "
+                "execution.model_calls is 0 for a routed run.",
         "runs": runs,
     }
     (out / "agent-examples.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

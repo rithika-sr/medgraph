@@ -18,6 +18,7 @@ Rules:
 
 from __future__ import annotations
 
+import contextvars
 import os
 from dataclasses import dataclass, field
 from typing import Any
@@ -117,10 +118,22 @@ def class_info(class_name: str) -> ClassInfo:
         ) from None
 
 
+# Request-scoped counters (an agent request sets them; nothing else reads them).
+QUERY_COUNTER: contextvars.ContextVar[dict[str, int] | None] = contextvars.ContextVar("medgraph_queries",
+                                                                                      default=None)
+
+
+def _count(key: str) -> None:
+    counter = QUERY_COUNTER.get()
+    if counter is not None:
+        counter[key] = counter.get(key, 0) + 1
+
+
 def _select(sql: str, params: tuple = (), *, conn: SnowflakeConnection) -> list[dict[str, Any]]:
     """Run a read-only statement and return rows with lower-case keys."""
     if not sql.lstrip().upper().startswith("SELECT"):
         raise ValueError("repository only runs SELECT statements")
+    _count("source_queries")
     rows = run_query(sql, params, conn=conn)
     return [{k.lower(): v for k, v in row.items()} for row in rows]
 
@@ -141,6 +154,7 @@ def open_source_connection():
     global _offline_connection
     from medgraph.reconcile import configured_source
 
+    _count("source_connections")
     if configured_source() == "snowflake":
         return open_api_connection()
     if _offline_connection is None:

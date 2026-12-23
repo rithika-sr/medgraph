@@ -91,7 +91,8 @@ def test_recorded_claims_still_verify_the_same_way_today():
         for run in record["runs"]:
             ledger = EvidenceLedger(view.identity)
             for step in run["result"]["trace"]:
-                if "result" in step:
+                # A cached step (Mission 05A memo) reused an earlier call's evidence; it registered nothing new.
+                if "result" in step and not step.get("cached"):
                     ledger.register(step["tool_call_id"], step["tool"], step["args"], step["result"])
             for recorded in run["result"]["claims"]:
                 again = verify_claim(Claim(**recorded["claim"]), ledger, view)

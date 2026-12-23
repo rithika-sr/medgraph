@@ -14,7 +14,7 @@ import json
 from dataclasses import dataclass
 from typing import Annotated, Any, Callable, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from medgraph.api import repository
 from medgraph.api.app import ENTITY_ID_PATTERN, entity_reasoning
@@ -78,6 +78,28 @@ class RelationshipArgs(_Args):
         description="outgoing: '<entity> predicate X' (e.g. what the entity depends on, its "
                     "parts); incoming: 'X predicate <entity>' (e.g. what depends on the "
                     "entity); both: an open question such as how the entity is connected")] = "both"
+
+
+DocumentType = Literal["KnowledgeArticle", "ServiceProcedure"]
+
+
+class KnowledgeSearchArgs(_Args):
+    query: Annotated[str, Field(min_length=1, max_length=200,
+                                description="Words describing the symptom, fault or task, e.g. 'tube overheating "
+                                            "warning'")]
+    entity_id: Annotated[str | None, Field(pattern=ENTITY_ID_PATTERN, max_length=32,
+                                           description="Optional Part or ProductSystem ID: only documents about "
+                                                       "it (for a system, about any of its parts)")] = None
+    document_types: Annotated[list[DocumentType] | None, Field(max_length=2)] = None
+    include_superseded: Annotated[bool, Field(description="Also search older revisions")] = False
+    limit: Annotated[int, Field(ge=1, le=10)] = 5
+
+    @field_validator("query")
+    @classmethod
+    def _has_words(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("the query is empty")
+        return value
 
 
 # --- Helpers ---------------------------------------------------------------------
@@ -173,6 +195,58 @@ def _get_relationship(args: RelationshipArgs) -> dict:
             out[f"{direction}_note"] = f"{entity} has NO {direction} {args.predicate} facts ({shapes[direction]})."
     out["how_to_read"] = "; ".join(f"{d}: {shapes[d]}" for d in directions)
     return out
+
+
+MAX_SECTIONS_PER_DOC = 3
+
+
+def _search_knowledge(args: KnowledgeSearchArgs) -> dict:
+    """Ranked article and procedure sections from the verified in-memory index (ADR 0008)."""
+    from medgraph.api.readiness import STATE
+    from medgraph.understanding.retrieval import INDEX_VERSION, scope_documents, section_index
+
+    index = section_index()
+    expected = STATE.check().expected or {}
+    if index.identity.get("fingerprint") != expected.get("fingerprint"):
+        raise ToolArgumentError("search_knowledge: the index belongs to another dataset than the verified source")
+    knowledge = index.knowledge
+    if args.entity_id is not None:
+        cls = knowledge.classes.get(args.entity_id)
+        if cls is None:
+            prefix_class = {"PART": "Part", "SYS": "ProductSystem"}.get(args.entity_id.split("-")[0])
+            return {"found": False, "class_name": prefix_class, "entity_id": args.entity_id}
+        if cls not in ("Part", "ProductSystem"):
+            raise ToolArgumentError(f"search_knowledge: entity_id must be a Part or ProductSystem, not a {cls}")
+    docs = scope_documents(knowledge, args.entity_id, args.document_types, args.include_superseded)
+    hits = index.search(args.query, docs=docs)
+    by_doc: dict[str, list] = {}
+    for h in hits:
+        by_doc.setdefault(h.passage.doc, []).append(h)
+    ranked = sorted(by_doc.items(), key=lambda kv: (-kv[1][0].score, kv[0]))
+    results = []
+    for doc_id, doc_hits in ranked[: args.limit]:
+        doc = knowledge.documents[doc_id]
+        results.append({
+            "doc": doc_id, "class": doc.class_name, "title": doc.title, "score": doc_hits[0].score,
+            "version": {"current": doc.current, "superseded_by": sorted(doc.superseded_by),
+                        "supersedes": sorted(doc.supersedes), "published_on": doc.published_on},
+            "about": [{"predicate": "med:documents" if doc.class_name == "KnowledgeArticle" else "med:appliesTo",
+                       "id": a} for a in sorted(doc.about)],
+            "sections": [{"section": h.passage.section, "text": h.passage.text, "score": h.score,
+                          "matched_terms": h.matched, "fingerprint": h.passage.fingerprint}
+                         for h in doc_hits[:MAX_SECTIONS_PER_DOC]],
+        })
+    return {
+        "query": args.query,
+        "scope": {"entity_id": args.entity_id, "document_types": args.document_types,
+                  "include_superseded": args.include_superseded, "documents_in_scope": len(docs)},
+        "results": results,
+        "total_documents_matched": len(by_doc),
+        "truncated": max(0, len(by_doc) - args.limit),
+        "index": INDEX_VERSION,
+        "dataset": {"version": index.identity.get("version"), "fingerprint": index.identity.get("fingerprint")},
+        "note": "score ranks word overlap only; it is not evidence that a section answers the question",
+    }
 
 
 def _list_entities(args: ListArgs) -> dict:
@@ -275,8 +349,18 @@ list_entities = Tool(
     ListArgs, _list_entities,
 )
 
+search_knowledge = Tool(
+    "search_knowledge",
+    "Find knowledge article and service procedure sections (Symptom, Likely cause, Checks, Resolution, "
+    "Revision note, ...) that share words with the query, ranked by word overlap. Use for a symptom, cause "
+    "or how-to question. Optional entity_id limits it to documents about one part or system. Current "
+    "revisions only unless include_superseded. Quote returned text exactly.",
+    KnowledgeSearchArgs, _search_knowledge,
+)
+
 TOOLS: dict[str, Tool] = {
-    t.name: t for t in (search_entities, get_entity, reason_about, get_relationship, list_entities)
+    t.name: t for t in (search_entities, get_entity, reason_about, get_relationship, list_entities,
+                        search_knowledge)
 }
 
 

@@ -15,7 +15,7 @@ from pathlib import Path
 from medgraph.evaluation import dev_eval, verification_benchmark
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "medgraph"
-RUNTIME = [SRC / "api", SRC / "agent", SRC / "verification"]
+RUNTIME = [SRC / "api", SRC / "agent", SRC / "verification", SRC / "understanding"]
 FORBIDDEN = ("data/questions", "medgraph.corpus", "medgraph.evaluation", "annotations.jsonl", "reference_answer",
              "splits.jsonl")
 
@@ -35,18 +35,23 @@ def test_runtime_code_never_names_the_corpus_or_the_evaluation_harness():
 
 def test_importing_the_runtime_never_loads_corpus_or_evaluation_modules():
     code = ("import sys; import medgraph.api.app, medgraph.agent.agent, medgraph.verification.render, "
-            "medgraph.snapshot; "
+            "medgraph.snapshot, medgraph.agent.router, medgraph.understanding.spec, "
+            "medgraph.understanding.retrieval, medgraph.understanding.relevance; "
             "print([m for m in sys.modules if m.startswith(('medgraph.corpus', 'medgraph.evaluation'))])")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]", out.stdout
 
 
-def test_agent_tools_are_the_fixed_five_and_read_no_files():
+def test_agent_tools_are_the_fixed_six_and_read_no_files():
     from medgraph.agent import tools
 
-    assert sorted(tools.TOOLS) == ["get_entity", "get_relationship", "list_entities", "reason_about", "search_entities"]
-    text = (SRC / "agent" / "tools.py").read_text(encoding="utf-8")
-    assert "open(" not in text and "read_text" not in text and "Path(" not in text
+    # Mission 05A added search_knowledge, which reads the verified in-memory rows (ADR 0008).
+    assert sorted(tools.TOOLS) == ["get_entity", "get_relationship", "list_entities", "reason_about",
+                                   "search_entities", "search_knowledge"]
+    for path in [SRC / "agent" / "tools.py", SRC / "agent" / "router.py", SRC / "agent" / "runner.py",
+                 *(SRC / "understanding").glob("*.py")]:
+        text = path.read_text(encoding="utf-8")
+        assert "open(" not in text and "read_text" not in text and "Path(" not in text, path
 
 
 def test_dev_loader_skips_other_splits_without_parsing_them(tmp_path):

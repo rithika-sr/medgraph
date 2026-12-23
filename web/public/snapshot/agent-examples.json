@@ -1,5 +1,5 @@
 {
- "contract": "agent-response/2",
+ "contract": "agent-response/3",
  "recorded_on": "2026-12-23",
  "model": "qwen2.5:7b",
  "source": "offline",
@@ -17,40 +17,44 @@
   "get_relationship",
   "list_entities",
   "reason_about",
-  "search_entities"
+  "search_entities",
+  "search_knowledge"
  ],
- "note": "Recorded from the local agent. Not a live call. A test replays each recorded tool call and re-runs the claim verifier on the recorded claims against the current dataset.",
+ "note": "Recorded from the local agent. Not a live call. A test replays each recorded tool call and re-runs the claim verifier on the recorded claims against the current dataset. Each run's route says whether a deterministic route or the model produced it; execution.model_calls is 0 for a routed run.",
  "runs": [
   {
    "question": "What does PART-0004 depend on?",
    "result": {
     "response_status": "answered",
-    "answer": "Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
+    "answer": "The complete list: Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005), Detector array (PART-0001). Collimator assembly (PART-0004) depends on Detector array (PART-0001). Inferred by rule R1, transitive from: PART-0004 med:dependsOn PART-0005; PART-0005 med:dependsOn PART-0001.",
     "claims": [
      {
       "claim": {
        "claim_id": "C1",
-       "claim_type": "relationship",
+       "claim_type": "collection",
        "subject": "PART-0004",
        "predicate": "med:dependsOn",
-       "object": "PART-0005",
-       "basis": "stated",
+       "object": [
+        "PART-0005",
+        "PART-0001"
+       ],
+       "basis": "any",
        "direction": "outgoing",
-       "scope": null,
+       "scope": "complete",
        "evidence_refs": [
-        "E2"
+        "E1"
        ],
        "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
       },
       "status": "supported",
-      "reason": "stated in the dataset",
+      "reason": "exactly the 2 outgoing med:dependsOn items of PART-0004",
       "evidence_used": [
-       "E2"
+       "E1"
       ],
       "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
-      "rendered": "Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005)."
+      "rendered": "The complete list: Collimator assembly (PART-0004) depends on Gantry bearing (PART-0005), Detector array (PART-0001)."
      },
      {
       "claim": {
@@ -101,13 +105,13 @@
     ],
     "citations": [
      {
-      "evidence_id": "E2",
-      "evidence_type": "fact",
+      "evidence_id": "E1",
+      "evidence_type": "listing",
       "source_entity": "PART-0004",
-      "summary": "PART-0004 med:dependsOn PART-0005 (asserted)",
+      "summary": "PART-0004 med:dependsOn outgoing: PART-0005, PART-0001 (complete)",
       "tool": "get_relationship",
-      "tool_call_id": "call-1",
-      "location": "result.outgoing[0]"
+      "tool_call_id": "route-1",
+      "location": "result.outgoing"
      },
      {
       "evidence_id": "E3",
@@ -115,7 +119,7 @@
       "source_entity": "PART-0004",
       "summary": "PART-0004 med:dependsOn PART-0001 (inferred by R1)",
       "tool": "get_relationship",
-      "tool_call_id": "call-1",
+      "tool_call_id": "route-1",
       "location": "result.outgoing[1]"
      }
     ],
@@ -172,23 +176,277 @@
        ],
        "how_to_read": "outgoing: 'id:Part/PART-0004 med:dependsOn X'"
       },
-      "tool_call_id": "call-1",
+      "tool_call_id": "route-1",
       "evidence_ids": [
        "E1",
        "E2",
        "E3"
-      ]
+      ],
+      "origin": "route"
      }
     ],
-    "steps": 2,
-    "grounded": true
+    "steps": 0,
+    "grounded": true,
+    "route": {
+     "name": "relationship",
+     "kind": "deterministic",
+     "reason": "one relationship in one direction"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "What does PART-0004 depend on?",
+     "requested": {
+      "intent": "relationship",
+      "shape": "list",
+      "predicate": "med:dependsOn",
+      "direction": "outgoing",
+      "target_class": null,
+      "sections": [],
+      "subject_ref": 0,
+      "pattern": "\\bdoes @E (?:\\w+ )?(?:depend|rely) (?:on|upon)\\b"
+     },
+     "references": [
+      {
+       "text": "PART-0004",
+       "kind": "id",
+       "status": "resolved",
+       "entity_id": "PART-0004",
+       "class_name": "Part",
+       "candidates": [],
+       "method": "exact_id",
+       "span": [
+        10,
+        19
+       ],
+       "note": null
+      }
+     ],
+     "ambiguities": []
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "core",
+       "reason": "the relationship and direction asked"
+      },
+      "C2": {
+       "category": "core",
+       "reason": "the relationship and direction asked"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "complete",
+     "asked": [
+      "outgoing med:dependsOn of PART-0004"
+     ],
+     "missing": []
+    },
+    "execution": {
+     "understanding_ms": 0.82,
+     "routing_ms": 0.31,
+     "verification_ms": 0.44,
+     "total_ms": 16.78,
+     "model_calls": 0,
+     "tool_calls": 1,
+     "cached_tool_calls": 0,
+     "tool_ms": 0.2,
+     "retrieval_ms": 0.0,
+     "source_queries": 0,
+     "source_connections": 0,
+     "candidate_claims": 2,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
+   }
+  },
+  {
+   "question": "What depends on PART-0004?",
+   "result": {
+    "response_status": "answered",
+    "answer": "The complete list of entities with the fact \"<entity> depends on Collimator assembly (PART-0004)\": Tube cooling pump (PART-0002), Patient table motor (PART-0006).",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "collection",
+       "subject": "PART-0004",
+       "predicate": "med:dependsOn",
+       "object": [
+        "PART-0002",
+        "PART-0006"
+       ],
+       "basis": "any",
+       "direction": "incoming",
+       "scope": "complete",
+       "evidence_refs": [
+        "E1"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exactly the 2 incoming med:dependsOn items of PART-0004",
+      "evidence_used": [
+       "E1"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "The complete list of entities with the fact \"<entity> depends on Collimator assembly (PART-0004)\": Tube cooling pump (PART-0002), Patient table motor (PART-0006)."
+     }
+    ],
+    "citations": [
+     {
+      "evidence_id": "E1",
+      "evidence_type": "listing",
+      "source_entity": "PART-0004",
+      "summary": "PART-0004 med:dependsOn incoming: PART-0002, PART-0006 (complete)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-1",
+      "location": "result.incoming"
+     }
+    ],
+    "verification_summary": {
+     "proposed": 1,
+     "supported": 1,
+     "withheld": 0,
+     "by_status": {
+      "supported": 1
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
+    "trace": [
+     {
+      "tool": "get_relationship",
+      "args": {
+       "class_name": "Part",
+       "entity_id": "PART-0004",
+       "predicate": "med:dependsOn",
+       "direction": "incoming"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:Part/PART-0004",
+       "predicate": "med:dependsOn",
+       "direction": "incoming",
+       "incoming": [
+        {
+         "fact": "id:Part/PART-0002 med:dependsOn id:Part/PART-0004",
+         "source": "asserted"
+        },
+        {
+         "fact": "id:Part/PART-0006 med:dependsOn id:Part/PART-0004",
+         "source": "asserted"
+        }
+       ],
+       "how_to_read": "incoming: 'X med:dependsOn id:Part/PART-0004'"
+      },
+      "tool_call_id": "route-1",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3"
+      ],
+      "origin": "route"
+     }
+    ],
+    "steps": 0,
+    "grounded": true,
+    "route": {
+     "name": "relationship",
+     "kind": "deterministic",
+     "reason": "one relationship in one direction"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "What depends on PART-0004?",
+     "requested": {
+      "intent": "relationship",
+      "shape": "list",
+      "predicate": "med:dependsOn",
+      "direction": "incoming",
+      "target_class": null,
+      "sections": [],
+      "subject_ref": 0,
+      "pattern": "\\b(?:depend|depends|rely|relies|dependent) (?:on|upon) @E"
+     },
+     "references": [
+      {
+       "text": "PART-0004",
+       "kind": "id",
+       "status": "resolved",
+       "entity_id": "PART-0004",
+       "class_name": "Part",
+       "candidates": [],
+       "method": "exact_id",
+       "span": [
+        16,
+        25
+       ],
+       "note": null
+      }
+     ],
+     "ambiguities": []
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "core",
+       "reason": "the relationship and direction asked"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "complete",
+     "asked": [
+      "incoming med:dependsOn of PART-0004"
+     ],
+     "missing": []
+    },
+    "execution": {
+     "understanding_ms": 0.24,
+     "routing_ms": 0.25,
+     "verification_ms": 0.39,
+     "total_ms": 4.02,
+     "model_calls": 0,
+     "tool_calls": 1,
+     "cached_tool_calls": 0,
+     "tool_ms": 0.18,
+     "retrieval_ms": 0.0,
+     "source_queries": 0,
+     "source_connections": 0,
+     "candidate_claims": 1,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
    }
   },
   {
    "question": "Is FSE-001 a Person?",
    "result": {
-    "response_status": "insufficient_evidence",
-    "answer": "I don't know. No statement in the draft answer could be verified, so none is shown.",
+    "response_status": "answered",
+    "answer": "Yes. Mateo Haddad (FSE-001) is a Person. Inferred by rule R3, subclass from: FSE-001 rdf:type med:FieldServiceEngineer.",
     "claims": [
      {
       "claim": {
@@ -197,20 +455,20 @@
        "subject": "FSE-001",
        "predicate": null,
        "object": "med:Person",
-       "basis": "stated",
+       "basis": "any",
        "direction": "outgoing",
        "scope": null,
        "evidence_refs": [
-        "E1"
+        "E36"
        ],
        "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
       },
-      "status": "contradicted",
-      "reason": "the dataset does not state this fact; it is inferred (R3)",
+      "status": "supported",
+      "reason": "inferred, re-derived under R3 from asserted premises",
       "evidence_used": [
        "E36"
       ],
-      "evidence_provenance": "resolved_by_verifier",
+      "evidence_provenance": "cited",
       "world": "closed",
       "proof": {
        "rule": "R3",
@@ -229,372 +487,30 @@
         ]
        ]
       },
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C2",
-       "claim_type": "collection",
-       "subject": "FSE-001",
-       "predicate": "med:assignedTo",
-       "object": [
-        "WO-0001",
-        "WO-0002",
-        "WO-0017",
-        "WO-0018",
-        "WO-0027",
-        "WO-0028",
-        "WO-0058",
-        "WO-0061",
-        "WO-0062",
-        "WO-0063",
-        "WO-0066"
-       ],
-       "basis": "any",
-       "direction": "outgoing",
-       "scope": "complete",
-       "evidence_refs": [
-        "E2"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "contradicted",
-      "reason": "not the complete outgoing med:assignedTo list of FSE-001: the listing does not have WO-0001, WO-0002, WO-0017, WO-0018, WO-0027, WO-0028, WO-0058, WO-0061, WO-0062, WO-0063, WO-0066",
-      "evidence_used": [
-       "E1"
-      ],
-      "evidence_provenance": "resolved_by_verifier",
-      "world": "closed",
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C3",
-       "claim_type": "relationship",
-       "subject": "FSE-001",
-       "predicate": "med:employs",
-       "object": "DEPT-001",
-       "basis": "inferred",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E3"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "contradicted",
-      "reason": "med:employs links a med:Department, but FSE-001 is a med:FieldServiceEngineer",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": "closed",
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C4",
-       "claim_type": "relationship",
-       "subject": "WO-0001",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E4"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E4) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C5",
-       "claim_type": "relationship",
-       "subject": "WO-0002",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E5"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E5) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C6",
-       "claim_type": "relationship",
-       "subject": "WO-0017",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E6"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E6) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C7",
-       "claim_type": "relationship",
-       "subject": "WO-0018",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E7"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E7) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C8",
-       "claim_type": "relationship",
-       "subject": "WO-0027",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E8"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E8) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C9",
-       "claim_type": "relationship",
-       "subject": "WO-0028",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E9"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E9) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C10",
-       "claim_type": "relationship",
-       "subject": "WO-0058",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E10"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E10) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C11",
-       "claim_type": "relationship",
-       "subject": "WO-0061",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E11"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E11) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C12",
-       "claim_type": "relationship",
-       "subject": "WO-0062",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E12"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E12) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C13",
-       "claim_type": "relationship",
-       "subject": "WO-0063",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E13"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E13) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C14",
-       "claim_type": "relationship",
-       "subject": "WO-0066",
-       "predicate": "med:assignedTo",
-       "object": "FSE-001",
-       "basis": "stated",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E14"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E14) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
-     },
-     {
-      "claim": {
-       "claim_id": "C15",
-       "claim_type": "relationship",
-       "subject": "DEPT-001",
-       "predicate": "med:employs",
-       "object": "FSE-001",
-       "basis": "inferred",
-       "direction": "outgoing",
-       "scope": null,
-       "evidence_refs": [
-        "E3"
-       ],
-       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
-      },
-      "status": "invalid_reference",
-      "reason": "the cited evidence (E3) does not support this claim",
-      "evidence_used": [],
-      "evidence_provenance": "none",
-      "world": null,
-      "proof": null,
-      "rendered": null
+      "rendered": "Mateo Haddad (FSE-001) is a Person. Inferred by rule R3, subclass from: FSE-001 rdf:type med:FieldServiceEngineer."
      }
     ],
-    "citations": [],
+    "citations": [
+     {
+      "evidence_id": "E36",
+      "evidence_type": "fact",
+      "source_entity": "FSE-001",
+      "summary": "FSE-001 rdf:type med:Person (inferred by R3)",
+      "tool": "reason_about",
+      "tool_call_id": "route-1",
+      "location": "result.facts_by_predicate.rdf:type.outgoing[2]"
+     }
+    ],
     "verification_summary": {
-     "proposed": 15,
-     "supported": 0,
-     "withheld": 15,
+     "proposed": 1,
+     "supported": 1,
+     "withheld": 0,
      "by_status": {
-      "contradicted": 3,
-      "invalid_reference": 12
+      "supported": 1
      },
      "verifier": "claim-verifier/1"
     },
     "limitations": [
-     "Withheld classification claim C1 about FSE-001: contradicted (the dataset does not state this fact; it is inferred (R3)).",
-     "Withheld collection claim C2 about FSE-001: contradicted (not the complete outgoing med:assignedTo list of FSE-001: the listing does not have WO-0001, WO-0002, WO-0017, WO-0018, WO-0027, WO-0028, WO-0058, WO-0061, WO-0062, WO-0063, WO-0066).",
-     "Withheld relationship claim C3 about FSE-001: contradicted (med:employs links a med:Department, but FSE-001 is a med:FieldServiceEngineer).",
-     "Withheld relationship claim C4 about WO-0001: invalid_reference (the cited evidence (E4) does not support this claim).",
-     "Withheld relationship claim C5 about WO-0002: invalid_reference (the cited evidence (E5) does not support this claim).",
-     "Withheld relationship claim C6 about WO-0017: invalid_reference (the cited evidence (E6) does not support this claim).",
-     "Withheld relationship claim C7 about WO-0018: invalid_reference (the cited evidence (E7) does not support this claim).",
-     "Withheld relationship claim C8 about WO-0027: invalid_reference (the cited evidence (E8) does not support this claim).",
-     "Withheld relationship claim C9 about WO-0028: invalid_reference (the cited evidence (E9) does not support this claim).",
-     "Withheld relationship claim C10 about WO-0058: invalid_reference (the cited evidence (E10) does not support this claim).",
-     "Withheld relationship claim C11 about WO-0061: invalid_reference (the cited evidence (E11) does not support this claim).",
-     "Withheld relationship claim C12 about WO-0062: invalid_reference (the cited evidence (E12) does not support this claim).",
-     "Withheld relationship claim C13 about WO-0063: invalid_reference (the cited evidence (E13) does not support this claim).",
-     "Withheld relationship claim C14 about WO-0066: invalid_reference (the cited evidence (E14) does not support this claim).",
-     "Withheld relationship claim C15 about DEPT-001: invalid_reference (the cited evidence (E3) does not support this claim).",
      "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
      "Document content is checked as exact quotation only; paraphrase is not verified."
     ],
@@ -820,7 +736,7 @@
         }
        }
       },
-      "tool_call_id": "call-1",
+      "tool_call_id": "route-1",
       "evidence_ids": [
        "E1",
        "E2",
@@ -882,11 +798,83 @@
        "E58",
        "E59",
        "E60"
-      ]
+      ],
+      "origin": "route"
      }
     ],
-    "steps": 3,
-    "grounded": true
+    "steps": 0,
+    "grounded": true,
+    "route": {
+     "name": "classification",
+     "kind": "deterministic",
+     "reason": "class membership"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "Is FSE-001 a Person?",
+     "requested": {
+      "intent": "classification",
+      "shape": "yes_no",
+      "predicate": null,
+      "direction": null,
+      "target_class": "Person",
+      "sections": [],
+      "subject_ref": 0,
+      "pattern": "is_a"
+     },
+     "references": [
+      {
+       "text": "FSE-001",
+       "kind": "id",
+       "status": "resolved",
+       "entity_id": "FSE-001",
+       "class_name": "FieldServiceEngineer",
+       "candidates": [],
+       "method": "exact_id",
+       "span": [
+        3,
+        10
+       ],
+       "note": null
+      }
+     ],
+     "ambiguities": []
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "core",
+       "reason": "the class asked about"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "complete",
+     "asked": [
+      "whether FSE-001 is a Person"
+     ],
+     "missing": []
+    },
+    "execution": {
+     "understanding_ms": 0.11,
+     "routing_ms": 0.47,
+     "verification_ms": 0.17,
+     "total_ms": 4.13,
+     "model_calls": 0,
+     "tool_calls": 1,
+     "cached_tool_calls": 0,
+     "tool_ms": 0.19,
+     "retrieval_ms": 0.0,
+     "source_queries": 0,
+     "source_connections": 0,
+     "candidate_claims": 1,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
    }
   },
   {
@@ -905,7 +893,9 @@
        "basis": "any",
        "direction": "outgoing",
        "scope": null,
-       "evidence_refs": [],
+       "evidence_refs": [
+        "E1"
+       ],
        "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
       },
       "status": "supported",
@@ -913,7 +903,7 @@
       "evidence_used": [
        "E1"
       ],
-      "evidence_provenance": "resolved_by_verifier",
+      "evidence_provenance": "cited",
       "world": "closed",
       "proof": null,
       "rendered": "SYS-999 was not found in the dataset."
@@ -926,7 +916,7 @@
       "source_entity": "SYS-999",
       "summary": "SYS-999 not found as ProductSystem",
       "tool": "get_entity",
-      "tool_call_id": "call-1",
+      "tool_call_id": "route-1",
       "location": "result.found"
      }
     ],
@@ -964,14 +954,1376 @@
        "class_name": "ProductSystem",
        "entity_id": "SYS-999"
       },
-      "tool_call_id": "call-1",
+      "tool_call_id": "route-1",
       "evidence_ids": [
        "E1"
-      ]
+      ],
+      "origin": "route"
      }
     ],
-    "steps": 2,
-    "grounded": true
+    "steps": 0,
+    "grounded": true,
+    "route": {
+     "name": "not_found",
+     "kind": "deterministic",
+     "reason": "the ID is not in the dataset"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "Tell me about SYS-999",
+     "requested": {
+      "intent": "lookup",
+      "shape": "record",
+      "predicate": null,
+      "direction": null,
+      "target_class": null,
+      "sections": [],
+      "subject_ref": 0,
+      "pattern": "lookup"
+     },
+     "references": [
+      {
+       "text": "SYS-999",
+       "kind": "id",
+       "status": "not_found",
+       "entity_id": "SYS-999",
+       "class_name": "ProductSystem",
+       "candidates": [],
+       "method": "exact_id",
+       "span": [
+        14,
+        21
+       ],
+       "note": "SYS-999 is not an ID in the dataset"
+      }
+     ],
+     "ambiguities": [
+      "'SYS-999': SYS-999 is not an ID in the dataset"
+     ]
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "core",
+       "reason": "the ID the question named"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "complete",
+     "asked": [
+      "whether the entity exists"
+     ],
+     "missing": []
+    },
+    "execution": {
+     "understanding_ms": 0.71,
+     "routing_ms": 1.96,
+     "verification_ms": 0.05,
+     "total_ms": 5.69,
+     "model_calls": 0,
+     "tool_calls": 1,
+     "cached_tool_calls": 0,
+     "tool_ms": 1.91,
+     "retrieval_ms": 0.0,
+     "source_queries": 1,
+     "source_connections": 1,
+     "candidate_claims": 1,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
+   }
+  },
+  {
+   "question": "Our CT scanner shows a tube overheating warning. How do I fix it?",
+   "result": {
+    "response_status": "partially_answered",
+    "answer": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\" Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\" No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016).",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "quotation",
+       "subject": "KA-016",
+       "predicate": "Symptom",
+       "object": "Tube overheating warning.",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E2"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exact text of KA-016 Symptom",
+      "evidence_used": [
+       "E2"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Symptom\", says: \"Tube overheating warning.\""
+     },
+     {
+      "claim": {
+       "claim_id": "C2",
+       "claim_type": "quotation",
+       "subject": "KA-016",
+       "predicate": "Checks",
+       "object": "Check the coolant flow indicator; Inspect the pump inlet for blockage.",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E24"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exact text of KA-016 Checks",
+      "evidence_used": [
+       "E24"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2 (KA-016), section \"Checks\", says: \"Check the coolant flow indicator; Inspect the pump inlet for blockage.\""
+     },
+     {
+      "claim": {
+       "claim_id": "C3",
+       "claim_type": "no_section",
+       "subject": "PART-0002",
+       "predicate": "Resolution",
+       "object": null,
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E16",
+        "E19",
+        "E36",
+        "E28"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "no Resolution section for PART-0002: 2 document(s) checked",
+      "evidence_used": [
+       "E16",
+       "E19",
+       "E36",
+       "E28"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "No article or procedure for Tube cooling pump (PART-0002) has a \"Resolution\" section (checked: KA-003, KA-016)."
+     }
+    ],
+    "citations": [
+     {
+      "evidence_id": "E2",
+      "evidence_type": "document_section",
+      "source_entity": "KA-016",
+      "summary": "KA-016 Symptom: Tube overheating warning.",
+      "tool": "search_knowledge",
+      "tool_call_id": "route-1",
+      "location": "result.results[0].sections[0]"
+     },
+     {
+      "evidence_id": "E24",
+      "evidence_type": "document_section",
+      "source_entity": "KA-016",
+      "summary": "KA-016 Checks: Check the coolant flow indicator; Inspect the pump inlet for blockage.",
+      "tool": "get_entity",
+      "tool_call_id": "route-4",
+      "location": "result.entity.body_text#Checks"
+     },
+     {
+      "evidence_id": "E16",
+      "evidence_type": "listing",
+      "source_entity": "PART-0002",
+      "summary": "PART-0002 med:documents incoming: KA-003, KA-016 (complete)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-2",
+      "location": "result.incoming"
+     },
+     {
+      "evidence_id": "E19",
+      "evidence_type": "listing",
+      "source_entity": "PART-0002",
+      "summary": "PART-0002 med:appliesTo incoming: none (complete)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-3",
+      "location": "result.incoming_note"
+     },
+     {
+      "evidence_id": "E36",
+      "evidence_type": "document_outline",
+      "source_entity": "KA-003",
+      "summary": "KA-003 sections: Applies to, Symptom, Likely cause, Checks",
+      "tool": "get_entity",
+      "tool_call_id": "route-5",
+      "location": "result.entity.body_text"
+     },
+     {
+      "evidence_id": "E28",
+      "evidence_type": "document_outline",
+      "source_entity": "KA-016",
+      "summary": "KA-016 sections: Applies to, Symptom, Likely cause, Checks, Revision note",
+      "tool": "get_entity",
+      "tool_call_id": "route-4",
+      "location": "result.entity.body_text"
+     }
+    ],
+    "verification_summary": {
+     "proposed": 3,
+     "supported": 3,
+     "withheld": 0,
+     "by_status": {
+      "supported": 3
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "The documents give no Resolution for PART-0002.",
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
+    "trace": [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "query": "Our shows a tube overheating warning. How do I fix it?",
+       "entity_id": "SYS-001",
+       "document_types": null,
+       "include_superseded": false,
+       "limit": 3
+      },
+      "result": {
+       "query": "Our shows a tube overheating warning. How do I fix it?",
+       "scope": {
+        "entity_id": "SYS-001",
+        "document_types": null,
+        "include_superseded": false,
+        "documents_in_scope": 8
+       },
+       "results": [
+        {
+         "doc": "KA-016",
+         "class": "KnowledgeArticle",
+         "title": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2",
+         "score": 11.6989,
+         "version": {
+          "current": true,
+          "superseded_by": [],
+          "supersedes": [
+           "KA-003"
+          ],
+          "published_on": "2026-03-30"
+         },
+         "about": [
+          {
+           "predicate": "med:documents",
+           "id": "PART-0002"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Symptom",
+           "text": "Tube overheating warning.",
+           "score": 11.6989,
+           "matched_terms": [
+            "tube",
+            "overheat",
+            "warn"
+           ],
+           "fingerprint": "8e9d795790a08388dbf80bb9abe1cf8da737d476d4d559abdc5c20710bd5f5a3"
+          },
+          {
+           "section": "Likely cause",
+           "text": "Reduced coolant flow from the tube cooling pump.",
+           "score": 3.1632,
+           "matched_terms": [
+            "tube"
+           ],
+           "fingerprint": "b6dc1247a0500a9aea4e20730363ae3a5957d42c55473d0b2a32370d117dd6b7"
+          },
+          {
+           "section": "Applies to",
+           "text": "tube cooling pump on CT Scanner Model CX-64.",
+           "score": 3.054,
+           "matched_terms": [
+            "tube"
+           ],
+           "fingerprint": "7cc82f6c88cb688d54b91b3cfc05784217d4d9ee192e80d07dd99a8d325b1d3c"
+          }
+         ]
+        },
+        {
+         "doc": "PROC-012",
+         "class": "ServiceProcedure",
+         "title": "Inspect x-ray tube on CT Scanner Model CX-64",
+         "score": 3.2208,
+         "version": {
+          "current": true,
+          "superseded_by": [],
+          "supersedes": [],
+          "published_on": null
+         },
+         "about": [
+          {
+           "predicate": "med:appliesTo",
+           "id": "PART-0003"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Applies to",
+           "text": "x-ray tube on CT Scanner Model CX-64.",
+           "score": 3.2208,
+           "matched_terms": [
+            "tube"
+           ],
+           "fingerprint": "3123f2505d526fbbd0ed7cceca6fcc6526a5a96e5b6ea5067959adfa6acb8649"
+          },
+          {
+           "section": "Resolution",
+           "text": "Replace the tube when the phantom scan stays outside the reference band.",
+           "score": 3.2208,
+           "matched_terms": [
+            "tube"
+           ],
+           "fingerprint": "e14fbb2b732ba187f87364a52c0cad2a62d17c74cd56c2d3b27e359a37694979"
+          },
+          {
+           "section": "Checks",
+           "text": "Review the tube usage counter; Run the image quality phantom scan.",
+           "score": 3.1632,
+           "matched_terms": [
+            "tube"
+           ],
+           "fingerprint": "6fe660eec3279659e3cabcf18e1038388b646310c41ce3cce530913c8d7a2d7e"
+          }
+         ]
+        },
+        {
+         "doc": "KA-025",
+         "class": "KnowledgeArticle",
+         "title": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4",
+         "score": 1.5233,
+         "version": {
+          "current": true,
+          "superseded_by": [],
+          "supersedes": [
+           "KA-014"
+          ],
+          "published_on": "2026-10-21"
+         },
+         "about": [
+          {
+           "predicate": "med:documents",
+           "id": "PART-0005"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Symptom",
+           "text": "Gantry rotation noise.",
+           "score": 1.5233,
+           "matched_terms": [
+            "fix"
+           ],
+           "fingerprint": "3fe5771126b134ffd2cecc3da1169513d5c507b6d1fcc47b53c80463ec4a67e8"
+          },
+          {
+           "section": "Revision note",
+           "text": "Revision 4 is the current version.",
+           "score": 1.4815,
+           "matched_terms": [
+            "fix"
+           ],
+           "fingerprint": "4dc03d1adeb2073cbf0e5c0bd802f2469560510815d081e3e9190ba9ba704b68"
+          },
+          {
+           "section": "Resolution",
+           "text": "Replace the bearing and repeat the rotation test.",
+           "score": 1.4419,
+           "matched_terms": [
+            "fix"
+           ],
+           "fingerprint": "588517910452066225a1242e2840bf9a6c8cafb47dfd47e28340e2aba5d13144"
+          }
+         ]
+        }
+       ],
+       "total_documents_matched": 3,
+       "truncated": 0,
+       "index": "bm25-sections/1",
+       "dataset": {
+        "version": "v1",
+        "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+       },
+       "note": "score ranks word overlap only; it is not evidence that a section answers the question"
+      },
+      "tool_call_id": "route-1",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3",
+       "E4",
+       "E5",
+       "E6",
+       "E7",
+       "E8",
+       "E9",
+       "E10",
+       "E11",
+       "E12",
+       "E13",
+       "E14",
+       "E15"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_relationship",
+      "args": {
+       "class_name": "Part",
+       "entity_id": "PART-0002",
+       "predicate": "med:documents",
+       "direction": "incoming"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:Part/PART-0002",
+       "predicate": "med:documents",
+       "direction": "incoming",
+       "incoming": [
+        {
+         "fact": "id:KnowledgeArticle/KA-003 med:documents id:Part/PART-0002",
+         "source": "asserted"
+        },
+        {
+         "fact": "id:KnowledgeArticle/KA-016 med:documents id:Part/PART-0002",
+         "source": "asserted"
+        }
+       ],
+       "how_to_read": "incoming: 'X med:documents id:Part/PART-0002'"
+      },
+      "tool_call_id": "route-2",
+      "evidence_ids": [
+       "E16",
+       "E17",
+       "E18"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_relationship",
+      "args": {
+       "class_name": "Part",
+       "entity_id": "PART-0002",
+       "predicate": "med:appliesTo",
+       "direction": "incoming"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:Part/PART-0002",
+       "predicate": "med:appliesTo",
+       "direction": "incoming",
+       "incoming_note": "id:Part/PART-0002 has NO incoming med:appliesTo facts ('X med:appliesTo id:Part/PART-0002').",
+       "how_to_read": "incoming: 'X med:appliesTo id:Part/PART-0002'"
+      },
+      "tool_call_id": "route-3",
+      "evidence_ids": [
+       "E19"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_entity",
+      "args": {
+       "class_name": "KnowledgeArticle",
+       "entity_id": "KA-016"
+      },
+      "result": {
+       "found": true,
+       "entity": {
+        "id": "KA-016",
+        "class": "KnowledgeArticle",
+        "article_id": "KA-016",
+        "title": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64), revision 2",
+        "body_text": "Applies to: tube cooling pump on CT Scanner Model CX-64. Symptom: Tube overheating warning. Likely cause: Reduced coolant flow from the tube cooling pump. Checks: Check the coolant flow indicator; Inspect the pump inlet for blockage. Revision note: Revision 2 adds the pump inlet inspection.",
+        "published_on": "2026-03-30"
+       },
+       "relationships": [
+        "outgoing med:documents Part PART-0002",
+        "outgoing med:supersedes KnowledgeArticle KA-003"
+       ]
+      },
+      "tool_call_id": "route-4",
+      "evidence_ids": [
+       "E20",
+       "E21",
+       "E22",
+       "E23",
+       "E24",
+       "E25",
+       "E26",
+       "E27",
+       "E28"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_entity",
+      "args": {
+       "class_name": "KnowledgeArticle",
+       "entity_id": "KA-003"
+      },
+      "result": {
+       "found": true,
+       "entity": {
+        "id": "KA-003",
+        "class": "KnowledgeArticle",
+        "article_id": "KA-003",
+        "title": "Diagnostic checklist for tube cooling pump (CT Scanner Model CX-64)",
+        "body_text": "Applies to: tube cooling pump on CT Scanner Model CX-64. Symptom: Tube overheating warning. Likely cause: Reduced coolant flow from the tube cooling pump. Checks: Check the coolant flow indicator; Inspect the pump inlet for blockage.",
+        "published_on": "2025-03-07"
+       },
+       "relationships": [
+        "outgoing med:documents Part PART-0002",
+        "incoming med:supersedes KnowledgeArticle KA-016"
+       ]
+      },
+      "tool_call_id": "route-5",
+      "evidence_ids": [
+       "E29",
+       "E30",
+       "E31",
+       "E32",
+       "E33",
+       "E34",
+       "E35",
+       "E36"
+      ],
+      "origin": "route"
+     }
+    ],
+    "steps": 0,
+    "grounded": true,
+    "route": {
+     "name": "documents",
+     "kind": "deterministic",
+     "reason": "a documented symptom matched, then its part's documents"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "Our CT scanner shows a tube overheating warning. How do I fix it?",
+     "requested": {
+      "intent": "document",
+      "shape": "procedure",
+      "predicate": null,
+      "direction": null,
+      "target_class": null,
+      "sections": [
+       "Resolution",
+       "Checks"
+      ],
+      "subject_ref": 1,
+      "pattern": "document"
+     },
+     "references": [
+      {
+       "text": "CT scanner",
+       "kind": "system",
+       "status": "resolved",
+       "entity_id": "SYS-001",
+       "class_name": "ProductSystem",
+       "candidates": [
+        "SYS-001"
+       ],
+       "method": "device_type",
+       "span": [
+        4,
+        14
+       ],
+       "note": null
+      },
+      {
+       "text": "Tube cooling pump, X-ray tube",
+       "kind": "part",
+       "status": "ambiguous",
+       "entity_id": null,
+       "class_name": "Part",
+       "candidates": [
+        "PART-0002",
+        "PART-0003"
+       ],
+       "method": "part_word",
+       "span": null,
+       "note": "candidates on one system"
+      }
+     ],
+     "ambiguities": [
+      "'Tube cooling pump, X-ray tube' matches 2 entities: PART-0002, PART-0003"
+     ]
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "supporting",
+       "reason": "the Symptom section of a document about the entity"
+      },
+      "C2": {
+       "category": "core",
+       "reason": "a document section about the entity asked about"
+      },
+      "C3": {
+       "category": "core",
+       "reason": "a document section about the entity asked about"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "partial",
+     "asked": [
+      "Resolution for PART-0002"
+     ],
+     "answered": [
+      "Checks"
+     ],
+     "missing": [
+      "Resolution"
+     ],
+     "unavailable": [
+      "no document about PART-0002 has a Resolution section"
+     ]
+    },
+    "execution": {
+     "understanding_ms": 0.17,
+     "routing_ms": 2.68,
+     "verification_ms": 2.24,
+     "total_ms": 8.01,
+     "model_calls": 0,
+     "tool_calls": 5,
+     "cached_tool_calls": 0,
+     "tool_ms": 2.34,
+     "retrieval_ms": 1.84,
+     "source_queries": 4,
+     "source_connections": 2,
+     "candidate_claims": 3,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
+   }
+  },
+  {
+   "question": "Is the interim gantry speed limit on the CX-64 still in place?",
+   "result": {
+    "response_status": "answered",
+    "answer": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001). Inferred by rule R1, transitive from: KA-025 med:supersedes KA-014; KA-014 med:supersedes KA-008; KA-008 med:supersedes KA-001. Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15). Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\"",
+    "claims": [
+     {
+      "claim": {
+       "claim_id": "C1",
+       "claim_type": "quotation",
+       "subject": "KA-001",
+       "predicate": "Revision note",
+       "object": "Interim workaround: limit gantry rotation speed until the bearing is replaced.",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E2"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exact text of KA-001 Revision note. A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15).",
+      "evidence_used": [
+       "E2"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001), section \"Revision note\", says: \"Interim workaround: limit gantry rotation speed until the bearing is replaced.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15)."
+     },
+     {
+      "claim": {
+       "claim_id": "C2",
+       "claim_type": "relationship",
+       "subject": "KA-025",
+       "predicate": "med:supersedes",
+       "object": "KA-001",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E29"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "inferred, re-derived under R1 from asserted premises",
+      "evidence_used": [
+       "E29"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": {
+       "rule": "R1",
+       "premises": [
+        [
+         "KA-025",
+         "med:supersedes",
+         "KA-014"
+        ],
+        [
+         "KA-014",
+         "med:supersedes",
+         "KA-008"
+        ],
+        [
+         "KA-008",
+         "med:supersedes",
+         "KA-001"
+        ]
+       ],
+       "axioms": [
+        [
+         "med:supersedes",
+         "rdf:type",
+         "owl:TransitiveProperty"
+        ]
+       ]
+      },
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025) supersedes Field fix for gantry bearing (CT Scanner Model CX-64) (KA-001). Inferred by rule R1, transitive from: KA-025 med:supersedes KA-014; KA-014 med:supersedes KA-008; KA-008 med:supersedes KA-001."
+     },
+     {
+      "claim": {
+       "claim_id": "C3",
+       "claim_type": "quotation",
+       "subject": "KA-014",
+       "predicate": "Revision note",
+       "object": "Revision 3 removes the interim speed limit; replace the bearing instead.",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E7"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exact text of KA-014 Revision note. A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15).",
+      "evidence_used": [
+       "E7"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 3 (KA-014), section \"Revision note\", says: \"Revision 3 removes the interim speed limit; replace the bearing instead.\" A revision note states what a revision changed; whether the change appears in the document text is not checked (finding F-15)."
+     },
+     {
+      "claim": {
+       "claim_id": "C4",
+       "claim_type": "quotation",
+       "subject": "KA-025",
+       "predicate": "Resolution",
+       "object": "Replace the bearing and repeat the rotation test.",
+       "basis": "any",
+       "direction": "outgoing",
+       "scope": null,
+       "evidence_refs": [
+        "E34"
+       ],
+       "dataset_identity": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+      },
+      "status": "supported",
+      "reason": "exact text of KA-025 Resolution",
+      "evidence_used": [
+       "E34"
+      ],
+      "evidence_provenance": "cited",
+      "world": "closed",
+      "proof": null,
+      "rendered": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4 (KA-025), section \"Resolution\", says: \"Replace the bearing and repeat the rotation test.\""
+     }
+    ],
+    "citations": [
+     {
+      "evidence_id": "E2",
+      "evidence_type": "document_section",
+      "source_entity": "KA-001",
+      "summary": "KA-001 Revision note: Interim workaround: limit gantry rotation speed until the bearing is replaced.",
+      "tool": "search_knowledge",
+      "tool_call_id": "route-1",
+      "location": "result.results[0].sections[0]"
+     },
+     {
+      "evidence_id": "E29",
+      "evidence_type": "fact",
+      "source_entity": "KA-025",
+      "summary": "KA-025 med:supersedes KA-001 (inferred by R1)",
+      "tool": "get_relationship",
+      "tool_call_id": "route-2",
+      "location": "result.incoming[2]"
+     },
+     {
+      "evidence_id": "E7",
+      "evidence_type": "document_section",
+      "source_entity": "KA-014",
+      "summary": "KA-014 Revision note: Revision 3 removes the interim speed limit; replace the bearing instead.",
+      "tool": "search_knowledge",
+      "tool_call_id": "route-1",
+      "location": "result.results[1].sections[0]"
+     },
+     {
+      "evidence_id": "E34",
+      "evidence_type": "document_section",
+      "source_entity": "KA-025",
+      "summary": "KA-025 Resolution: Replace the bearing and repeat the rotation test.",
+      "tool": "get_entity",
+      "tool_call_id": "route-3",
+      "location": "result.entity.body_text#Resolution"
+     }
+    ],
+    "verification_summary": {
+     "proposed": 4,
+     "supported": 4,
+     "withheld": 0,
+     "by_status": {
+      "supported": 4
+     },
+     "verifier": "claim-verifier/1"
+    },
+    "limitations": [
+     "Checked against tool results from this request and dataset v1 (44b905ca8735) by claim-verifier/1.",
+     "Document content is checked as exact quotation only; paraphrase is not verified."
+    ],
+    "dataset_identity": {
+     "id": "medgraph-synthetic-field-service",
+     "version": "v1",
+     "seed": 42,
+     "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff",
+     "graph_fingerprint": "0809864c8a229873f857cab4b2e1f3028c41dd477166da6900d131a9b47997a7",
+     "ontology_fingerprint": "fad3bfecc81d2cc5219ce353b2fb546abb3e8278de0917b2bc794a2239cccde6",
+     "reasoner_profile": "medgraph-reasoner/1: R1 transitive, R2 inverse, R3 subclass; one pass over asserted triples"
+    },
+    "trace": [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "query": "Is the interim gantry speed limit on the still in place?",
+       "entity_id": "PART-0005",
+       "document_types": null,
+       "include_superseded": true,
+       "limit": 5
+      },
+      "result": {
+       "query": "Is the interim gantry speed limit on the still in place?",
+       "scope": {
+        "entity_id": "PART-0005",
+        "document_types": null,
+        "include_superseded": true,
+        "documents_in_scope": 6
+       },
+       "results": [
+        {
+         "doc": "KA-001",
+         "class": "KnowledgeArticle",
+         "title": "Field fix for gantry bearing (CT Scanner Model CX-64)",
+         "score": 13.5662,
+         "version": {
+          "current": false,
+          "superseded_by": [
+           "KA-008"
+          ],
+          "supersedes": [],
+          "published_on": "2025-01-25"
+         },
+         "about": [
+          {
+           "predicate": "med:documents",
+           "id": "PART-0005"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Revision note",
+           "text": "Interim workaround: limit gantry rotation speed until the bearing is replaced.",
+           "score": 13.5662,
+           "matched_terms": [
+            "interim",
+            "gantry",
+            "speed",
+            "limit"
+           ],
+           "fingerprint": "261b982ec38ec9e1a4ee2ee6d10181272f9953699f7d962c5cb16c5ffc4ae5fe"
+          },
+          {
+           "section": "Symptom",
+           "text": "Gantry rotation noise.",
+           "score": 2.4625,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "5f1c6c348e69b17d6a8d8f153de1e6088f57e11c645d3261a34c756d42026252"
+          },
+          {
+           "section": "Applies to",
+           "text": "gantry bearing on CT Scanner Model CX-64.",
+           "score": 2.2799,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "0fa88696f8cedb035fd0937d30f9f4dca55c4b86754a75d584692e07798a74a6"
+          }
+         ]
+        },
+        {
+         "doc": "KA-014",
+         "class": "KnowledgeArticle",
+         "title": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 3",
+         "score": 11.9916,
+         "version": {
+          "current": false,
+          "superseded_by": [
+           "KA-025"
+          ],
+          "supersedes": [
+           "KA-008"
+          ],
+          "published_on": "2026-02-15"
+         },
+         "about": [
+          {
+           "predicate": "med:documents",
+           "id": "PART-0005"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Revision note",
+           "text": "Revision 3 removes the interim speed limit; replace the bearing instead.",
+           "score": 11.9916,
+           "matched_terms": [
+            "interim",
+            "gantry",
+            "speed",
+            "limit"
+           ],
+           "fingerprint": "d894ec6528cb8c0a1da2553a08119b8edfe023a26cdb59dfd785652b4a7b810c"
+          },
+          {
+           "section": "Symptom",
+           "text": "Gantry rotation noise.",
+           "score": 2.3677,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "c34e939c734bb6cd442470371f9ece167bbed683dfa8537fee64859679c93811"
+          },
+          {
+           "section": "Applies to",
+           "text": "gantry bearing on CT Scanner Model CX-64.",
+           "score": 2.1984,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "72cf586def7d3dcea58cdb31164dda1daa8c8c90eaaa057cd30d568a079fd8ec"
+          }
+         ]
+        },
+        {
+         "doc": "PROC-005",
+         "class": "ServiceProcedure",
+         "title": "Replace gantry bearing on CT Scanner Model CX-64",
+         "score": 4.758,
+         "version": {
+          "current": true,
+          "superseded_by": [],
+          "supersedes": [],
+          "published_on": null
+         },
+         "about": [
+          {
+           "predicate": "med:appliesTo",
+           "id": "PART-0005"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Checks",
+           "text": "Listen for grinding during a slow rotation test; Check the rotation log for speed warnings.",
+           "score": 4.758,
+           "matched_terms": [
+            "gantry",
+            "speed"
+           ],
+           "fingerprint": "c037eee6ba91d7a8c35183a45117bc1ad7a4a11106a4b53f6661a031ddf97d7c"
+          },
+          {
+           "section": "Purpose",
+           "text": "replace the gantry bearing when the symptom is: gantry rotation noise.",
+           "score": 2.6566,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "42e799deb9eb3aeefba9a6ec5aee7ab0d46b625eb9192d9d14fa314c0dc159cd"
+          },
+          {
+           "section": "Applies to",
+           "text": "gantry bearing on CT Scanner Model CX-64.",
+           "score": 2.3229,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "d6ca26e1a4840466ba71cc26f69b40827e74795e76adccac56e8bd02ab0c5ca0"
+          }
+         ]
+        },
+        {
+         "doc": "PROC-011",
+         "class": "ServiceProcedure",
+         "title": "Inspect gantry bearing on CT Scanner Model CX-64",
+         "score": 4.758,
+         "version": {
+          "current": true,
+          "superseded_by": [],
+          "supersedes": [],
+          "published_on": null
+         },
+         "about": [
+          {
+           "predicate": "med:appliesTo",
+           "id": "PART-0005"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Checks",
+           "text": "Listen for grinding during a slow rotation test; Check the rotation log for speed warnings.",
+           "score": 4.758,
+           "matched_terms": [
+            "gantry",
+            "speed"
+           ],
+           "fingerprint": "8aec1bd63757b2c69151bc3365721b28fcd4e7ab50aacc9afebf6644ac92afe2"
+          },
+          {
+           "section": "Purpose",
+           "text": "inspect the gantry bearing when the symptom is: gantry rotation noise.",
+           "score": 2.6566,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "83f278cd30a4ff8fe7244d13784fc5b7a4a5a8177b620c950834cb4dbd5a4086"
+          },
+          {
+           "section": "Applies to",
+           "text": "gantry bearing on CT Scanner Model CX-64.",
+           "score": 2.3229,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "1dd4cd5c133f91bd1dacab9aadcde7e990803a0f88014c50cda1acfa092781f1"
+          }
+         ]
+        },
+        {
+         "doc": "KA-008",
+         "class": "KnowledgeArticle",
+         "title": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 2",
+         "score": 2.3677,
+         "version": {
+          "current": false,
+          "superseded_by": [
+           "KA-014"
+          ],
+          "supersedes": [
+           "KA-001"
+          ],
+          "published_on": "2025-07-08"
+         },
+         "about": [
+          {
+           "predicate": "med:documents",
+           "id": "PART-0005"
+          }
+         ],
+         "sections": [
+          {
+           "section": "Symptom",
+           "text": "Gantry rotation noise.",
+           "score": 2.3677,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "365709cbac7cad27c91f06bc3ed81fb8a3b6ba59c667fb9bdac36b5b55d9c7b4"
+          },
+          {
+           "section": "Applies to",
+           "text": "gantry bearing on CT Scanner Model CX-64.",
+           "score": 2.1984,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "33d330fa18f64eb6b192cd9af0a5b0a475a9be1314f576181bbafdbf087b3bac"
+          },
+          {
+           "section": "Resolution",
+           "text": "Replace the bearing and repeat the rotation test.",
+           "score": 1.6422,
+           "matched_terms": [
+            "gantry"
+           ],
+           "fingerprint": "41762ef2853ee56b41eb1de094c20dd12b5e7a9f701279d10ec51fee915f6a59"
+          }
+         ]
+        }
+       ],
+       "total_documents_matched": 6,
+       "truncated": 1,
+       "index": "bm25-sections/1",
+       "dataset": {
+        "version": "v1",
+        "fingerprint": "44b905ca8735498e82c74f5d047923f5e985c030bf9fc93caf4a6fb6277be5ff"
+       },
+       "note": "score ranks word overlap only; it is not evidence that a section answers the question"
+      },
+      "tool_call_id": "route-1",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3",
+       "E4",
+       "E5",
+       "E6",
+       "E7",
+       "E8",
+       "E9",
+       "E10",
+       "E11",
+       "E12",
+       "E13",
+       "E14",
+       "E15",
+       "E16",
+       "E17",
+       "E18",
+       "E19",
+       "E20",
+       "E21",
+       "E22",
+       "E23",
+       "E24",
+       "E25"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_relationship",
+      "args": {
+       "class_name": "KnowledgeArticle",
+       "entity_id": "KA-001",
+       "predicate": "med:supersedes",
+       "direction": "incoming"
+      },
+      "result": {
+       "found": true,
+       "entity": "id:KnowledgeArticle/KA-001",
+       "predicate": "med:supersedes",
+       "direction": "incoming",
+       "incoming": [
+        {
+         "fact": "id:KnowledgeArticle/KA-008 med:supersedes id:KnowledgeArticle/KA-001",
+         "source": "asserted"
+        },
+        {
+         "fact": "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-001",
+         "source": "inferred",
+         "rule": "R1",
+         "from": [
+          "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-008",
+          "id:KnowledgeArticle/KA-008 med:supersedes id:KnowledgeArticle/KA-001"
+         ]
+        },
+        {
+         "fact": "id:KnowledgeArticle/KA-025 med:supersedes id:KnowledgeArticle/KA-001",
+         "source": "inferred",
+         "rule": "R1",
+         "from": [
+          "id:KnowledgeArticle/KA-025 med:supersedes id:KnowledgeArticle/KA-014",
+          "id:KnowledgeArticle/KA-014 med:supersedes id:KnowledgeArticle/KA-008",
+          "id:KnowledgeArticle/KA-008 med:supersedes id:KnowledgeArticle/KA-001"
+         ]
+        }
+       ],
+       "how_to_read": "incoming: 'X med:supersedes id:KnowledgeArticle/KA-001'"
+      },
+      "tool_call_id": "route-2",
+      "evidence_ids": [
+       "E26",
+       "E27",
+       "E28",
+       "E29"
+      ],
+      "origin": "route"
+     },
+     {
+      "tool": "get_entity",
+      "args": {
+       "class_name": "KnowledgeArticle",
+       "entity_id": "KA-025"
+      },
+      "result": {
+       "found": true,
+       "entity": {
+        "id": "KA-025",
+        "class": "KnowledgeArticle",
+        "article_id": "KA-025",
+        "title": "Field fix for gantry bearing (CT Scanner Model CX-64), revision 4",
+        "body_text": "Applies to: gantry bearing on CT Scanner Model CX-64. Symptom: Gantry rotation noise. Likely cause: Bearing race wear causing uneven rotation. Resolution: Replace the bearing and repeat the rotation test. Revision note: Revision 4 is the current version.",
+        "published_on": "2026-10-21"
+       },
+       "relationships": [
+        "outgoing med:documents Part PART-0005",
+        "outgoing med:supersedes KnowledgeArticle KA-014"
+       ]
+      },
+      "tool_call_id": "route-3",
+      "evidence_ids": [
+       "E30",
+       "E31",
+       "E32",
+       "E33",
+       "E34",
+       "E35",
+       "E36",
+       "E37",
+       "E38"
+      ],
+      "origin": "route"
+     }
+    ],
+    "steps": 0,
+    "grounded": true,
+    "route": {
+     "name": "versions",
+     "kind": "deterministic",
+     "reason": "the matching passage, its revision status and the current revision"
+    },
+    "question": {
+     "version": "question-spec/1",
+     "text": "Is the interim gantry speed limit on the CX-64 still in place?",
+     "requested": {
+      "intent": "versions",
+      "shape": "versions",
+      "predicate": null,
+      "direction": null,
+      "target_class": null,
+      "sections": [],
+      "subject_ref": 1,
+      "pattern": "versions"
+     },
+     "references": [
+      {
+       "text": "CX-64",
+       "kind": "system",
+       "status": "resolved",
+       "entity_id": "SYS-001",
+       "class_name": "ProductSystem",
+       "candidates": [],
+       "method": "model_code",
+       "span": [
+        41,
+        46
+       ],
+       "note": null
+      },
+      {
+       "text": "Gantry bearing",
+       "kind": "part",
+       "status": "resolved",
+       "entity_id": "PART-0005",
+       "class_name": "Part",
+       "candidates": [],
+       "method": "part_word",
+       "span": null,
+       "note": null
+      }
+     ],
+     "ambiguities": []
+    },
+    "relevance": {
+     "version": "relevance/1",
+     "status": "relevant",
+     "claims": {
+      "C1": {
+       "category": "core",
+       "reason": "a document section about the entity asked about"
+      },
+      "C2": {
+       "category": "supporting",
+       "reason": "the revision history of a document about the entity"
+      },
+      "C3": {
+       "category": "core",
+       "reason": "a document section about the entity asked about"
+      },
+      "C4": {
+       "category": "core",
+       "reason": "a document section about the entity asked about"
+      }
+     },
+     "off_question": [],
+     "scope": "structural: entities, predicates, directions, classes and sections only"
+    },
+    "completeness": {
+     "status": "complete",
+     "asked": [
+      "whether the passage is current"
+     ],
+     "missing": []
+    },
+    "execution": {
+     "understanding_ms": 0.18,
+     "routing_ms": 19.62,
+     "verification_ms": 2.27,
+     "total_ms": 25.31,
+     "model_calls": 0,
+     "tool_calls": 3,
+     "cached_tool_calls": 0,
+     "tool_ms": 0.38,
+     "retrieval_ms": 0.08,
+     "source_queries": 2,
+     "source_connections": 1,
+     "candidate_claims": 4,
+     "deadline_s": 55.0,
+     "deadline_reached": false
+    }
    }
   }
  ]

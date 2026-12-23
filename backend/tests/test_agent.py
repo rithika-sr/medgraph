@@ -45,7 +45,7 @@ NOT_FOUND = re.compile(
 def test_tool_registry_exposes_valid_openai_schemas_and_forbids_extra_keys():
     schemas = openai_tool_schemas()
     assert [s["function"]["name"] for s in schemas] == [
-        "search_entities", "get_entity", "reason_about", "get_relationship", "list_entities",
+        "search_entities", "get_entity", "reason_about", "get_relationship", "list_entities", "search_knowledge",
     ]
     for schema in schemas:
         assert schema["type"] == "function"
@@ -59,6 +59,7 @@ def test_tool_registry_exposes_valid_openai_schemas_and_forbids_extra_keys():
 
     for tool in tools.TOOLS.values():
         valid = {"search_entities": {"query": "pump"},
+                 "search_knowledge": {"query": "tube overheating warning"},
                  "list_entities": {"class_name": "Part"},
                  "get_relationship": {"class_name": "Part", "entity_id": "PART-0001",
                                       "predicate": "med:dependsOn", "direction": "outgoing"}}.get(
@@ -229,7 +230,7 @@ def test_agent_handles_repeated_bad_tool_args_without_crashing():
         tool_call_message("get_entity", '{"class_name": "ProductSystem", "entity_id": "sys five"}'),
         text_message("SYS-005 has PART-0023."),  # never reached
     ])
-    result = answer("What parts does SYS-005 have?", client=client, config=CONFIG)
+    result = answer("What parts does SYS-005 have?", client=client, config=CONFIG, route=False)
     assert result["answer"].startswith("I don't know.")
     assert [("error" in t) for t in result["trace"]] == [True, True]
     # the first error was fed back to the model once, as a tool message
@@ -252,7 +253,7 @@ def test_agent_recovers_after_one_bad_tool_call(monkeypatch):
             {"type": "classification", "subject": "FSE-001", "object": "med:FieldServiceEngineer",
              "basis": "stated"}]})),
     ])
-    result = answer("What is FSE-001?", client=client, config=CONFIG)
+    result = answer("What is FSE-001?", client=client, config=CONFIG, route=False)
     assert result["answer"] == "Mateo Haddad (FSE-001) is a FieldServiceEngineer."  # template, not model text
     assert result["response_status"] == "answered"
     assert [c["status"] for c in result["claims"]] == ["supported"]
@@ -262,7 +263,7 @@ def test_agent_recovers_after_one_bad_tool_call(monkeypatch):
 
 def test_grounding_guard_withholds_ids_no_tool_returned():
     client = ScriptedClient([text_message("SYS-005 depends on PART-0999.")])
-    result = answer("What does SYS-005 depend on?", client=client, config=CONFIG)
+    result = answer("What does SYS-005 depend on?", client=client, config=CONFIG, route=False)
     assert result["grounded"] is False
     assert result["answer"].startswith("I don't know.")
     assert "PART-0999" in result["answer"] and result["withheld_draft"] == "SYS-005 depends on PART-0999."
@@ -270,11 +271,13 @@ def test_grounding_guard_withholds_ids_no_tool_returned():
 
 def test_agent_uses_plain_openai_request():
     client = ScriptedClient([text_message("I don't know.")])
-    answer("hello", client=client, config=CONFIG)
+    answer("hello", client=client, config=CONFIG, route=False)
     request = client.requests[0]
     assert request["temperature"] == 0
     assert request["tools"] == openai_tool_schemas()
-    assert set(request) == {"model", "messages", "tools", "temperature"}  # no vendor-only fields
+    # No vendor-only fields. ``timeout`` is the SDK's per-request time limit (Mission 05A deadline), not a body field.
+    assert set(request) == {"model", "messages", "tools", "temperature", "timeout"}
+    assert 0 < request["timeout"] <= agent_module.DEADLINE_S
     assert request["messages"][0]["content"] == agent_module.SYSTEM_PROMPT
 
 
