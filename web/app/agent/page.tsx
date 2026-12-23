@@ -11,6 +11,7 @@ import {
   ApiError,
   ask,
   DATA_MODE,
+  readiness,
   recordedAgentExamples,
   type AgentAnswer,
   type Citation,
@@ -53,6 +54,25 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </Container>
     </main>
+  );
+}
+
+const MODEL_NOTE = {
+  checking: "Direct queries answer in under a second. Other questions use a local model and take a few seconds.",
+  reachable: "Direct queries answer in under a second. Other questions use the local model and take a few seconds.",
+  unreachable:
+    "The local model is not reachable right now, so only direct queries can be answered. Other questions return an error until it is running.",
+} as const;
+
+/** Says up front whether model-assisted questions can run, from GET /ready's agent_runtime. */
+function ModelAvailability() {
+  const ready = useApi(readiness); // a module-level function, so the request is stable
+  const status = ready.status === "ok" ? ready.data.agent_runtime?.status : undefined;
+  const key = status === "reachable" ? "reachable" : status === "unreachable" ? "unreachable" : "checking";
+  return (
+    <p data-testid="model-availability" data-model={key} className="text-center text-sm text-muted">
+      {MODEL_NOTE[key]}
+    </p>
   );
 }
 
@@ -118,9 +138,7 @@ function LiveAgent() {
       />
 
       <section data-testid="agent-result" data-state={state.status} aria-live="polite" className="mt-16">
-        {state.status === "idle" && (
-          <p className="text-center text-sm text-muted">Answers come from a local model and take a few seconds.</p>
-        )}
+        {state.status === "idle" && <ModelAvailability />}
         {state.status !== "idle" && <AskedQuestion question={state.question} />}
         {state.status === "loading" && (
           <p data-testid="thinking" className="mt-8 flex items-center gap-2.5 text-[15px] text-muted">
