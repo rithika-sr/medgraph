@@ -16,7 +16,7 @@ export function NavLinks({ current }: { current: string }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-md px-2.5 py-1.5 transition-colors sm:px-3 ${
+            className={`whitespace-nowrap rounded-md px-1.5 py-1.5 transition-colors min-[400px]:px-2.5 sm:px-3 ${
               active ? "text-ink" : "text-muted hover:text-ink"
             } ${href === "/about" ? "hidden sm:inline" : ""}`}
           >
