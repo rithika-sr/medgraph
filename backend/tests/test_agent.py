@@ -247,10 +247,15 @@ def test_agent_recovers_after_one_bad_tool_call(monkeypatch):
     client = ScriptedClient([
         tool_call_message("reason_about", '{"class_name": "Person", "entity_id": "FSE-001"}'),
         tool_call_message("reason_about", '{"class_name": "FieldServiceEngineer", "entity_id": "FSE-001"}'),
-        text_message("FSE-001 is a FieldServiceEngineer."),
+        # Mission 04: the final message is an answer plan, not prose (ADR 0007).
+        text_message(json.dumps({"status": "answer", "claims": [
+            {"type": "classification", "subject": "FSE-001", "object": "med:FieldServiceEngineer",
+             "basis": "stated"}]})),
     ])
     result = answer("What is FSE-001?", client=client, config=CONFIG)
-    assert result["answer"] == "FSE-001 is a FieldServiceEngineer."
+    assert result["answer"] == "Mateo Haddad (FSE-001) is a FieldServiceEngineer."  # template, not model text
+    assert result["response_status"] == "answered"
+    assert [c["status"] for c in result["claims"]] == ["supported"]
     assert result["grounded"] is True
     assert "error" in result["trace"][0] and "result" in result["trace"][1]
 

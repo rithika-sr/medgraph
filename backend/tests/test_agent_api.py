@@ -34,6 +34,24 @@ NOT_FOUND = re.compile(
 )
 
 
+def agent_result(**overrides):
+    """A full AgentResponse-shaped result, as agent.answer() returns it (Mission 04 contract)."""
+    base = {
+        "response_status": "insufficient_evidence",
+        "answer": "I don't know.",
+        "claims": [],
+        "citations": [],
+        "verification_summary": {"proposed": 0, "supported": 0, "withheld": 0, "by_status": {},
+                                 "verifier": "claim-verifier/1"},
+        "limitations": [],
+        "dataset_identity": None,
+        "trace": [],
+        "steps": 1,
+        "grounded": True,
+    }
+    return {**base, **overrides}
+
+
 @pytest.fixture
 def no_model(monkeypatch):
     """Fail the test if the agent (and so the model) is ever called."""
@@ -65,7 +83,7 @@ def test_agent_endpoint_rejects_non_json_without_calling_the_model(no_model):
 
 
 def test_agent_endpoint_accepts_a_500_character_question(monkeypatch):
-    monkeypatch.setattr(agent_module, "answer", lambda q: {"answer": "ok", "trace": [], "steps": 1, "grounded": True})
+    monkeypatch.setattr(agent_module, "answer", lambda q: agent_result(answer="ok"))
     assert client.post("/agent", json={"question": "x" * 500}).status_code == 200
 
 
@@ -74,20 +92,22 @@ def test_agent_endpoint_accepts_a_500_character_question(monkeypatch):
 
 def test_agent_endpoint_returns_the_cli_shape_without_internal_fields(monkeypatch):
     def fake_answer(question):
-        return {
-            "answer": "I don't know.",
-            "trace": [{"tool": "get_entity", "args": {"class_name": "Part", "entity_id": "PART-0001"},
-                       "result": {"found": True}}],
-            "steps": 2,
-            "grounded": False,
-            "withheld_draft": "PART-9999 is great",  # ungrounded: must not reach clients
-        }
+        return agent_result(
+            trace=[{"tool": "get_entity", "args": {"class_name": "Part", "entity_id": "PART-0001"},
+                    "result": {"found": True}}],
+            steps=2,
+            grounded=False,
+            withheld_draft="PART-9999 is great",  # ungrounded: must not reach clients
+            model_draft="PART-9999 is great",  # unverified model text: must not reach clients
+            run={"repair_used": False},  # internal counters: must not reach clients
+        )
 
     monkeypatch.setattr(agent_module, "answer", fake_answer)
     response = client.post("/agent", json={"question": "anything"})
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"answer", "trace", "grounded", "steps"}
+    assert set(body) == {"response_status", "answer", "claims", "citations", "verification_summary",
+                         "limitations", "dataset_identity", "trace", "steps", "grounded"}
     assert body["grounded"] is False and body["steps"] == 2
     assert body["trace"][0]["tool"] == "get_entity"
     assert "PART-9999" not in response.text
@@ -124,7 +144,7 @@ def test_agent_endpoint_returns_503_for_other_llm_errors(monkeypatch):
 def test_agent_endpoint_returns_504_on_timeout(monkeypatch):
     def slow(question):
         time.sleep(0.5)
-        return {"answer": "late", "trace": [], "steps": 1, "grounded": True}
+        return agent_result(answer="late")
 
     monkeypatch.setattr(agent_module, "answer", slow)
     monkeypatch.setattr(app_module, "AGENT_TIMEOUT_S", 0.05)

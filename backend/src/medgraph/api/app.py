@@ -35,6 +35,7 @@ from medgraph.api import repository
 from medgraph.api.readiness import STATE, NotReady
 from medgraph.graph.build_graph import ID_BASE, MED, instance_iri
 from medgraph.graph.reasoner import Proof
+from medgraph.verification.contracts import AgentResponse
 
 ENTITY_ID_PATTERN = r"^[A-Z]+-[0-9]+$"
 log = logging.getLogger("medgraph.api")
@@ -99,13 +100,10 @@ class AgentQuestion(BaseModel):
     question: Annotated[str, Field(min_length=1, max_length=500)]
 
 
-class AgentAnswer(BaseModel):
-    """Same shape the agent CLI prints. The agent's internal withheld_draft (an
-    ungrounded draft kept for debugging) is deliberately not exposed."""
-    answer: str
-    trace: list[dict[str, Any]]
-    grounded: bool
-    steps: int
+# POST /agent returns medgraph.verification.contracts.AgentResponse: the answer is
+# rendered from verified claims only. The agent's internal fields (model_draft,
+# withheld_draft: model text that was not verified) are deliberately not exposed.
+AgentAnswer = AgentResponse
 
 
 # --- Helpers --------------------------------------------------------------------
@@ -248,15 +246,18 @@ AGENT_TIMEOUT_S = 60.0
 
 
 @app.post("/agent", response_model=AgentAnswer, dependencies=[Ready])
-async def ask_agent(body: AgentQuestion) -> dict:
-    """Ask the grounded agent. 503 if the LLM is unreachable, 504 on timeout."""
+async def ask_agent(body: AgentQuestion) -> AgentResponse:
+    """Ask the agent. The answer holds verified claims only (ADR 0007); ``grounded``
+    is the legacy ID check, not a correctness flag. 503 if the LLM is unreachable,
+    504 on timeout."""
     # Imported here: the agent's tools import this module (entity_reasoning).
     from medgraph.agent.agent import LLMConfig, answer
 
     try:
         # answer() is synchronous (blocking LLM + tool calls): run it in a worker
         # thread so the server stays responsive, and bound the total wait.
-        return await asyncio.wait_for(asyncio.to_thread(answer, body.question), timeout=AGENT_TIMEOUT_S)
+        result = await asyncio.wait_for(asyncio.to_thread(answer, body.question), timeout=AGENT_TIMEOUT_S)
+        return AgentResponse(**{k: result[k] for k in AgentResponse.model_fields})
     except TimeoutError:
         raise HTTPException(
             status_code=504,
