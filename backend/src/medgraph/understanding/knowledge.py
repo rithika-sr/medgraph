@@ -62,6 +62,7 @@ class KnowledgeIndex:
     parts_of_system: dict[str, list[str]]
     site_of_system: dict[str, str]
     documents: dict[str, Document]
+    depends_on: dict[str, list[str]] = field(default_factory=dict)  # part -> parts it depends on (asserted)
 
     @property
     def fingerprint(self) -> str | None:
@@ -114,15 +115,18 @@ class KnowledgeIndex:
                                               split_sections(rec.get("body_text") or ""),
                                               published_on=None if rec.get("published_on") is None
                                               else str(rec["published_on"]))
+        depends_on: dict[str, list[str]] = {}
         for edge in rows.get("ENTITY_RELATIONSHIPS", []):
             code, src, dst = edge["relationship_code"], edge["source_id"], edge["target_id"]
+            if code == "DEPENDS_ON":
+                depends_on.setdefault(src, []).append(dst)
             if code in ABOUT_CODES and src in documents:
                 documents[src].about.add(dst)
             elif code == "SUPERSEDES" and src in documents and dst in documents:
                 documents[src].supersedes.add(dst)
                 documents[dst].superseded_by.add(src)
         return cls(dict(identity), records, classes, labels, system_of_part, parts_of_system, site_of_system,
-                   documents)
+                   documents, {k: sorted(v) for k, v in depends_on.items()})
 
 
 _lock = threading.Lock()

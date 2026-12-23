@@ -15,7 +15,7 @@ from pathlib import Path
 from medgraph.evaluation import dev_eval, verification_benchmark
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "medgraph"
-RUNTIME = [SRC / "api", SRC / "agent", SRC / "verification", SRC / "understanding"]
+RUNTIME = [SRC / "api", SRC / "agent", SRC / "verification", SRC / "understanding", SRC / "retrieval"]
 FORBIDDEN = ("data/questions", "medgraph.corpus", "medgraph.evaluation", "annotations.jsonl", "reference_answer",
              "splits.jsonl")
 
