@@ -40,7 +40,8 @@ data. It should answer four questions with evidence:
 | Foundation | 02 Canonical source-to-graph | Startup reconciliation, `/ready`, graph from verified rows; F-06 UI notice | 01 | done (local commits); Snowflake reloaded to v1 and live verified |
 | Evaluation | 03 Question corpus and frozen evaluation sets | Synthetic questions with judged answers | 01 | done (local commits); qc-v1 / bench-v1, labels not yet human-reviewed (F-16) |
 | Trust | 04 Claim-level verification and unanswerable handling | Answers checked claim by claim | 03 | done (local commits); F-03 resolved for the nine implemented claim types; relevance not checked |
-| Retrieval | 05 Lexical, dense, hybrid and graph-enhanced retrieval | Measured retrieval over articles and procedures | 03 | new |
+| Trust | 05A Agent reliability recovery (prerequisite of 05) | QuestionSpec, entity resolution, deterministic-first routing, BM25 section retrieval baseline, structural relevance | 04 | done (local commits); F-17 partly, F-18 and F-19 addressed for routed questions |
+| Retrieval | 05 Lexical, dense, hybrid and graph-enhanced retrieval | Measured retrieval over articles and procedures | 03, 05A | the lexical baseline exists (05A); dense, hybrid and graph-enhanced remain |
 | Intelligence | 06 Question clustering, canonical questions, coverage and gaps | Which questions the knowledge base answers | 03, 05 | new |
 | Semantics | 07 Ontology extensions with provenance | Symptoms, failure modes, provenance on every fact | 01 | F-12 follow-up |
 | Product | 08 Evidence-backed field-service investigation | Incident to cause to fix, with a proof trail | 04, 05, 07 | new |
@@ -124,10 +125,23 @@ evidence) measured on the Mission 03 set.
   typed and withheld. Measured on dev only; held-out is not scored yet.
   Record: [MISSION_04_CLAIM_VERIFICATION.md](docs/missions/MISSION_04_CLAIM_VERIFICATION.md).
 
+### 05A Agent reliability recovery
+
+Inserted before Mission 05 because Mission 04's live results (5 of 8 live
+tests, 9 of 26 dev questions) showed the agent could not use the verifier
+well: no entity resolution, label-only search, and the model writing claims
+the graph could answer directly. Decision: [ADR 0008](docs/adr/0008-deterministic-first-routing.md).
+Record: [MISSION_05A_RELIABILITY_RECOVERY.md](docs/missions/MISSION_05A_RELIABILITY_RECOVERY.md).
+It adds the lexical retrieval baseline Mission 05 compares against (BM25
+over sections, in memory, no new dependency); it does not choose between
+the options below.
+
 ### 05 Retrieval
 
 All options are measured on the frozen set (recall@k, MRR, nDCG) before one
-is adopted.
+is adopted. Mission 05A's BM25 section index is the lexical baseline (dev
+recall@1 0.747, MRR 0.815 on 150 eligible document questions, against
+rule-derived labels).
 
 | Option | Necessity check |
 | --- | --- |
@@ -190,7 +204,7 @@ the release criteria in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 | R-2 | How procedures connect to equipment: widen `med:documents` to `KnowledgeResource`, or add a new property | **Approved conditionally 2026-12-23.** Outcome: new `med:appliesTo`, because `documents` does not mean applicability (rationale in the Mission 01 spec) | done |
 | R-3 | Where ground truth lives: inside `generate_dataset()` output, or a separate function | **Approved with independence 2026-12-23.** Outcome: hand-authored answer key in `data/ground_truth/v1/`, checked by an independent validator; not produced by the generator | done |
 | R-4 | Source-to-graph option (A, B or C above) | **Decided in Mission 02:** B with A's manifest and C's identity record (ADR 0005) | done |
-| R-5 | Local embedding model and whether dense retrieval is adopted | Decide from Mission 05 measurements | Mission 05 |
+| R-5 | Local embedding model and whether dense retrieval is adopted | Decide from Mission 05 measurements against the 05A BM25 baseline | Mission 05 |
 | R-6 | Reword the agent's "grounded" label before Mission 04 lands | **Done in Mission 04:** the badge is removed from the agent page; the page shows the response status and the verified claims. The API field keeps its ID-only meaning | done |
 | R-7 | Does the public demo need a hosted live agent, given its cost and risk? | Not until Missions 04 and 10 are done; recorded runs meanwhile | Mission 11 |
 | R-8 | Who reviews the 80-question corpus packet (F-16), and is one reviewer enough? | One independent reviewer for the packet; a second only for disagreements | Before Mission 05 reports results |

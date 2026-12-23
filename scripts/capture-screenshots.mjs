@@ -23,6 +23,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
+/** Click the example chip with this question: the live page and the recorded runs order them differently. */
+const clickChip = (question) =>
+  `[...document.querySelectorAll('[data-testid=example-chip]')].find((b) => b.innerText.trim() === ${JSON.stringify(question)})?.click()`;
 const CHROME =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const OUT_DIR = resolve(process.env.OUT_DIR ?? "docs/screenshots");
@@ -70,7 +74,7 @@ const SHOTS = [
     name: "agent-part-0004",
     path: "/agent",
     viewport: DESKTOP,
-    before: `document.querySelectorAll('[data-testid=example-chip]')[0].click()`,
+    before: clickChip("What does PART-0004 depend on?"),
     ready: `['ok', 'recorded'].includes(document.querySelector('[data-testid=agent-result]')?.dataset.state)`,
     act: scrollTo("form", 24),
     timeoutMs: 90_000,
@@ -79,7 +83,7 @@ const SHOTS = [
     name: "agent-sys-999",
     path: "/agent",
     viewport: DESKTOP,
-    before: `document.querySelectorAll('[data-testid=example-chip]')[2].click()`,
+    before: clickChip("Tell me about SYS-999"),
     ready: `['ok', 'recorded'].includes(document.querySelector('[data-testid=agent-result]')?.dataset.state)`,
     act: `window.scrollTo(0, 0)`, // short page: the whole run fits from the top
     timeoutMs: 90_000,
