@@ -39,7 +39,7 @@ static mode, and there is no public backend.
 
 - The footer reads **"Static snapshot"**, not "API connected".
 - `/explore`, `/entities/Part`, `/entity/ProductSystem/SYS-005` (with
-  "Expand all proofs") and `/search?q=pump` load.
+  "Show all proofs") and `/search?q=pump` load.
 - `/agent` shows the "live agent is not running" notice, and each example chip
   shows a run labelled "Recorded example run · not a live call".
 
