@@ -160,6 +160,9 @@ class ClaimResult(BaseModel):
     world: World | None = None  # closed: decided by a complete listing or the ID index
     proof: dict[str, Any] | None = None  # for inferred facts: rule, premises, axioms
     rendered: str | None = None  # template text, only for supported claims
+    # Set only under the "repair" citation policy (ADR 0008): the claim was supported by this
+    # request's evidence but cited other items. {"original": [...], "resolved": [...], "reason": ...}.
+    citation_repair: dict[str, Any] | None = None
 
 
 # --- Agent response -----------------------------------------------------------------

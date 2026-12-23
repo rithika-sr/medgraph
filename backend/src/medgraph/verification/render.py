@@ -170,7 +170,8 @@ def respond(plan: AnswerPlan | None, ledger: EvidenceLedger, view: TrustedView, 
             steps: int, failure: str | None = None,
             failure_status: str = "verification_failed", prefix: str = "",
             gaps: list[str] | None = None,
-            relevance: Callable[[list[ClaimResult]], dict[str, Any]] | None = None) -> AgentResponse:
+            relevance: Callable[[list[ClaimResult]], dict[str, Any]] | None = None,
+            citation_policy: str = "strict") -> AgentResponse:
     """Verify the plan's claims and apply the response policy.
 
     ``prefix`` (a deterministic route's "Yes." or "No.") is shown before the
@@ -216,7 +217,7 @@ def respond(plan: AnswerPlan | None, ledger: EvidenceLedger, view: TrustedView, 
         return build("out_of_scope", "This question is outside what the MedGraph dataset covers, so it is not answered.",
                      [], [])
 
-    results = [verify_claim(c, ledger, view) for c in plan.claims]
+    results = [verify_claim(c, ledger, view, citation_policy) for c in plan.claims]
     supported = [r for r in results if r.status == "supported"]
     for r in supported:
         r.rendered = render_claim(r, view, ledger)

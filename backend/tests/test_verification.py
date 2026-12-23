@@ -531,3 +531,47 @@ def test_citing_another_listing_from_the_same_call_is_rejected():
     assert wrong.status == "invalid_reference"
     right = check(rel("PART-0101", "med:dependsOn", "PART-0102", evidence=[depends_on]), led=led)
     assert right.status == "supported"
+
+
+# --- Mission 05A: the opt-in citation repair policy (ADR 0008) -------------------------
+
+
+def repair(raw, led):
+    return verify_claim(to_claim(raw, 1, IDENTITY["fingerprint"]), led, view(), citation_policy="repair")
+
+
+def test_repair_replaces_a_wrong_citation_from_this_request_and_keeps_the_original():
+    led = ledger(REASON_0101)
+    listings = {(e.content["predicate"], e.content["direction"]): e.evidence_id for e in led.of_type("listing")}
+    part_of = listings[("med:partOf", "outgoing")]
+    raw = rel("PART-0101", "med:dependsOn", "PART-0102", evidence=[part_of])
+    assert check(raw, led=led).status == "invalid_reference"  # strict, the default, is unchanged
+    fixed = repair(raw, led)
+    assert fixed.status == "supported" and fixed.evidence_provenance == "resolved_by_verifier"
+    assert fixed.citation_repair["original"] == [part_of]
+    assert fixed.citation_repair["resolved"] == fixed.evidence_used and part_of not in fixed.evidence_used
+    assert fixed.claim.evidence_refs == [part_of]  # the claim itself is not rewritten
+
+
+def test_repair_never_accepts_an_invented_evidence_id():
+    led = ledger(REASON_0101)
+    assert repair(rel("PART-0101", "med:dependsOn", "PART-0102", evidence=["E99"]), led).status == "invalid_reference"
+
+
+def test_repair_never_uses_a_not_found_item_as_a_citation():
+    led = ledger(REASON_0101, NOT_FOUND)
+    absence = led.of_type("absence")[0].evidence_id
+    out = repair(rel("PART-0101", "med:dependsOn", "PART-0102", evidence=[absence]), led)
+    assert out.status == "invalid_reference" and out.citation_repair is None
+
+
+def test_repair_does_not_rescue_a_false_or_unsupported_claim():
+    led = ledger(REASON_0101)
+    assert repair(rel("PART-0102", "med:dependsOn", "PART-0101", evidence=["E1"]), led).status != "supported"
+    assert repair(rel("PART-0103", "med:dependsOn", "PART-0101"), ledger()).status == "insufficient_evidence"
+
+
+def test_repair_does_not_cross_datasets():
+    led = ledger(REASON_0101, identity=OTHER)
+    out = repair(rel("PART-0101", "med:dependsOn", "PART-0102", evidence=["E1"]), led)
+    assert out.status == "stale_evidence"

@@ -175,6 +175,7 @@ def answer(
     view: TrustedView | None = None,
     route: bool = True,
     deadline_s: float = DEADLINE_S,
+    citation_policy: str = "strict",
 ) -> dict[str, Any]:
     """Answer ``question`` from verified claims only.
 
@@ -184,7 +185,8 @@ def answer(
     the model-assisted loop runs, with the same tools, ledger, verifier and
     renderer. ``route=False`` runs the model loop alone (the scripted tests of
     the loop use it); routing also needs the verified dataset, so it is off
-    when a test passes its own ``view``.
+    when a test passes its own ``view``. ``citation_policy`` is "strict" (the
+    default and the API's setting) or "repair" (verifier.verify_claim).
 
     Returns the AgentResponse fields plus the internal ``model_draft`` (the
     model's last message, never shown as an answer), ``run`` counters and,
@@ -223,11 +225,11 @@ def answer(
         if routed is not None:
             out = _finish(routed.plan, ledger, view, trace, spec=spec, steps=0, prefix=routed.prefix,
                           gaps=routed.gaps, route=_route_label(routed.name, "deterministic", routed.reason),
-                          completeness=routed.completeness, timings=timings)
+                          completeness=routed.completeness, timings=timings, citation_policy=citation_policy)
         else:
             out = _model_loop(question, spec, client=client, config=config, max_steps=max_steps, view=view,
                               ledger=ledger, trace=trace, runner=runner, timings=timings,
-                              deadline=started + deadline_s, why=why_model)
+                              deadline=started + deadline_s, why=why_model, citation_policy=citation_policy)
         out["execution"] = {
             **{k: round(v, 2) for k, v in timings.items()},
             "total_ms": _ms(started),
@@ -254,13 +256,15 @@ def _ms(since: float) -> float:
 def _finish(plan, ledger: EvidenceLedger, view: TrustedView, trace: list[dict], *, spec, steps: int,
             route: dict[str, str], timings: dict[str, float], draft: str | None = None, failure: str | None = None,
             failure_status: str = "verification_failed", prefix: str = "", gaps: list[str] | None = None,
-            completeness: dict | None = None, run: dict | None = None, **extra) -> dict[str, Any]:
+            completeness: dict | None = None, run: dict | None = None, citation_policy: str = "strict",
+            **extra) -> dict[str, Any]:
     from medgraph.understanding import relevance
 
     t0 = time.perf_counter()
     judge = (lambda results: relevance.check(spec, results, view, ledger)) if spec is not None else None
     response = respond(plan, ledger, view, trace=trace, steps=steps, failure=failure,
-                       failure_status=failure_status, prefix=prefix, gaps=gaps, relevance=judge)
+                       failure_status=failure_status, prefix=prefix, gaps=gaps, relevance=judge,
+                       citation_policy=citation_policy)
     response.route = route
     response.question = spec.public() if spec is not None else None
     response.relevance = relevance.check(spec, response.claims, view, ledger)
@@ -294,7 +298,7 @@ def _resolved_note(spec) -> str:
 
 def _model_loop(question: str, spec, *, client, config, max_steps: int, view: TrustedView,
                 ledger: EvidenceLedger, trace: list[dict], runner: ToolRunner, timings: dict[str, float],
-                deadline: float, why: str) -> dict[str, Any]:
+                deadline: float, why: str, citation_policy: str = "strict") -> dict[str, Any]:
     config = config or LLMConfig.from_env()
     client = client or make_client(config)
     messages: list[dict[str, Any]] = [
@@ -314,7 +318,7 @@ def _model_loop(question: str, spec, *, client, config, max_steps: int, view: Tr
                                          if t.get("origin") == "model"]
         run = {"repair_used": repaired, "model_calls": model_calls, **kw.pop("run", {})}
         return _finish(plan, ledger, view, trace, spec=spec, steps=steps, route=label, timings=timings, run=run,
-                       **kw)
+                       citation_policy=citation_policy, **kw)
 
     for step in range(1, max_steps + 1):
         remaining = deadline - time.perf_counter()

@@ -513,7 +513,20 @@ assert set(RULES) == set(IMPLEMENTED_CLAIM_TYPES)
 # --- entry points ------------------------------------------------------------------
 
 
-def verify_claim(claim: Claim, ledger: EvidenceLedger, view: TrustedView) -> ClaimResult:
+CITATION_POLICIES = ("strict", "repair")
+
+
+def verify_claim(claim: Claim, ledger: EvidenceLedger, view: TrustedView,
+                 citation_policy: str = "strict") -> ClaimResult:
+    """One status for one claim.
+
+    ``citation_policy``: "strict" (default) rejects a supported claim whose
+    citations do not support it. "repair" (ADR 0008, off by default) replaces
+    such a citation with the evidence the rule used, only when every cited ID
+    exists in this request's ledger as ordinary evidence (no invented ID, no
+    not-found or no-match item, same dataset): the claim itself is never
+    changed, and the original citation is kept in ``citation_repair``.
+    """
     def result(status: str, reason: str, outcome: Outcome | None = None, cited: bool = False) -> ClaimResult:
         used = [e.evidence_id for e in (outcome.used if outcome else [])]
         provenance = "none"
@@ -549,6 +562,15 @@ def verify_claim(claim: Claim, ledger: EvidenceLedger, view: TrustedView) -> Cla
         return result("verification_error", f"the check failed: {type(exc).__name__}")
     if outcome.status == "supported" and claim.evidence_refs and not _citation_supports(claim, outcome, ledger):
         cited = ", ".join(claim.evidence_refs)
+        if citation_policy == "repair":
+            # Every cited ID passed the checks above: it exists, is current, and is not an absence item.
+            repaired = result(outcome.status, outcome.reason + f"; citation repaired: cited {cited}", outcome)
+            repaired.citation_repair = {"original": list(claim.evidence_refs),
+                                        "resolved": [e.evidence_id for e in outcome.used],
+                                        "reason": "the cited items do not hold this fact; the verifier found the "
+                                                  "items that do in this request's evidence"}
+            repaired.evidence_provenance = "resolved_by_verifier"
+            return repaired
         return result("invalid_reference", f"the cited evidence ({cited}) does not support this claim")
     return result(outcome.status, outcome.reason, outcome)
 
@@ -595,5 +617,6 @@ def _citation_supports(claim: Claim, outcome: Outcome, ledger: EvidenceLedger) -
     return False
 
 
-def verify_claims(claims: list[Claim], ledger: EvidenceLedger, view: TrustedView) -> list[ClaimResult]:
-    return [verify_claim(c, ledger, view) for c in claims]
+def verify_claims(claims: list[Claim], ledger: EvidenceLedger, view: TrustedView,
+                  citation_policy: str = "strict") -> list[ClaimResult]:
+    return [verify_claim(c, ledger, view, citation_policy) for c in claims]
