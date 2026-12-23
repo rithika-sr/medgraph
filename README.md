@@ -168,7 +168,9 @@ flowchart LR
 - **Local only.** CORS allows only `http://localhost:3000`, the API has no
   authentication, and the Snowflake connection uses a password from a local
   `.env`. [DEPLOYMENT.md](DEPLOYMENT.md) describes what changes for a hosted
-  version.
+  version. The web demo can also be hosted on its own from a built-in snapshot
+  of the synthetic data, with no backend and no live agent; see
+  [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
 ## Running it locally
 
