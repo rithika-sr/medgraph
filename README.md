@@ -157,6 +157,10 @@ End to end: 26 of 26 development questions and 25 of 25 regression questions
 were answered as expected, all through fixed graph routes. With routing
 turned off, the local model alone managed 17 of 26.
 
+An earlier BM25 figure (MRR .815, Mission 05A) used the answer key to drop
+superseded documents. These runs use no annotation at query time, which is
+why plain BM25 now scores .746.
+
 What these numbers do not show: they are on the development split, scored
 against rule-derived labels that no person has reviewed yet. Two graph signals
 were designed after looking at failures on these same questions. The held-out
@@ -245,6 +249,12 @@ The full index is in [docs/README.md](docs/README.md).
 
 ## Scope and limitations
 
+- **The benchmark is public.** The held-out and challenge questions and
+  their rule-derived annotations are in this repository's history, so
+  bench-v1 is a public evaluation and regression set, not a blind one. No
+  person has reviewed its labels yet. A blind evaluation would need a new,
+  separately kept benchmark
+  ([protocol 1a](docs/evaluation/EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)).
 - **The demand log is simulated.** Questions, sessions and timestamps were
   generated for this project. Intents, coverage and needs are reference
   labels assigned by rule and not yet reviewed by a person. A link between a

@@ -26,7 +26,7 @@ Related documents:
 | --- | ---: | --- |
 | demand | 480 | Synthetic demand log: skewed, with sessions and timestamps. For clustering and coverage work (Mission 06). |
 | dev | 506 | Balanced development set. Use it freely for tuning. |
-| heldout | 152 | Frozen. Measure on it; never tune on it. |
+| heldout | 152 | Frozen. Measure on it; never tune on it. Public since the MVP release, so not blind ([protocol 1a](EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)). |
 | challenge | 55 | Frozen. Hard cases from test-side groups: partial answers, absences, ambiguity, missing components, symptom-to-document inference. |
 | **total** | **1,193** | 1,003 distinct texts, 323 paraphrase groups, 97 leakage groups |
 

@@ -8,8 +8,10 @@ only), the measured results on How it works, recorded gap and
 withheld-claim agent runs, current screenshots and a video script; no new
 engineering mission. The Mission 00 to 05 and release commits are local on
 `main` and not pushed; `origin/main` and the hosted demo are still at
-`d7634b9`. Pushing `main` would publish the held-out and challenge answer
-keys committed since Mission 03, which needs the owner's decision.
+`d7634b9` until the release push. The owner approved publishing the full
+history (2026-12-23), so bench-v1, including the heldout and challenge
+annotations, becomes a public evaluation and regression set, not a blind one
+([protocol 1a](docs/evaluation/EVALUATION_PROTOCOL.md#1a-publication-status-of-bench-v1-2026-12-23)).
 Mission 05 compared lexical, dense, hybrid and
 graph-enhanced retrieval on dev, made `search_knowledge` rank with
 graph-enhanced BM25, and added typed composed graph queries for two-hop and
@@ -67,7 +69,7 @@ architecture for MedGraph 2.0 is in the roadmap and is not implemented.
 | Dense and hybrid retrieval (`nomic-embed-text:v1.5` through local Ollama, RRF) | Implemented and evaluated, not served (Mission 05, ADR 0009) | Dense MRR 0.818, hybrid 0.793; with graph signals 0.970 and 0.960, within the interval of BM25 + graph; `python -m medgraph.retrieval.dense check` |
 | Composed graph queries (traverse, compare relations, compare attribute) | Implemented (Mission 05) | `tests/test_router.py`; regression RG-17, RG-18, RG-20 to RG-25 routed and matched |
 | Structural relevance and completeness of answers | Implemented (Mission 05A), structural only | `understanding/relevance.py`; cannot judge meaning (F-17) |
-| Claim-level verification of agent answers (9 claim types, evidence ledger, template rendering) | Implemented | `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 52 of 52 claim statuses; dev 502 items, 0 false accepts (deterministic). Relevance not checked (F-17) |
+| Claim-level verification of agent answers (9 claim types, evidence ledger, template rendering) | Implemented | `tests/test_verification.py`, `tests/test_agent_verification.py`; benchmark 61 of 61 claim statuses; dev 502 items, 0 false accepts (deterministic). Relevance not checked (F-17) |
 | Agent with claim verification against the local model | Live verified on dev questions (Missions 04, 05A and 05) | Mission 05, 3 runs offline and Snowflake: 26 of 26, all routed, 0 model calls, 0 unsupported claims shown; regression suite 25 of 25. Model path alone: 17 of 26 in two runs (05A: 14) (F-18) |
 | Agent against the local model | Live verified (Missions 02, 04, 05A) | Mission 02: 8 of 8 live LLM tests. Mission 04: 5 of 8. Mission 05A: 8 of 8 in 4 runs, all routed, so the suite no longer exercises the model (F-19) |
 | Agent on the hosted demo | Recorded demonstration | Hosted (v0) shows 3 runs in the old contract. The local v1 snapshot has 7 runs re-recorded on 2026-12-23 in `agent-response/3` (6 direct queries, 1 model-assisted); a test replays recorded tool calls and re-verifies the recorded claims |
@@ -134,7 +136,7 @@ scores are on dev, against rule-derived keys that no human has reviewed.
 | `uv run python -m medgraph.corpus check` | 0 violations; reproduction identical | deterministic |
 | `uv run python -m medgraph.validation --seed 42` | 0 violations | deterministic |
 | `uv run python -m medgraph.manifest --check` | up to date (dataset v1 unchanged) | deterministic |
-| `python -m medgraph.evaluation.verification_benchmark` | 52 of 52 claim statuses; answer FAR 0.0 (legacy 0.91) | deterministic |
+| `python -m medgraph.evaluation.verification_benchmark` | 61 of 61 claim statuses; answer FAR 0.0 (legacy 0.92) | deterministic |
 | `python -m medgraph.evaluation.dev_eval` | 502 items: TP 224, FP 0, TN 278, FN 0 (legacy FAR 0.71) | deterministic, oracle retrieval |
 | `python -m medgraph.evaluation.live_run`, offline source | 26 dev questions, 0 errors, 9 behaviour matches, 0 unsupported claims shown | offline+live model |
 | `python -m medgraph.evaluation.live_run`, Snowflake source (read-only) | same outcomes for 25 of 26; same summary | snowflake+live model |

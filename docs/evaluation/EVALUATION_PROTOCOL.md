@@ -30,6 +30,21 @@ Rules for the test side:
    `test_runtime_code_does_not_read_the_corpus` and
    `test_answer_keys_stay_out_of_the_static_snapshot`).
 
+## 1a. Publication status of bench-v1 (2026-12-23)
+
+With the MVP release, the owner approved publishing the repository history,
+which contains the heldout and challenge questions and their annotations
+(committed since Mission 03). From that release on:
+
+- bench-v1 is a **public evaluation and regression artifact**. Its test side
+  can still be scored under the rules above, but a result on it is not a
+  blind evaluation and is never described as one.
+- The annotations are rule-derived and `awaiting_review`. Independent human
+  review (F-16, ROADMAP R-8) is still outstanding.
+- A blind evaluation needs a new benchmark whose test side is generated and
+  kept outside this repository, with its own fingerprint.
+- History is kept as it is; nothing was rewritten to remove the files.
+
 ## 2. Leakage
 
 **Leakage group.** All needs about one subject: one recorded component (with

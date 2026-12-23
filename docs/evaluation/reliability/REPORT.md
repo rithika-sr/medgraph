@@ -108,6 +108,11 @@ Retrieval, 150 eligible document questions, BM25 over sections:
 | Unscoped | 0.747 | 0.887 | 0.893 | 0.815 | 9/150 | 7/150 |
 | Scoped to the annotated system | 0.767 | 0.880 | 0.880 | 0.822 | 9/150 | 7/150 |
 
+Note (Mission 05): this protocol dropped superseded documents using the
+answer key. Without the annotation at query time, the same BM25 index scores
+MRR 0.746 on these questions; that is the figure reported since. See
+[retrieval REPORT.md](../retrieval/REPORT.md), section 1.
+
 ## 4. Citation policies
 
 40 model-path requests from the saved runs (both model-only dev runs and the
